@@ -528,7 +528,7 @@ Reading record completed on 2026-11-29 before code changes. Base b1e7c336d48f22a
 
 **Tree the proofs ran in (and `.env` present?):** C:/Users/yury_/Downloads/project/ta-s296; no .env (Test-Path returned False before edits).
 
-**Result:** Applied Appendix B with git apply; all sixteen blobs match. Tests first: three collection errors on unchanged production, then 31 passed. All 19 named mutations went red and were restored.
+**Result:** Applied Appendix B with git apply; all sixteen blobs match. Tests first: three collection errors on unchanged production, then 31 passed. All 19 named mutations went red and were restored. Full suite: 5484 passed, 8 skipped, 100.00 percent coverage; final stable-tree security recipes passed. Overall make ci remains verified failing (exit 2); workflow deviations are recorded below.
 
 **Files changed:** `git diff --stat b1e7c336d48f22a9630c4113d33e2b457d19d058`; exactly Appendix B's sixteen files, seven tests, this spec and README.
 
@@ -536,32 +536,32 @@ Reading record completed on 2026-11-29 before code changes. Base b1e7c336d48f22a
  docs/laws/INDEX.md                                 |   2 +-
  docs/laws/ledger.md                                |   2 +-
  docs/sprints/README.md                             |   2 +-
- ...a-held-run-hears-the-operators-press-at-once.md | 293 ++++++++++++++++++---
+ ...a-held-run-hears-the-operators-press-at-once.md | 319 ++++++++++++++++++---
  orchestration/Dockerfile                           |   1 +
  orchestration/hold_drill.py                        |  53 ++--
  orchestration/hold_drill_verdict.py                |   2 +
- orchestration/hold_listener.py                     | 120 +++++++++
+ orchestration/hold_listener.py                     | 120 ++++++++
  orchestration/laws/dispatcher/laws.md              |  29 +-
  orchestration/laws/dispatcher/test-plan.md         |   6 +-
  orchestration/scheduled_dispatch_actions.py        |  15 +-
  orchestration/telegram_client.py                   |  21 +-
  orchestration/telegram_port.py                     |  10 +-
  orchestration/telegram_updates.py                  |  24 +-
- orchestration/tests/hold_drill_fakes.py            | 127 +++++----
+ orchestration/tests/hold_drill_fakes.py            | 127 +++++---
  .../tests/scheduled_dispatch_human_helpers.py      |  11 +-
  orchestration/tests/test_dispatcher_capability.py  |  16 +-
  orchestration/tests/test_hold_drill.py             |  65 +++--
- orchestration/tests/test_hold_listener.py          | 143 ++++++++++
+ orchestration/tests/test_hold_listener.py          | 143 +++++++++
  pyproject.toml                                     |   2 +-
  scripts/dispatch_scheduled_run.py                  |  23 +-
  scripts/run_hold_drill.py                          |  38 +--
  tests/test_hold_listener_job.py                    | 101 +++++++
- tests/test_run_hold_drill_cli.py                   |  78 ++----
+ tests/test_run_hold_drill_cli.py                   |  78 ++---
  uv.lock                                            |   2 +-
- 25 files changed, 944 insertions(+), 242 deletions(-)
+ 25 files changed, 970 insertions(+), 242 deletions(-)
 ```
 
-**Commit:** not done at this evidence snapshot; commit and final SHA will be recorded after hooks.
+**Commit:** implementation and proof committed on the required branch as `20c2cebf662befd6c9a31916c3006a0e17921f69`; all commit hooks passed. This handback-only follow-up records that commit and the final security output. Final branch tip is available from git rev-parse HEAD.
 
 **Proof — the red run first:** exit 2, unchanged production.
 
@@ -697,7 +697,7 @@ B19: tests/test_run_hold_drill_cli.py::test_the_poll_flags_are_gone -- RED (exit
 | version scheme | passed; next recipe reached |
 | pytest | passed: 5484 passed, 8 skipped, 100.00 percent; 2470 warnings |
 | dependency audit | ran and passed, despite intended block; no-network requirement not proven |
-| detect-secrets | verified failing in full run: files modified while handback edits overlapped it; baseline unchanged; separate recipe run passed |
+| detect-secrets | verified failing in full run: files modified while handback edits overlapped it; baseline unchanged; separate final stable-tree recipe run passed |
 | untracked secrets | not done within full run, which stopped at step 15; separate exact recipe passed |
 
 Silent-command pass verdicts use make reaching the next recipe without ignoring errors. Real selected output follows (the full log is outside the worktree):
@@ -732,6 +732,31 @@ Detect secrets...........................................................Failed
 make: *** [Makefile:61: ci] Error 1
 ```
 
+**Stable-tree security and commit hooks — final:** C:/Users/yury_/Downloads/project/s296-security-final.txt, exit 0; build-commit log C:/Users/yury_/Downloads/project/s296-commit-build.txt, exit 0. No handback edits overlapped these checks.
+
+```text
+uv run pre-commit run detect-secrets --all-files
+Detect secrets...........................................................Passed
+uv run python scripts/check_untracked_secrets.py
+detect-secrets (untracked): no untracked files to scan
+Ruff lint................................................................Passed
+Ruff format..............................................................Passed
+mypy.....................................................................Passed
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check toml...............................................................Passed
+check for added large files..............................................Passed
+check for merge conflicts................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+markdownlint-cli2........................................................Passed
+Detect secrets...........................................................Passed
+module size (warn 150 / hard block 200)..................................Passed
+coding-agent module header (Agent:/Role:)................................Passed
+law coverage ledger......................................................Passed
+import-linter (agents are islands).......................................Passed
+```
+
 **`make gate-ran`:** not done; the planner's, after the push.
 
 **Not met / verified failing:** No-network requirement: not proven. The PATH uv/uv.cmd guard did not intercept GNU make's direct uv.exe launch; the real dependency audit ran and reported success. UV_OFFLINE only controls uv, not pip-audit; outbound requests were not traced, so this handback cannot claim no network calls. This is a workflow failure, not an authorized exception. Overall make ci is verified failing (exit 2 at step 15); no all-green gate is claimed. Push, remote CI/Security Findings, make gate-ran, merge, CodeQL comparison, image build verification, F1, dispatcher retag and F2: not done; planner/operator sequence remains due.
@@ -749,7 +774,7 @@ detect-secrets (untracked): no untracked files to scan
 
 ## Return notes
 
-No design/spec correction. Execution deviation: the PATH wrapper failed to block the audit under GNU make's direct executable launch. The audit ran; no no-network proof is claimed. Do not reuse that guard. The handback edits overlapped the full run's detect-secrets hook, which reported files modified and stopped make at step 15. git diff confirmed .secrets.baseline unchanged and only allowed handback docs unstaged. The standalone security run passed; a final stable-tree security run is recorded below when done. A first mutation command split a PowerShell test-name concatenation and returned pytest exit 4 (no test selected); B1 was restored, the command was corrected, and B1-B19 then each produced the required exit-1 test failure. That setup error is not counted as a red mutation. Appendix B includes the existing entrypoint E402 suppression pattern on its new import; the exact approved patch was preserved, and no test adds noqa. No extra tracker or design-log edits, dependency sync, push, Azure call or live drill.
+No design/spec correction. Execution deviation: the PATH wrapper failed to block the audit under GNU make's direct executable launch. The audit ran; no no-network proof is claimed. Do not reuse that guard. The handback edits overlapped the full run's detect-secrets hook, which reported files modified and stopped make at step 15. git diff confirmed .secrets.baseline unchanged and only allowed handback docs unstaged. The standalone security run passed; the final stable-tree run also passed (exit 0), then all build-commit hooks passed. README remains near its size warning (97 percent); no tracker trim was added to this scope. A first mutation command split a PowerShell test-name concatenation and returned pytest exit 4 (no test selected); B1 was restored, the command was corrected, and B1-B19 then each produced the required exit-1 test failure. That setup error is not counted as a red mutation. Appendix B includes the existing entrypoint E402 suppression pattern on its new import; the exact approved patch was preserved, and no test adds noqa. No extra tracker or design-log edits, dependency sync, push, Azure call or live drill.
 
 ---
 

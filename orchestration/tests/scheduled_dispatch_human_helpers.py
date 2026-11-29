@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from agents.scanner.universe import FakeUniverse
 from orchestration.scheduled_dispatch_human import dispatch_with_human_answer
-from orchestration.telegram_updates import TelegramAnswer
+from orchestration.telegram_updates import TelegramAnswer, WaitedUpdates
 
 if TYPE_CHECKING:
     from kernel import InMemoryGraphStore
@@ -41,6 +41,7 @@ class FakeTelegram:
     acknowledgements: list[tuple[str, str]] = field(default_factory=list)
     confirmations: list[int] = field(default_factory=list)
     polls: int = 0
+    waits: int = 0
     alarms: list[str] = field(default_factory=list)
     last_error: str = ""
 
@@ -78,6 +79,14 @@ class FakeTelegram:
         self._raise_if_needed()
         self.polls += 1
         return self.answers
+
+    def wait_for_updates(self, *, timeout_seconds: int) -> WaitedUpdates:
+        """DSP-TRG-05: record a wait and return the queued answers unchanged."""
+        self._raise_if_needed()
+        self.waits += 1
+        return WaitedUpdates(
+            max((a.update_id for a in self.answers), default=0), self.answers
+        )
 
     def ack_button(self, *, callback_query_id: str, text: str) -> bool:
         self._raise_if_needed()

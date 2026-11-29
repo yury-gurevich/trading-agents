@@ -17,8 +17,9 @@ from typing import TYPE_CHECKING
 
 from kernel import InMemoryGraphStore
 from orchestration.container_sensor_guard import sense_safely
+from orchestration.hold_listener import listen_while_held
 from orchestration.tests.container_sensor_helpers import MEASURED, SETTINGS, FakeReader
-from orchestration.tests.daily_brief_fixtures import at, fire, seed_run
+from orchestration.tests.daily_brief_fixtures import DAY, at, fire, seed_run
 from orchestration.tests.daily_brief_scenarios import seed_pair
 from orchestration.tests.scheduled_dispatch_human_helpers import (
     FakeAnswer,
@@ -99,6 +100,7 @@ def _operations(telegram: FakeTelegram) -> set[str]:
     used = {
         "send_notice": bool(telegram.sent or telegram.degraded_sent),
         "poll_answer": bool(telegram.polls),
+        "wait_answer": bool(telegram.waits),
         "ack_answer": bool(telegram.acknowledgements),
         "confirm_offset": bool(telegram.confirmations),
         "send_brief": bool(telegram.briefs),
@@ -113,6 +115,7 @@ def test_every_fire_stays_inside_the_declared_capability() -> None:
     A placement that briefs, a RED brief, a held run answered `run_now`, a degraded
     placement, and a brief that fails into a fault together use every declared
     Telegram operation; every label they read, write or send through is in CAP.
+    A held run whose fire hears the answer while it listens proves DSP-TRG-05.
     """
     finished, red, held, degraded, failed = (_Recording() for _ in range(5))
     seed_pair(finished)
@@ -140,7 +143,16 @@ def test_every_fire_stays_inside_the_declared_capability() -> None:
     reader = FakeReader([MEASURED["killed"]])
     sense_safely(sensed, reader, telegram, now=at(22, 50), settings=SETTINGS)
     operations |= _operations(telegram)
-    graphs = (finished, red, held, degraded, failed, sensed)
+    listening = _Recording()
+    preflight(listening, passed=False, checked_at=at(22, 25))
+    listening.recording = True
+    fire(listening, FakeTelegram(), at(22, 30))
+    listener_port = FakeTelegram(answers=(answer,))
+    listen_while_held(
+        listening, as_of=DAY, telegram=listener_port, clock=lambda: at(22, 31)
+    )
+    operations |= _operations(listener_port)
+    graphs = (finished, red, held, degraded, failed, sensed, listening)
     cap = _declared()
 
     written = {label for graph in graphs for label in graph.written}

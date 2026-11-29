@@ -1,7 +1,8 @@
 """Telegram callback parsing for held-run decisions.
 
 Agent: orchestration
-Role: convert Telegram update payloads into legal dispatcher answers.
+Role: convert Telegram update payloads into legal dispatcher answers, and say what one
+      long poll returned (DSP-TRG-05).
 External I/O: none.
 """
 
@@ -40,4 +41,25 @@ def parse_answer(update: object) -> TelegramAnswer | None:
         return None
     return TelegramAnswer(
         update["update_id"], cast("Answer", answer), run_id, callback["id"]
+    )
+
+
+@dataclass(frozen=True)
+class WaitedUpdates:
+    """What one long poll returned: the newest update id seen, and the legal answers."""
+
+    last_update_id: int
+    answers: tuple[TelegramAnswer, ...]
+
+
+def waited_updates(updates: list[object]) -> WaitedUpdates:
+    """Return the newest update id among *updates*, of any shape, and their answers."""
+    ids = [
+        update["update_id"]
+        for update in updates
+        if isinstance(update, Mapping) and isinstance(update.get("update_id"), int)
+    ]
+    answers = (parse_answer(update) for update in updates)
+    return WaitedUpdates(
+        max(ids, default=0), tuple(answer for answer in answers if answer is not None)
     )

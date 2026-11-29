@@ -32,6 +32,7 @@ def judge(
     wanted: Answer,
     result: ScheduledDispatchResult,
     report: Callable[[str], None],
+    heard: str,
 ) -> bool:
     """Report one answered round's lines and return whether it did what was asked."""
     answers = [
@@ -44,6 +45,7 @@ def judge(
     asked = f", asked {wanted}" if pressed != wanted else ""
     cursor = f"{len(pending)} answer(s) still pending" if pending else "confirmed"
     lines = [
+        f"listen    {heard}",
         f"answer    {pressed} from {source}{asked}",
         f"act       {result.action} reason={result.reason}, RunRequest {int(placed)}",
         f"cursor    {cursor}",

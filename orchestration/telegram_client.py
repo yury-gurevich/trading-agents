@@ -11,7 +11,12 @@ from collections.abc import Callable, Mapping
 from functools import partial
 
 from orchestration.telegram_http import send_request
-from orchestration.telegram_updates import TelegramAnswer, parse_answer
+from orchestration.telegram_updates import (
+    TelegramAnswer,
+    WaitedUpdates,
+    parse_answer,
+    waited_updates,
+)
 
 Sender = Callable[[str, dict[str, object], float], object]
 
@@ -111,6 +116,16 @@ class TelegramClient:
         answers = (parse_answer(update) for update in updates)
         return tuple(answer for answer in answers if answer is not None)
 
+    def wait_for_updates(self, *, timeout_seconds: int) -> WaitedUpdates | None:
+        """Long-poll for up to *timeout_seconds*; confirm nothing (DSP-TRG-05)."""
+        payload: dict[str, object] = {"timeout": timeout_seconds}
+        response = self._request("getUpdates", payload, waiting=timeout_seconds)
+        updates = response.get("result") if response else None
+        if not isinstance(updates, list):
+            self.last_error = self.last_error or "telegram_response_invalid"
+            return None
+        return waited_updates(updates)
+
     def confirm(self, *, up_to_update_id: int) -> bool:
         """Advance Telegram's cursor without creating local mutable state."""
         return self._request("getUpdates", {"offset": up_to_update_id + 1}) is not None
@@ -126,11 +141,11 @@ class TelegramClient:
         )
 
     def _request(
-        self, method: str, payload: dict[str, object]
+        self, method: str, payload: dict[str, object], *, waiting: float = 0.0
     ) -> Mapping[str, object] | None:
         self.last_error = ""
         try:
-            response = self._sender(method, payload, self._timeout_seconds)
+            response = self._sender(method, payload, self._timeout_seconds + waiting)
         except Exception as exc:
             self.last_error = type(exc).__name__
             return None

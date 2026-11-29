@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    from orchestration.telegram_updates import TelegramAnswer
+    from orchestration.telegram_updates import TelegramAnswer, WaitedUpdates
 
 
 class TelegramPort(Protocol):
@@ -42,4 +42,12 @@ class TelegramPort(Protocol):
 
     def confirm(self, *, up_to_update_id: int) -> bool:
         """Advance the remote update cursor through one handled update."""
+        ...  # pragma: no cover - protocol declaration only.
+
+
+class ListeningTelegramPort(TelegramPort, Protocol):
+    """The dispatcher's port plus the long poll a listening fire waits on."""
+
+    def wait_for_updates(self, *, timeout_seconds: int) -> WaitedUpdates | None:
+        """Wait up to *timeout_seconds* for updates; confirm none (DSP-TRG-05)."""
         ...  # pragma: no cover - protocol declaration only.

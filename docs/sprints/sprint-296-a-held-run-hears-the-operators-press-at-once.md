@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-296-a-held-run-hears-the-operators-press-at-once`
-**Status:** SPEC
+**Status:** BUILT
 **Version:** *next available PATCH at merge* (the prototype measured `0.133.01`)
 **Effort:** M
 **Decisions:** [DL-332](../design-log.md) (this sprint's nine decisions, made and measured) · [DL-331](../design-log.md) (the constraint it fixes, measured live) · [work-queue 146](../work-queue.md)
@@ -292,18 +292,18 @@ and `cli._elapsed` (the bot's clock).
 
 ## Success factors
 
-- [ ] The sixteen files of Appendix B carry its blob ids.
-- [ ] A held fire stays on the bot until 30 s before the next tick, and no longer: L1, L6, J3.
-- [ ] A press is recorded, acknowledged at once and acted on in the same fire; after 23:10 it is recorded only: L2, L3, D2, D4, J3.
-- [ ] A failed wait is one Fault and ends the listening; typed text cannot spin it; a placed, skipped or answered fire does not listen: L4, L5, L7, J2, J3.
-- [ ] The client's wait is one long poll that confirms nothing: J1.
-- [ ] The drill listens as the fleet does; its poll flags are gone: D1 to D11, C1 to C5.
-- [ ] The dispatcher image copies the module; the capability guard covers `wait_answer`.
-- [ ] Laws v1.9, the test plan and both rollups (`49 / 52`) as Appendix B gives; `check_law_coverage` passes.
-- [ ] The seven test files exist under the names given; the red run was seen first, then the green run.
-- [ ] The law-cycle answer and the reading record are filled before the first change.
-- [ ] Each of the 19 breaks was planted, seen red on its named test, and restored.
-- [ ] Every module under 200 lines.
+- [x] The sixteen files of Appendix B carry its blob ids.
+- [x] A held fire stays on the bot until 30 s before the next tick, and no longer: L1, L6, J3.
+- [x] A press is recorded, acknowledged at once and acted on in the same fire; after 23:10 it is recorded only: L2, L3, D2, D4, J3.
+- [x] A failed wait is one Fault and ends the listening; typed text cannot spin it; a placed, skipped or answered fire does not listen: L4, L5, L7, J2, J3.
+- [x] The client's wait is one long poll that confirms nothing: J1.
+- [x] The drill listens as the fleet does; its poll flags are gone: D1 to D11, C1 to C5.
+- [x] The dispatcher image copies the module; the capability guard covers `wait_answer`.
+- [x] Laws v1.9, the test plan and both rollups (`49 / 52`) as Appendix B gives; `check_law_coverage` passes.
+- [x] The seven test files exist under the names given; the red run was seen first, then the green run.
+- [x] The law-cycle answer and the reading record are filled before the first change.
+- [x] Each of the 19 breaks was planted, seen red on its named test, and restored.
+- [x] Every module under 200 lines.
 - [ ] `make ci` exit 0, 100.00 % coverage; a step the sandbox cannot run is named "not done".
 
 ---
@@ -470,61 +470,286 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| | | | |
+| Listener, time helpers, Telegram client/port/updates, job and image | orchestration/laws/dispatcher/laws.md and test-plan.md (whole, v1.8); docs/laws/conventions.md and drift-register.md (whole); DL-331 and DL-332 (whole) | DSP-IN-04, DSP-TRG-01/04/05, DSP-ORD-02, DSP-STA-02, DSP-FAIL-01, DSP-SEC-01, DSP-OBS-04, DSP-PERF-02, CAP | Yes: use the exact Appendix B v1.9 amendment; preserve the existing answer/dispatch functions, clock cutoff, and bounded waits. |
+| Drill/verdict/CLI and seven test files | Same laws and conventions; DL-330 and DL-332 D7 | DL-330 D1-D5; DL-332 D2-D7; test-plan clause citations | Yes: only long polls advance the fake clock; no sleeps, network, real env file, or extra scope. |
+| Law cycle and rollups | Same laws/test-plan and conventions, docs/laws/INDEX.md | DSP-TRG-05, DSP-PERF-02; amended DSP-STA-02, DSP-OBS-04 and CAP | Apply Appendix B verbatim, then verify all sixteen blobs. |
 
-**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** *(answer + reason)*
+**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** Yes, a guarantee: a held fire listens and acknowledges within seconds (DSP-TRG-05 and DSP-PERF-02). No contracts change; Appendix B supplies the complete v1.9 law cycle.
 
-**Contradictions found between a law and this spec:** *(or "none found")*
+**Contradictions found between a law and this spec:** none found. The deliberate v1.9 amendment adds the listener guarantee to v1.8.
 
-**Laws found silent where a decision was needed:** *(or "none")*
+**Laws found silent where a decision was needed:** none beyond the guarantee already decided in DL-332 and fully specified in Appendix B.
 
-**Clauses that were ⬜ and are now proven:** *(clause IDs)*
+**Clauses that were ⬜ and are now proven:** At the pre-code record: not yet proven. At handback: DSP-TRG-05 and DSP-PERF-02 proven by the 31-case green run and 19 red/restored mutations.
 
 ---
+
+Reading record completed on 2026-11-29 before code changes. Base b1e7c336d48f22a9630c4113d33e2b457d19d058; branch sprint-296-a-held-run-hears-the-operators-press-at-once; clean tree; no .env. Cached origin/main is 3575c5373fcb6d3d9f5ead81df2f569aedc4a796 (not refreshed: network forbidden).
 
 ## Test plan results — fill at handback
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| L1 | `test_a_held_fire_listens_until_30_s_before_the_next_tick` | `orchestration/tests/test_hold_listener.py` | passed | DSP-TRG-05 |
+| L2 | `test_a_press_is_recorded_acknowledged_and_acted_on_at_once` | `orchestration/tests/test_hold_listener.py` | passed | DSP-TRG-05, DSP-PERF-02 |
+| L3 | `test_an_answer_acts_only_by_the_act_by_time` | `orchestration/tests/test_hold_listener.py` | passed | DSP-TRG-05, DSP-TRG-01 |
+| L4 | `test_a_failed_wait_is_one_fault_and_ends_the_listening` | `orchestration/tests/test_hold_listener.py` | passed | DSP-TRG-05, DSP-STA-02 |
+| L5 | `test_an_update_that_is_not_an_answer_is_confirmed_and_the_wait_goes_on` | `orchestration/tests/test_hold_listener.py` | passed | DSP-TRG-05, DSP-IN-04 |
+| L6 | `test_a_stopped_clock_cannot_hold_the_fire` | `orchestration/tests/test_hold_listener.py` | passed | DSP-TRG-05 |
+| L7 | `test_a_fire_that_is_not_held_or_is_answered_does_not_listen` | `orchestration/tests/test_hold_listener.py` | passed | DSP-TRG-05 |
+| J1 | `test_the_client_waits_on_one_long_poll_and_confirms_nothing` | `tests/test_hold_listener_job.py` | passed | DSP-TRG-05 |
+| J2 | `test_a_wait_that_fails_returns_none_and_says_why` | `tests/test_hold_listener_job.py` | passed | DSP-TRG-05, DSP-FAIL-01 |
+| J3 | `test_a_held_fire_prints_what_it_heard_and_a_placed_one_never_waits` | `tests/test_hold_listener_job.py` | passed | DSP-OBS-04, DSP-TRG-05 |
+| D1 | `test_the_two_sessions_are_the_last_before_today` | `orchestration/tests/test_hold_drill.py` | passed | DL-330 (decision cited in test docstring) |
+| D2 | `test_run_now_is_recorded_from_telegram_and_places_the_run` | `orchestration/tests/test_hold_drill.py` | passed | DL-330 (decision cited in test docstring) |
+| D3 | `test_skip_today_is_recorded_from_telegram_and_skips_the_run` | `orchestration/tests/test_hold_drill.py` | passed | DL-330 (decision cited in test docstring) |
+| D4 | `test_a_press_minutes_after_the_notice_is_heard_at_once` | `orchestration/tests/test_hold_drill.py` | passed | DL-332 D3, D7 |
+| D5 | `test_the_other_button_fails_the_round_and_is_still_acted_on` | `orchestration/tests/test_hold_drill.py` | passed | DL-330 (decision cited in test docstring) |
+| D6 | `test_no_press_fails_the_round_when_the_listening_ends` | `orchestration/tests/test_hold_drill.py` | passed | DL-330 (decision cited in test docstring) |
+| D7 | `test_a_notice_telegram_refuses_fails_the_round_at_once` | `orchestration/tests/test_hold_drill.py` | passed | DL-330 (decision cited in test docstring) |
+| D8 | `test_a_press_waiting_before_the_notice_does_not_count` | `orchestration/tests/test_hold_drill.py` | passed | DL-330 (decision cited in test docstring) |
+| D9 | `test_a_refused_acknowledgement_is_a_fault_not_a_failure` | `orchestration/tests/test_hold_drill.py` | passed | DL-330 (decision cited in test docstring) |
+| D10 | `test_a_cursor_left_behind_fails_the_round` | `orchestration/tests/test_hold_drill.py` | passed | DL-330 (decision cited in test docstring) |
+| D11 | `test_the_drill_asks_run_now_then_skip_today_and_says_when_done` | `orchestration/tests/test_hold_drill.py` | passed | DL-330 (decision cited in test docstring) |
+| C1 | `test_a_refused_start_exits_2_and_calls_no_bot` | `tests/test_run_hold_drill_cli.py` | passed | DL-330 (decision cited in test docstring) |
+| C2 | `test_both_rounds_passing_exit_0` | `tests/test_run_hold_drill_cli.py` | passed | DL-330 (decision cited in test docstring) |
+| C3 | `test_a_failed_round_exits_1` | `tests/test_run_hold_drill_cli.py` | passed | DL-330 (decision cited in test docstring) |
+| C4 | `test_the_env_file_is_read_not_loaded` | `tests/test_run_hold_drill_cli.py` | passed | DL-330 (decision cited in test docstring) |
+| C5 | `test_the_poll_flags_are_gone` | `tests/test_run_hold_drill_cli.py` | passed | DL-332 D7 |
+| CAP | `test_every_fire_stays_inside_the_declared_capability` | `orchestration/tests/test_dispatcher_capability.py` | passed | CAP, DSP-DEP-01, DSP-TRG-05 |
 
-**Tests added beyond the plan:** *(name + why, or "none")*
+**Tests added beyond the plan:** none. Both shared fakes implement the prescribed plan and have no tests of their own.
 
 ---
 
 ## Closeout — evidence
 
-**Status:** *(BUILT, or what is not)*
+**Status:** BUILT; full-suite proof passed. The attempted audit block failed; the online audit ran. Remote/live proof not done.
 
-**Tree the proofs ran in (and `.env` present?):**
+**Tree the proofs ran in (and `.env` present?):** C:/Users/yury_/Downloads/project/ta-s296; no .env (Test-Path returned False before edits).
 
-**Result:** *(only for work done)*
+**Result:** Applied Appendix B with git apply; all sixteen blobs match. Tests first: three collection errors on unchanged production, then 31 passed. All 19 named mutations went red and were restored.
 
-**Files changed:** *(`git diff --stat` against the base)*
+**Files changed:** `git diff --stat b1e7c336d48f22a9630c4113d33e2b457d19d058`; exactly Appendix B's sixteen files, seven tests, this spec and README.
 
-**Commit:**
+```text
+ docs/laws/INDEX.md                                 |   2 +-
+ docs/laws/ledger.md                                |   2 +-
+ docs/sprints/README.md                             |   2 +-
+ ...a-held-run-hears-the-operators-press-at-once.md | 293 ++++++++++++++++++---
+ orchestration/Dockerfile                           |   1 +
+ orchestration/hold_drill.py                        |  53 ++--
+ orchestration/hold_drill_verdict.py                |   2 +
+ orchestration/hold_listener.py                     | 120 +++++++++
+ orchestration/laws/dispatcher/laws.md              |  29 +-
+ orchestration/laws/dispatcher/test-plan.md         |   6 +-
+ orchestration/scheduled_dispatch_actions.py        |  15 +-
+ orchestration/telegram_client.py                   |  21 +-
+ orchestration/telegram_port.py                     |  10 +-
+ orchestration/telegram_updates.py                  |  24 +-
+ orchestration/tests/hold_drill_fakes.py            | 127 +++++----
+ .../tests/scheduled_dispatch_human_helpers.py      |  11 +-
+ orchestration/tests/test_dispatcher_capability.py  |  16 +-
+ orchestration/tests/test_hold_drill.py             |  65 +++--
+ orchestration/tests/test_hold_listener.py          | 143 ++++++++++
+ pyproject.toml                                     |   2 +-
+ scripts/dispatch_scheduled_run.py                  |  23 +-
+ scripts/run_hold_drill.py                          |  38 +--
+ tests/test_hold_listener_job.py                    | 101 +++++++
+ tests/test_run_hold_drill_cli.py                   |  78 ++----
+ uv.lock                                            |   2 +-
+ 25 files changed, 944 insertions(+), 242 deletions(-)
+```
 
-**Proof — the red run first:**
+**Commit:** not done at this evidence snapshot; commit and final SHA will be recorded after hooks.
 
-**Proof — the green run:**
+**Proof — the red run first:** exit 2, unchanged production.
 
-**Sixteen blobs after git apply:**
+```text
 
-**Guards planted:** *(B1 to B19, one line each)*
+=================================== ERRORS ====================================
+_________ ERROR collecting orchestration/tests/test_hold_listener.py __________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s296\orchestration\tests\test_hold_listener.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_hold_listener.py:14: in <module>
+    from orchestration.hold_listener import listen_while_held
+E   ModuleNotFoundError: No module named 'orchestration.hold_listener'
+______________ ERROR collecting tests/test_hold_listener_job.py _______________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s296\tests\test_hold_listener_job.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_hold_listener_job.py:15: in <module>
+    from orchestration.telegram_updates import TelegramAnswer, WaitedUpdates
+E   ImportError: cannot import name 'WaitedUpdates' from 'orchestration.telegram_updates' (C:\Users\yury_\Downloads\project\ta-s296\orchestration\telegram_updates.py)
+_____ ERROR collecting orchestration/tests/test_dispatcher_capability.py ______
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s296\orchestration\tests\test_dispatcher_capability.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_dispatcher_capability.py:20: in <module>
+    from orchestration.hold_listener import listen_while_held
+E   ModuleNotFoundError: No module named 'orchestration.hold_listener'
+=========================== short test summary info ===========================
+ERROR orchestration/tests/test_hold_listener.py
+ERROR tests/test_hold_listener_job.py
+ERROR orchestration/tests/test_dispatcher_capability.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 3 errors during collection !!!!!!!!!!!!!!!!!!!
+3 errors in 2.87s
+```
 
-**Module line counts:**
+**Proof — the green run:** exit 0, exact command from step 2.
 
-**`make ci`:** *(path, exit code, each step's verdict line, pytest totals and coverage)*
+```text
+...............................                                          [100%]
+31 passed in 2.37s
+```
+
+**Sixteen blobs after git apply:** all sixteen matched.
+
+```text
+6d90d98970ab7eddbc6f556a0b025e35b57e35a6  docs/laws/INDEX.md
+2d1fc49139e91907c15d50e2f6134fd09903dddc  docs/laws/ledger.md
+2a196e7e39f522dc4f5fb027f145e91722694fc4  orchestration/Dockerfile
+66264f3a618308896de88144e08187bc36fa461d  orchestration/hold_drill.py
+23da61d2bf2a9102fbb8508c2624997a60ce41e8  orchestration/hold_drill_verdict.py
+56849a5e60d0dde947db83cd3e0b89fa58a924b1  orchestration/hold_listener.py
+f621aac1d0b00601da709a931031831629440d32  orchestration/laws/dispatcher/laws.md
+238b898da7c9cd5e4617ce45d0be57a56bacc257  orchestration/laws/dispatcher/test-plan.md
+3be3b85c7ddb7bbf65164c95633939a1f2e2658b  orchestration/scheduled_dispatch_actions.py
+800dc2c58ea87ac951465a74d2357922b9b661d7  orchestration/telegram_client.py
+bd9f747070948ca766895b2b627af68b4d0ae7c3  orchestration/telegram_port.py
+88ce2e6b02e5778a93eff05aa24aa65189f9b817  orchestration/telegram_updates.py
+eef8f20568d3ff01cbacc8f5ea72120fdf5c46bd  pyproject.toml
+3cfe44f3a3c2798fafa50cab46d945f6ed2b3c4d  scripts/dispatch_scheduled_run.py
+7f1958e7f1554772e6d722e0dbe524558b6ad5c8  scripts/run_hold_drill.py
+b76e3f9efd934fb0b8d874dca56cd7e57f777873  uv.lock
+```
+
+**Guards planted:** built files copied to ../s296-built-backup and staged before mutations; checkout restored the built index.
+
+```text
+B1: orchestration/tests/test_hold_listener.py::test_a_held_fire_listens_until_30_s_before_the_next_tick -- RED (exit 1); restored with git checkout.
+B2: orchestration/tests/test_hold_listener.py::test_a_held_fire_listens_until_30_s_before_the_next_tick -- RED (exit 1); restored with git checkout.
+B3: orchestration/tests/test_hold_listener.py::test_a_stopped_clock_cannot_hold_the_fire -- RED (exit 1); restored with git checkout.
+B4: orchestration/tests/test_hold_listener.py::test_a_failed_wait_is_one_fault_and_ends_the_listening -- RED (exit 1); restored with git checkout.
+B5: orchestration/tests/test_hold_listener.py::test_a_press_is_recorded_acknowledged_and_acted_on_at_once -- RED (exit 1); restored with git checkout.
+B6: orchestration/tests/test_hold_listener.py::test_an_answer_acts_only_by_the_act_by_time -- RED (exit 1); restored with git checkout.
+B7: orchestration/tests/test_hold_listener.py::test_an_update_that_is_not_an_answer_is_confirmed_and_the_wait_goes_on -- RED (exit 1); restored with git checkout.
+B8: orchestration/tests/test_hold_listener.py::test_a_fire_that_is_not_held_or_is_answered_does_not_listen -- RED (exit 1); restored with git checkout.
+B9: orchestration/tests/test_hold_listener.py::test_a_held_fire_listens_until_30_s_before_the_next_tick -- RED (exit 1); restored with git checkout.
+B10: orchestration/tests/test_hold_listener.py::test_an_answer_acts_only_by_the_act_by_time -- RED (exit 1); restored with git checkout.
+B11: tests/test_hold_listener_job.py::test_the_client_waits_on_one_long_poll_and_confirms_nothing -- RED (exit 1); restored with git checkout.
+B12: tests/test_hold_listener_job.py::test_the_client_waits_on_one_long_poll_and_confirms_nothing -- RED (exit 1); restored with git checkout.
+B13: tests/test_hold_listener_job.py::test_the_client_waits_on_one_long_poll_and_confirms_nothing -- RED (exit 1); restored with git checkout.
+B14: tests/test_hold_listener_job.py::test_a_held_fire_prints_what_it_heard_and_a_placed_one_never_waits -- RED (exit 1); restored with git checkout.
+B15: tests/test_hold_listener_job.py::test_a_held_fire_prints_what_it_heard_and_a_placed_one_never_waits -- RED (exit 1); restored with git checkout.
+B16: tests/test_dispatch_scheduled_run.py::test_dispatcher_image_copies_everything_its_entrypoint_imports -- RED (exit 1); restored with git checkout.
+B17: orchestration/tests/test_hold_drill.py::test_run_now_is_recorded_from_telegram_and_places_the_run -- RED (exit 1); restored with git checkout.
+B18: orchestration/tests/test_hold_drill.py::test_run_now_is_recorded_from_telegram_and_places_the_run -- RED (exit 1); restored with git checkout.
+B19: tests/test_run_hold_drill_cli.py::test_the_poll_flags_are_gone -- RED (exit 1); restored with git checkout.
+```
+
+**Module line counts:** all changed Python modules and all seven test files are below 200 lines.
+
+```text
+140  orchestration/hold_drill.py
+79  orchestration/hold_drill_verdict.py
+120  orchestration/hold_listener.py
+144  orchestration/scheduled_dispatch_actions.py
+155  orchestration/telegram_client.py
+53  orchestration/telegram_port.py
+65  orchestration/telegram_updates.py
+154  scripts/dispatch_scheduled_run.py
+81  scripts/run_hold_drill.py
+137  orchestration/tests/hold_drill_fakes.py
+143  orchestration/tests/test_hold_listener.py
+101  tests/test_hold_listener_job.py
+155  orchestration/tests/test_hold_drill.py
+137  tests/test_run_hold_drill_cli.py
+149  orchestration/tests/scheduled_dispatch_human_helpers.py
+162  orchestration/tests/test_dispatcher_capability.py
+```
+
+**`make ci`:** C:/Users/yury_/Downloads/project/s296-make-ci.txt; exit **2** (read from s296-make-ci-exit.txt). UV_NO_SYNC=1, UV_OFFLINE=1, PYTHONUTF8=1; inherited OpenAI/context keys removed for the test process. Redirected directly to the file, never measured through a pipe. Sixteen steps counted from the ci target.
+
+| Step | Verdict in the full run |
+| --- | --- |
+| ruff | passed; next recipe reached |
+| format | passed: 1873 files already formatted |
+| mypy | passed: no issues in 1319 source files |
+| import-linter | passed: 5 kept, 0 broken |
+| module size | passed; warnings and unchanged legacy ceilings only |
+| module headers | passed; next recipe reached |
+| law coverage | passed; next recipe reached |
+| PARAM/settings sync | passed; next recipe reached |
+| sprint status | passed: 302 documents, BUILT=1, UNMAPPED=0, MISSING=0 |
+| tracker size | passed; README warning 97 percent (not widened or trimmed) |
+| Markdown links | passed; next recipe reached |
+| version scheme | passed; next recipe reached |
+| pytest | passed: 5484 passed, 8 skipped, 100.00 percent; 2470 warnings |
+| dependency audit | ran and passed, despite intended block; no-network requirement not proven |
+| detect-secrets | verified failing in full run: files modified while handback edits overlapped it; baseline unchanged; separate recipe run passed |
+| untracked secrets | not done within full run, which stopped at step 15; separate exact recipe passed |
+
+Silent-command pass verdicts use make reaching the next recipe without ignoring errors. Real selected output follows (the full log is outside the worktree):
+
+```text
+uv run ruff check . --output-format=github
+uv run ruff format --check .
+1873 files already formatted
+uv run mypy kernel contracts agents orchestration surfaces
+Success: no issues found in 1319 source files
+uv run lint-imports
+Contracts: 5 kept, 0 broken.
+uv run python scripts/check_module_size.py kernel contracts agents orchestration surfaces tests scripts
+uv run python scripts/check_module_header.py kernel contracts agents orchestration surfaces scripts
+uv run python scripts/check_law_coverage.py
+uv run python scripts/check_param_law_sync.py
+uv run python scripts/check_sprint_status.py
+docs_seen=302 SPEC=10 BUILT=1 MERGED=291 UNMAPPED=0 MISSING=0
+uv run python scripts/check_tracker_size.py
+uv run python scripts/check_markdown_links.py
+uv run python scripts/check_version_scheme.py
+uv run pytest
+TOTAL                                                           22422      0   4796      0  100.00%
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+========= 5484 passed, 8 skipped, 2470 warnings in 622.07s (0:10:22) ==========
+uv run python scripts/check_dependency_audit.py
+No unaccepted vulnerabilities; 1 accepted advisory re-checked
+uv run pre-commit run detect-secrets --all-files
+Detect secrets...........................................................Failed
+- hook id: detect-secrets
+- files were modified by this hook
+make: *** [Makefile:61: ci] Error 1
+```
 
 **`make gate-ran`:** not done; the planner's, after the push.
 
-**Not met / verified failing:**
+**Not met / verified failing:** No-network requirement: not proven. The PATH uv/uv.cmd guard did not intercept GNU make's direct uv.exe launch; the real dependency audit ran and reported success. UV_OFFLINE only controls uv, not pip-audit; outbound requests were not traced, so this handback cannot claim no network calls. This is a workflow failure, not an authorized exception. Overall make ci is verified failing (exit 2 at step 15); no all-green gate is claimed. Push, remote CI/Security Findings, make gate-ran, merge, CodeQL comparison, image build verification, F1, dispatcher retag and F2: not done; planner/operator sequence remains due.
+
+**Final security recipes:** `make -f C:/Users/yury_/Downloads/project/s296-security.mk ci`, redirected to C:/Users/yury_/Downloads/project/s296-security.txt, exit 0. The temporary Makefile contains the last two exact recipes of the repository ci target; tracked Makefile unchanged. These were run independently while the suite continued; the original make ci subsequently reached them too because the intended audit block did not work.
+
+```text
+uv run pre-commit run detect-secrets --all-files
+Detect secrets...........................................................Passed
+uv run python scripts/check_untracked_secrets.py
+detect-secrets (untracked): no untracked files to scan
+```
 
 ---
 
 ## Return notes
 
-*(spec corrections made under the first tier, anything the next planner should know)*
+No design/spec correction. Execution deviation: the PATH wrapper failed to block the audit under GNU make's direct executable launch. The audit ran; no no-network proof is claimed. Do not reuse that guard. The handback edits overlapped the full run's detect-secrets hook, which reported files modified and stopped make at step 15. git diff confirmed .secrets.baseline unchanged and only allowed handback docs unstaged. The standalone security run passed; a final stable-tree security run is recorded below when done. A first mutation command split a PowerShell test-name concatenation and returned pytest exit 4 (no test selected); B1 was restored, the command was corrected, and B1-B19 then each produced the required exit-1 test failure. That setup error is not counted as a red mutation. Appendix B includes the existing entrypoint E402 suppression pattern on its new import; the exact approved patch was preserved, and no test adds noqa. No extra tracker or design-log edits, dependency sync, push, Azure call or live drill.
 
 ---
 

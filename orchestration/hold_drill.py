@@ -3,9 +3,10 @@
 Agent: orchestration
 Role: stage work-queue 120 (a) (DL-330): on an in-memory graph, plant a failing
       fleet preflight for a past NYSE session, fire the unchanged
-      dispatch_with_human_answer at a planted clock inside the placing window, and
-      wait for the operator's press on the test bot; the verdict module judges it.
-External I/O: the injected Telegram port (the test bot); the sleep it is handed.
+      dispatch_with_human_answer at a planted clock inside the placing window, then
+      listen for the operator's press on the test bot as the fleet does (DL-332); the
+      verdict module judges it.
+External I/O: the injected Telegram port (the test bot); the elapsed clock it is handed.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from typing import TYPE_CHECKING
 from agents.provider.domain.market_calendar import is_trading_session
 from kernel import InMemoryGraphStore
 from orchestration.hold_drill_verdict import faults, judge, verdict
+from orchestration.hold_listener import listen_while_held
 from orchestration.scheduled_dispatch import scheduled_run_id
 from orchestration.scheduled_dispatch_human import dispatch_with_human_answer
 
@@ -28,25 +30,22 @@ if TYPE_CHECKING:
     from orchestration.hold_answers import Answer
     from orchestration.scheduled_dispatch import ScheduledDispatchResult
     from orchestration.settings import OrchestratorSettings
-    from orchestration.telegram_port import TelegramPort
+    from orchestration.telegram_port import ListeningTelegramPort, TelegramPort
 
 ROUNDS: tuple[Answer, ...] = ("run_now", "skip_today")
 BUTTON = {"run_now": "Run now", "skip_today": "Skip today"}
 DRILL_FAILURE = "transient:execution:alpaca-broker:hold-drill"
-PREFLIGHT_AT = time(22, 25)  # fresh at both fires: 70 minutes is the age limit
+PREFLIGHT_AT = time(22, 25)  # fresh for the whole round: 70 minutes is the age limit
 FIRST_FIRE = time(22, 30, 5)  # the first tick of the placing window, 22:30 to 23:10
-ANSWER_FIRE = time(22, 40, 5)
 
 
 @dataclass(frozen=True)
 class Drill:
-    """What every round shares: the bot, the settings, the waiting and the printer."""
+    """What every round shares: the bot, the settings, the clock and the printer."""
 
-    telegram: TelegramPort
+    telegram: ListeningTelegramPort
     settings: OrchestratorSettings
-    poll_seconds: int
-    wait_seconds: int
-    sleep: Callable[[float], None]
+    elapsed: Callable[[], float]  # seconds from any origin: real time passing
     report: Callable[[str], None]
 
 
@@ -92,27 +91,38 @@ def run_round(drill: Drill, *, as_of: date, wanted: Answer) -> bool:
     drill.telegram.send_brief(
         text=f"Hold drill: nothing in the fleet is held. Next message: press {button}."
     )
-    result = _fire(drill, graph, as_of, FIRST_FIRE)
+    clock = _planted_clock(drill, as_of)
+    result = _fire(drill, graph, as_of, clock())
     hold = graph.get_node("RunHold", result.node_key or "")
     if hold is None or "notified_at" not in hold.props:
         line = f"notice not sent ({result.action}){faults(graph)}"
         return verdict(drill.report, run_id, passed=False, lines=[line])
     drill.report(f"{run_id}  held, notice {hold.props['notice_message_id']}: {button}")
-    waited = 0
-    while (result := _fire(drill, graph, as_of, ANSWER_FIRE)).action == "held":
-        if waited >= drill.wait_seconds:
-            line = f"no answer in {waited} s"
-            return verdict(drill.report, run_id, passed=False, lines=[line])
-        drill.sleep(drill.poll_seconds)
-        waited += drill.poll_seconds
+    heard = listen_while_held(
+        graph,
+        as_of=as_of,
+        telegram=drill.telegram,
+        clock=clock,
+        settings=drill.settings,
+    )
+    if heard.result is None:
+        return verdict(drill.report, run_id, passed=False, lines=[heard.line()])
     return judge(
         graph,
         drill.telegram,
         run_id=run_id,
         wanted=wanted,
-        result=result,
+        result=heard.result,
         report=drill.report,
+        heard=heard.line(),
     )
+
+
+def _planted_clock(drill: Drill, as_of: date) -> Callable[[], datetime]:
+    """*as_of*'s first placing fire, moving at the real time since the round began."""
+    origin = drill.elapsed()
+    start = datetime.combine(as_of, FIRST_FIRE, UTC)
+    return lambda: start + timedelta(seconds=drill.elapsed() - origin)
 
 
 def _drain(telegram: TelegramPort) -> None:
@@ -123,9 +133,8 @@ def _drain(telegram: TelegramPort) -> None:
 
 
 def _fire(
-    drill: Drill, graph: GraphStore, as_of: date, clock: time
+    drill: Drill, graph: GraphStore, as_of: date, now: datetime
 ) -> ScheduledDispatchResult:
-    now = datetime.combine(as_of, clock, UTC)
     return dispatch_with_human_answer(
         graph, as_of=as_of, now=now, telegram=drill.telegram, settings=drill.settings
     )

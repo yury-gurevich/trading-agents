@@ -86,6 +86,7 @@ COPY orchestration/daily_brief_text.py orchestration/daily_brief_text.py
 COPY orchestration/fleet_readiness.py orchestration/fleet_readiness.py
 COPY orchestration/history_window.py orchestration/history_window.py
 COPY orchestration/hold_answers.py orchestration/hold_answers.py
+COPY orchestration/hold_listener.py orchestration/hold_listener.py
 COPY orchestration/observatory.py orchestration/observatory.py
 COPY orchestration/packs/__init__.py orchestration/packs/__init__.py
 COPY orchestration/packs/trading_acceptance.py orchestration/packs/trading_acceptance.py

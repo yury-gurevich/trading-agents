@@ -1,6 +1,6 @@
 # `Dispatcher` — Laws
 
-**Prefix:** `DSP` · **status:** LOCKED v1.8 · **Owner:** Yury Gurevich
+**Prefix:** `DSP` · **status:** LOCKED v1.9 · **Owner:** Yury Gurevich
 
 > Decide whether the scheduled daily graph-pull run is placed, skipped, held, or placed in degraded posture,
 > brief the operator once on each run it placed, and tell the operator when a container of the
@@ -79,6 +79,16 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   time and starts `container_sensor_overlap_minutes` before the previous successful read ended; the
   first read starts `container_sensor_first_read_hours` back, and no read starts further back than
   `container_sensor_max_lookback_hours`.
+- **DSP-TRG-05** — A fire that leaves its run held with no answer recorded stays on the operator's
+  bot until 30 seconds before the next ten-minute tick (DL-332), in long polls of at most 25 seconds
+  that confirm nothing, and at most four polls for each one the time allows. On a press it records,
+  acknowledges and confirms the answer at once and, while the time is at or before `_ACT_BY`, acts on
+  it in the same fire (`DSP-TRG-01`); after `_ACT_BY` it records only. It stops at the run's first
+  effective answer, at that deadline, or at a wait that fails, which becomes a `telegram` `Fault`
+  (`DSP-STA-02`). An update that is not an answer is confirmed after the wait that returned it. A
+  fire that placed or skipped the run, or found it answered, does not listen. Telegram drops a press
+  nobody reads in about 2.5 to 4 minutes and refuses an acknowledgement about 15 seconds after the
+  press (DL-331), so a fire that polled once heard most presses too late or not at all.
 
 ## Outputs (`OUT`)
 
@@ -157,7 +167,7 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 
 - **DSP-STA-01** — `RunHold` facts are append-only: recovery adds `released_at`, and a later re-hold
   creates a new key rather than mutating a released hold into active evidence.
-- **DSP-STA-02** — Telegram send, poll, ack, and confirm failures are contained as graph faults and
+- **DSP-STA-02** — Telegram send, poll, wait, ack, and confirm failures are contained as graph faults and
   do not crash scheduled dispatch.
 
 ## Determinism & idempotency (`IDM`)
@@ -246,12 +256,16 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   calendar's reason on the fire that wrote the run; `already-placed` on every later fire; `held`
   with the readiness state and the failure count, or, once the action window has passed, that it
   has; `skipped` with the calendar's reason, `operator` for a skip answer, or which side of the
-  action window the fire is on, with the window's times.
+  action window the fire is on, with the window's times. A fire that listens (`DSP-TRG-05`)
+  prints a second line: how long it listened and what came of it.
 
 ## Performance envelope (`PERF`)
 
 - **DSP-PERF-01** — Human override placement is bounded to the 22:30-23:10 UTC action window; outside
   that window the dispatcher does not begin a run.
+- **DSP-PERF-02** — While a fire listens, a press is acknowledged within seconds of reaching the
+  bot, inside Telegram's limit of about 15 seconds, and a `run_now` pressed at or before `_ACT_BY`
+  starts the run in that fire, not at the next tick.
 
 ## Capability declaration (`CAP`)
 
@@ -282,7 +296,8 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   },
   "telegram": {
     "operations": [
-      "send_notice", "poll_answer", "ack_answer", "confirm_offset", "send_brief", "send_alarm"
+      "send_notice", "poll_answer", "wait_answer", "ack_answer", "confirm_offset", "send_brief",
+      "send_alarm"
     ],
     "access": "injected port"
   }
@@ -346,3 +361,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   session's held claims by key. New `DSP-OUT-10`; `DSP-DEP-01` and `CAP` amended for the
   `Position` and `BarrierForecast` reads. `DSP-OUT-09` moves back under Outputs: since v1.4 it
   sat under the Prohibitions heading. 46 / 49 → 47 / 50.
+- v1.9 — S296 (DL-332, work-queue 146): a held fire stays on the operator's bot until shortly
+  before the next fire, so a press is heard, acknowledged and acted on at once. Measured
+  2026-11-28: Telegram drops a press nobody reads within minutes and refuses an acknowledgement
+  about 15 seconds after the press, so a fire that polled once lost most presses (DL-331). New
+  `DSP-TRG-05` and `DSP-PERF-02`; `DSP-STA-02`, `DSP-OBS-04` and `CAP` (`wait_answer`) amended.
+  47 / 50 → 49 / 52.

@@ -1,7 +1,9 @@
 """Scheduled dispatcher entrypoint for Container Apps Jobs.
 
 Agent: tooling
-Role: load environment, require PostgreSQL, and place or skip today's RunRequest.
+Role: load environment, require PostgreSQL, and place or skip today's RunRequest; while
+      the run is held, stay on the operator's bot until shortly before the next fire
+      (DSP-TRG-05).
 External I/O: environment, PostgreSQL graph, stdout/stderr.
 
 Run it:
@@ -24,6 +26,7 @@ if str(_ROOT) not in sys.path:
 from dotenv import load_dotenv  # noqa: E402
 
 from orchestration.container_sensor_guard import sense_from_env  # noqa: E402
+from orchestration.hold_listener import listen_while_held  # noqa: E402
 from orchestration.scheduled_dispatch import (  # noqa: E402
     CalendarWindowExceededError,
     ScheduledDispatchResult,
@@ -82,13 +85,17 @@ def _dispatch(argv: list[str] | None) -> int:
 
     try:
         graph = _live_graph()
+        telegram = _telegram()
         try:
             result = dispatch_with_human_answer(
-                graph,
-                as_of=as_of,
-                now=datetime.now(tz=UTC),
-                telegram=_telegram(),
+                graph, as_of=as_of, now=_now(), telegram=telegram
             )
+            print(format_dispatch_result(result))
+            if result.action == "held":
+                heard = listen_while_held(
+                    graph, as_of=as_of, telegram=telegram, clock=_now
+                )
+                print(heard.line())
         finally:
             close = getattr(graph, "close", None)
             if callable(close):
@@ -102,9 +109,11 @@ def _dispatch(argv: list[str] | None) -> int:
             file=sys.stderr,
         )
         return 1
-
-    print(format_dispatch_result(result))
     return 0
+
+
+def _now() -> datetime:
+    return datetime.now(tz=UTC)
 
 
 def _as_of_date(raw: str) -> date:

@@ -27,7 +27,12 @@ if TYPE_CHECKING:
 @pytest.fixture
 def bot(monkeypatch: pytest.MonkeyPatch) -> tuple[FakeBot, list[str]]:
     """Replace the client-bound sender and the clock; never contact Telegram."""
-    fake = FakeBot()
+    fake = FakeBot(
+        operator={
+            "sched-2026-11-27": ("run_now", 40),
+            "sched-2026-11-25": ("skip_today", 50),
+        }
+    )
     carried: list[str] = []
 
     def send(
@@ -38,7 +43,7 @@ def bot(monkeypatch: pytest.MonkeyPatch) -> tuple[FakeBot, list[str]]:
 
     monkeypatch.setattr("orchestration.telegram_client.send_request", send)
     monkeypatch.setattr(cli, "_now", lambda: SAFE_NOW)
-    monkeypatch.setattr(cli, "_sleep", lambda _: None)
+    monkeypatch.setattr(cli, "_elapsed", fake.elapsed)
     return fake, carried
 
 
@@ -50,24 +55,6 @@ def env_file(tmp_path: Path, extra: str = "") -> str:
         encoding="utf-8",
     )
     return str(path)
-
-
-def presses(
-    monkeypatch: pytest.MonkeyPatch, fake: FakeBot, *, both: bool = True
-) -> None:
-    """Inject presses only when the CLI asks to sleep."""
-    queued = iter(
-        [
-            ("run_now", "sched-2026-11-27"),
-            *([("skip_today", "sched-2026-11-25")] if both else []),
-        ]
-    )
-
-    def sleep(_: float) -> None:
-        if (press := next(queued, None)) is not None:
-            fake.press(*press)
-
-    monkeypatch.setattr(cli, "_sleep", sleep)
 
 
 def test_a_refused_start_exits_2_and_calls_no_bot(
@@ -91,14 +78,14 @@ def test_both_rounds_passing_exit_0(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """DL-330 D5: both requested presses yield exit zero and exact totals."""
-    presses(monkeypatch, bot[0])
-    assert cli.main(["--env-file", env_file(tmp_path), "--wait-minutes", "1"]) == 0
+    assert cli.main(["--env-file", env_file(tmp_path)]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert (
-        lines[0]
-        == "HOLD DRILL  test bot 7000000001, a poll every 5 s, at most 1 min a round"
+        lines[0] == "HOLD DRILL  test bot 7000000001, listening as the fleet does: "
+        "until 30 s before the next tick"
     )
     assert lines[-1] == "HOLD DRILL  2 of 2 rounds passed"
+    assert bot[0].acks == [0.0, 0.0]
 
 
 def test_a_failed_round_exits_1(
@@ -108,30 +95,17 @@ def test_a_failed_round_exits_1(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """DL-330 D5: a missing second press yields exit one and partial totals."""
-    presses(monkeypatch, bot[0], both=False)
-    assert (
-        cli.main(
-            [
-                "--env-file",
-                env_file(tmp_path),
-                "--poll-seconds",
-                "30",
-                "--wait-minutes",
-                "1",
-            ]
-        )
-        == 1
-    )
-    assert (
-        capsys.readouterr().out.splitlines()[-1] == "HOLD DRILL  1 of 2 rounds passed"
-    )
+    bot[0].operator.pop("sched-2026-11-25")
+    assert cli.main(["--env-file", env_file(tmp_path)]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert "  listened 565 s: no answer" in lines
+    assert lines[-1] == "HOLD DRILL  1 of 2 rounds passed"
 
 
 def test_the_env_file_is_read_not_loaded(
     tmp_path: Path, bot: tuple[FakeBot, list[str]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """DL-330 D1, D5: no file name enters the environment or fleet key the API."""
-    presses(monkeypatch, bot[0])
     for name in (
         "TELEGRAM_BOT_TOKEN",
         "TELEGRAM_TEST_BOT_TOKEN",
@@ -154,20 +128,10 @@ def test_the_env_file_is_read_not_loaded(
         os.environ.update(before)
 
 
-@pytest.mark.parametrize(
-    ("flag", "value"),
-    [
-        ("--poll-seconds", "0"),
-        ("--poll-seconds", "601"),
-        ("--wait-minutes", "0"),
-        ("--wait-minutes", "31"),
-    ],
-)
-def test_a_poll_outside_its_bounds_is_refused(
-    flag: str, value: str, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """DL-330 D5: reject numbers outside either declared CLI range."""
+@pytest.mark.parametrize("flag", ["--poll-seconds", "--wait-minutes"])
+def test_the_poll_flags_are_gone(flag: str, capsys: pytest.CaptureFixture[str]) -> None:
+    """DL-332 D7: the obsolete polling controls are refused by argparse."""
     with pytest.raises(SystemExit) as refused:
-        cli.main([flag, value])
+        cli.main([flag, "5"])
     assert refused.value.code == 2
-    assert "must be 1 to" in capsys.readouterr().err
+    assert f"unrecognized arguments: {flag} 5" in capsys.readouterr().err

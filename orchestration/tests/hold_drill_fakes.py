@@ -1,7 +1,7 @@
-"""Synthetic Bot API for the hold drill.
+"""Synthetic Bot API with measured press lifetimes.
 
 Agent: orchestration
-Role: provide queued presses and injected waiting for DL-330 tooling tests.
+Role: provide DL-331/DL-332 presses on a clock advanced only by long polls.
 External I/O: none.
 """
 
@@ -18,24 +18,36 @@ TODAY = date(2026, 11, 28)
 SAFE_NOW = datetime(2026, 11, 28, 6, 0, tzinfo=UTC)
 TEST_BOT_VALUE = "7000000001:test-drill-key"  # pragma: allowlist secret
 FLEET_BOT_VALUE = "8000000002:fleet-key"  # pragma: allowlist secret
+PRESS_LIFETIME = 180.0
+ACK_LIMIT = 15.0
 
 
 class FakeBot:
-    """Keep sent messages and unread callback updates as the Bot API does."""
+    """Queue presses without sleeping or contacting a bot."""
 
     def __init__(
-        self, *, send_ok: bool = True, ack_ok: bool = True, confirm_ok: bool = True
+        self,
+        *,
+        send_ok: bool = True,
+        ack_ok: bool = True,
+        confirm_ok: bool = True,
+        wait_ok: bool = True,
+        operator: dict[str, tuple[str, float]] | None = None,
     ) -> None:
-        self.send_ok = send_ok
-        self.ack_ok = ack_ok
-        self.confirm_ok = confirm_ok
+        self.send_ok, self.ack_ok = send_ok, ack_ok
+        self.confirm_ok, self.wait_ok = confirm_ok, wait_ok
+        self.operator = dict(operator or {})
+        self.now = 0.0
+        self.waits = 0
         self.sent: list[tuple[str, list[str]]] = []
-        self.acks: list[str] = []
+        self.acks: list[float] = []
         self.updates: list[dict[str, Any]] = []
+        self._due: list[tuple[float, str, str]] = []
+        self._ages: dict[str, float] = {}
         self._next_id = 501
 
     def __call__(self, method: str, payload: dict[str, Any], timeout: float) -> object:
-        """Answer one synthetic request without contacting Telegram."""
+        """Answer a request; only an empty long poll advances elapsed time."""
         if method == "sendMessage":
             buttons = [
                 button["callback_data"]
@@ -43,60 +55,83 @@ class FakeBot:
                 for button in row
             ]
             self.sent.append((payload["text"], buttons))
-            return {
-                "ok": self.send_ok,
-                "result": {"message_id": 100 + len(self.sent)},
-            }
+            if buttons:
+                run_id = buttons[0].split(":", 1)[1]
+                if run_id in self.operator:
+                    answer, seconds = self.operator[run_id]
+                    self.press(answer, run_id, after=seconds)
+            return {"ok": self.send_ok, "result": {"message_id": 100 + len(self.sent)}}
         if method == "getUpdates":
+            self._arrive()
             if "offset" in payload:
                 if not self.confirm_ok:
                     return {"ok": False, "description": "confirmation refused"}
                 self.updates = [
-                    item
-                    for item in self.updates
-                    if item["update_id"] >= payload["offset"]
+                    u for u in self.updates if u["update_id"] >= payload["offset"]
                 ]
+            if "timeout" in payload:
+                self.waits += 1
+                if not self.wait_ok:
+                    return {"ok": False, "description": "wait refused"}
+                if not self.updates:
+                    end = self.now + payload["timeout"]
+                    self.now = min(end, min((p[0] for p in self._due), default=end))
+                    self._arrive()
             return {"ok": True, "result": list(self.updates)}
         assert method == "answerCallbackQuery"
-        self.acks.append(payload["callback_query_id"])
-        return {"ok": self.ack_ok, "result": True}
+        age = self.now - self._ages[payload["callback_query_id"]]
+        self.acks.append(age)
+        return {"ok": self.ack_ok and age <= ACK_LIMIT, "result": True}
 
-    def press(self, answer: str, run_id: str) -> None:
-        """Queue a new callback with a monotonically increasing update id."""
-        update_id = self._next_id
+    def press(self, answer: str, run_id: str, *, after: float = 0.0) -> None:
+        """Schedule a press relative to the fake clock."""
+        self._due.append((self.now + after, answer, run_id))
+        self._arrive()
+
+    def _arrive(self) -> None:
+        for made, answer, run_id in sorted(self._due):
+            if made <= self.now:
+                update_id = self._next_id
+                self._next_id += 1
+                callback_id = f"cb{update_id}"
+                self._ages[callback_id] = made
+                self.updates.append(
+                    {
+                        "update_id": update_id,
+                        "callback_query": {
+                            "id": callback_id,
+                            "data": f"{answer}:{run_id}",
+                        },
+                    }
+                )
+        self._due = [p for p in self._due if p[0] > self.now]
+        self.updates = [
+            u
+            for u in self.updates
+            if "callback_query" not in u
+            or self.now - self._ages[u["callback_query"]["id"]] < PRESS_LIFETIME
+        ]
+
+    def text(self, words: str) -> None:
+        """Queue text after any preceding due press (the L5 order matters)."""
+        self._arrive()
+        self.updates.append({"update_id": self._next_id, "message": {"text": words}})
         self._next_id += 1
-        self.updates.append(
-            {
-                "update_id": update_id,
-                "callback_query": {
-                    "id": f"cb{update_id}",
-                    "data": f"{answer}:{run_id}",
-                },
-            }
-        )
+
+    def elapsed(self) -> float:
+        """Read elapsed seconds without advancing them."""
+        return self.now
 
     def notices(self) -> list[tuple[str, list[str]]]:
         """Return only messages carrying answer buttons."""
         return [message for message in self.sent if message[1]]
 
 
-def drill_on(
-    bot: FakeBot, presses: list[tuple[str, str]], lines: list[str], *, wait: int = 30
-) -> tuple[Drill, list[float]]:
-    """Build a real TelegramClient with a fake API and a sleep that presses."""
-    slept: list[float] = []
-    queued = iter(presses)
-
-    def sleep(seconds: float) -> None:
-        slept.append(seconds)
-        if (press := next(queued, None)) is not None:
-            bot.press(*press)
-
+def drill_on(bot: FakeBot, lines: list[str]) -> Drill:
+    """Build the real client and drill on synthetic transport and time."""
     return Drill(
         telegram=TelegramClient(api_token=TEST_BOT_VALUE, chat_id="42", sender=bot),
         settings=OrchestratorSettings(_env_file=None),
-        poll_seconds=5,
-        wait_seconds=wait,
-        sleep=sleep,
+        elapsed=bot.elapsed,
         report=lines.append,
-    ), slept
+    )

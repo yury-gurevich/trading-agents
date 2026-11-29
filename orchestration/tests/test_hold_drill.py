@@ -22,9 +22,9 @@ def test_the_two_sessions_are_the_last_before_today() -> None:
 
 def test_run_now_is_recorded_from_telegram_and_places_the_run() -> None:
     """DL-330 D2, D3, D4: hold, notify, record, acknowledge, confirm and place."""
-    bot = FakeBot()
+    bot = FakeBot(operator={R1: ("run_now", 40)})
     lines: list[str] = []
-    drill, slept = drill_on(bot, [("run_now", R1)], lines)
+    drill = drill_on(bot, lines)
     assert run_round(drill, as_of=D1, wanted="run_now")
     assert bot.sent[0][0].endswith("Next message: press Run now.")
     assert len(bot.notices()) == 1
@@ -35,24 +35,25 @@ def test_run_now_is_recorded_from_telegram_and_places_the_run() -> None:
     assert lines == [
         f"{R1}  held, notice 102: Run now",
         f"{R1}  PASS",
+        "  listen    listened 40 s: answered, placed NYSE trading session",
         "  answer    run_now from telegram",
         "  act       placed reason=NYSE trading session, RunRequest 1",
         "  cursor    confirmed",
         "  faults    0",
     ]
-    assert bot.acks == ["cb501"]
+    assert bot.acks == [0.0]
     assert bot.updates == []
-    assert slept == [5]
 
 
 def test_skip_today_is_recorded_from_telegram_and_skips_the_run() -> None:
     """DL-330 D4: the requested skip is recorded and writes no RunRequest."""
-    bot = FakeBot()
+    bot = FakeBot(operator={R2: ("skip_today", 30)})
     lines: list[str] = []
-    drill, _ = drill_on(bot, [("skip_today", R2)], lines)
+    drill = drill_on(bot, lines)
     assert run_round(drill, as_of=D2, wanted="skip_today")
-    assert lines[1:4] == [
+    assert lines[1:5] == [
         f"{R2}  PASS",
+        "  listen    listened 30 s: answered, skipped operator",
         "  answer    skip_today from telegram",
         "  act       skipped reason=operator, RunRequest 0",
     ]
@@ -60,25 +61,26 @@ def test_skip_today_is_recorded_from_telegram_and_skips_the_run() -> None:
 
 def test_the_other_button_fails_the_round_and_is_still_acted_on() -> None:
     """DL-330 D4: an effective answer can act while failing the drill ask."""
-    bot = FakeBot()
+    bot = FakeBot(operator={R2: ("run_now", 40)})
     lines: list[str] = []
-    drill, _ = drill_on(bot, [("run_now", R2)], lines)
+    drill = drill_on(bot, lines)
     assert not run_round(drill, as_of=D2, wanted="skip_today")
-    assert lines[1:4] == [
+    assert lines[1:5] == [
         f"{R2}  FAIL",
+        "  listen    listened 40 s: answered, placed NYSE trading session",
         "  answer    run_now from telegram, asked skip_today",
         "  act       placed reason=NYSE trading session, RunRequest 1",
     ]
 
 
-def test_no_press_fails_the_round_after_the_wait() -> None:
-    """DL-330 D4: no press expires at the next poll after the wait budget."""
+def test_no_press_fails_the_round_when_the_listening_ends() -> None:
+    """DL-330 D4: no press fails when the listening window ends (DL-332 D7)."""
     bot = FakeBot()
     lines: list[str] = []
-    drill, slept = drill_on(bot, [], lines, wait=12)
+    drill = drill_on(bot, lines)
     assert not run_round(drill, as_of=D1, wanted="run_now")
-    assert slept == [5, 5, 5]
-    assert lines[-2:] == [f"{R1}  FAIL", "  no answer in 15 s"]
+    assert lines[-2:] == [f"{R1}  FAIL", "  listened 565 s: no answer"]
+    assert bot.waits == 23
     assert len(bot.notices()) == 1
 
 
@@ -86,9 +88,9 @@ def test_a_notice_telegram_refuses_fails_the_round_at_once() -> None:
     """DL-330 D4: the unchanged client reports the refused notice fault."""
     bot = FakeBot(send_ok=False)
     lines: list[str] = []
-    drill, slept = drill_on(bot, [], lines)
+    drill = drill_on(bot, lines)
     assert not run_round(drill, as_of=D1, wanted="run_now")
-    assert slept == []
+    assert bot.waits == 0
     assert lines == [
         f"{R1}  FAIL",
         "  notice not sent (held) (telegram: telegram_message_id_missing)",
@@ -100,36 +102,36 @@ def test_a_press_waiting_before_the_notice_does_not_count() -> None:
     bot = FakeBot()
     lines: list[str] = []
     bot.press("run_now", R1)
-    drill, _ = drill_on(bot, [], lines, wait=5)
+    drill = drill_on(bot, lines)
     assert not run_round(drill, as_of=D1, wanted="run_now")
-    assert lines[-1] == "  no answer in 5 s"
+    assert lines[-1] == "  listened 565 s: no answer"
     assert bot.updates == []
     assert bot.acks == []
 
 
-def test_a_late_acknowledgement_is_a_fault_not_a_failure() -> None:
+def test_a_refused_acknowledgement_is_a_fault_not_a_failure() -> None:
     """DL-330 D4: print acknowledgement faults without rejecting a sound act."""
-    bot = FakeBot(ack_ok=False)
+    bot = FakeBot(ack_ok=False, operator={R1: ("run_now", 40)})
     lines: list[str] = []
-    drill, _ = drill_on(bot, [("run_now", R1)], lines)
+    drill = drill_on(bot, lines)
     assert run_round(drill, as_of=D1, wanted="run_now")
     assert lines[-1] == "  faults    1 (telegram: telegram_response_invalid)"
 
 
 def test_a_cursor_left_behind_fails_the_round() -> None:
     """DL-330 D4: an unconfirmed answer fails even after placement."""
-    bot = FakeBot(confirm_ok=False)
+    bot = FakeBot(confirm_ok=False, operator={R1: ("run_now", 40)})
     lines: list[str] = []
-    drill, _ = drill_on(bot, [("run_now", R1)], lines)
+    drill = drill_on(bot, lines)
     assert not run_round(drill, as_of=D1, wanted="run_now")
     assert "  cursor    1 answer(s) still pending" in lines
 
 
 def test_the_drill_asks_run_now_then_skip_today_and_says_when_done() -> None:
     """DL-330 D4: newer session runs first, older skips, then print completion."""
-    bot = FakeBot()
+    bot = FakeBot(operator={R1: ("run_now", 40), R2: ("skip_today", 50)})
     lines: list[str] = []
-    drill, _ = drill_on(bot, [("run_now", R1), ("skip_today", R2)], lines)
+    drill = drill_on(bot, lines)
     assert run_drill(drill, today=TODAY) == (True, True)
     assert [buttons[0] for _, buttons in bot.notices()] == [
         f"run_now:{R1}",
@@ -140,3 +142,14 @@ def test_the_drill_asks_run_now_then_skip_today_and_says_when_done() -> None:
         f"{R1}  PASS",
         f"{R2}  PASS",
     ]
+
+
+def test_a_press_minutes_after_the_notice_is_heard_at_once() -> None:
+    """DL-332 D3, D7: a four-minute press is acknowledged in the same fire."""
+    bot = FakeBot(operator={R1: ("run_now", 240)})
+    lines: list[str] = []
+    assert run_round(drill_on(bot, lines), as_of=D1, wanted="run_now")
+    assert (
+        lines[2] == "  listen    listened 240 s: answered, placed NYSE trading session"
+    )
+    assert bot.acks == [0.0]

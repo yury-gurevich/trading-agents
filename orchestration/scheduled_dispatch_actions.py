@@ -7,7 +7,7 @@ External I/O: reads and writes the injected GraphStore.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime, time, timedelta
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -51,6 +51,19 @@ def act_by_text(now: datetime, timezone: str) -> str:
 def fire_tick(now: datetime) -> time:
     """Return the cron tick a fire belongs to: its time floored to ten minutes."""
     return time(now.hour, now.minute - now.minute % _TICK_MINUTES)
+
+
+def next_tick(now: datetime) -> datetime:
+    """Return the cron tick after the one *now* belongs to: the next fire's tick."""
+    tick = fire_tick(now)
+    return now.replace(hour=tick.hour, minute=tick.minute, second=0, microsecond=0) + (
+        timedelta(minutes=_TICK_MINUTES)
+    )
+
+
+def may_act(now: datetime) -> bool:
+    """Return whether an answer read at *now* may act: by the notice's act-by time."""
+    return _ACTION_START <= now.time() <= _ACT_BY
 
 
 def is_action_time(now: datetime) -> bool:

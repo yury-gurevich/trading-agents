@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-296-a-held-run-hears-the-operators-press-at-once`
-**Status:** BUILT
+**Status:** MERGED 2026-11-29 — `0.133.01`, fast-forwarded to `c0664c1f`, tag `v0.133.01`, GATE PROVEN; F1 owed (the drill, the operator at their phone); no deploy
 **Version:** *next available PATCH at merge* (the prototype measured `0.133.01`)
 **Effort:** M
 **Decisions:** [DL-332](../design-log.md) (this sprint's nine decisions, made and measured) · [DL-331](../design-log.md) (the constraint it fixes, measured live) · [work-queue 146](../work-queue.md)
@@ -775,6 +775,39 @@ detect-secrets (untracked): no untracked files to scan
 ## Return notes
 
 No design/spec correction. Execution deviation: the PATH wrapper failed to block the audit under GNU make's direct executable launch. The audit ran; no no-network proof is claimed. Do not reuse that guard. The handback edits overlapped the full run's detect-secrets hook, which reported files modified and stopped make at step 15. git diff confirmed .secrets.baseline unchanged and only allowed handback docs unstaged. The standalone security run passed; the final stable-tree run also passed (exit 0), then all build-commit hooks passed. README remains near its size warning (97 percent); no tracker trim was added to this scope. A first mutation command split a PowerShell test-name concatenation and returned pytest exit 4 (no test selected); B1 was restored, the command was corrected, and B1-B19 then each produced the required exit-1 test failure. That setup error is not counted as a red mutation. Appendix B includes the existing entrypoint E402 suppression pattern on its new import; the exact approved patch was preserved, and no test adds noqa. No extra tracker or design-log edits, dependency sync, push, Azure call or live drill.
+
+---
+
+## Planner review — 2026-11-29
+
+**Review of the handback (`8ab735c4`, built by Codex; build commit `20c2cebf`).** The sixteen
+production blobs equal Appendix B's and the prototype's (0 of 16 differ); the diff touches exactly
+those sixteen paths, the seven test files, this spec and the sprint README; no `.secrets.baseline`,
+`Makefile` or workflow change. The planner's seven test files in place of the builder's: 31 passed,
+the tree restored clean after (kit `wq120-2026-11-28/planner_tests_on_builder_8ab735c4.txt`). The 19
+breaks of Appendix C against the builder's tests: 19 of 19 red, the tree clean after (kit
+`breaks_builder_8ab735c4.txt`). The builder's own `make ci` log, read: 5,484 passed, 8 skipped,
+100.00 %; exit 2 at detect-secrets, whose run the builder's own handback edits overlapped (the
+stable-tree rerun passed); the dependency audit, which the builder's guard failed to block, ran
+online and passed. Neither is a defect of the change: the remote gate runs all sixteen steps on a
+clean tree.
+
+**Rebased before the push.** The branch was cut from `b1e7c336`; `main` had since gained the docs
+commit `3575c537` (STATE's stamp, a file this branch does not touch). The two commits were rebased
+onto it (`e3cd8568`, `c0664c1f`), so the gated SHA is the one `main` fast-forwards to; the tree
+differs from `8ab735c4` by that one STATE line alone. The remote gate: **GATE PROVEN `c0664c1f`**
+(CI, CodeQL, Security Findings, attempt 1), run from `../ta-s296` with that `HEAD` (kit
+`gate_ran_c0664c1f.txt`). CodeQL on the branch, read after its CI had finished: 139 open against
+138, 0 errors; the one added is a note-level `py/ineffectual-statement` on the `...` body of the new
+protocol method `ListeningTelegramPort.wait_for_updates` (`orchestration/telegram_port.py`), the
+same rule and cause as 56 others in the baseline, and excluded on `main` by
+`.github/codeql-config.yml` (kit `codeql_open_sprint296.txt`, the new baseline). `main`
+fast-forwarded to `c0664c1f`, tag `v0.133.01`. `main`'s runs on `c0664c1f`: CI, CodeQL, Security
+Findings and the image build all `success`; 0 open error-level alerts on `main`. The sprint worktree
+and branch are removed (local and remote); the builder's logs are in kit `codex_handback/s296/`.
+
+**Owed:** F1 (Sequencing after merge, step 3) with the operator at their phone; then the dispatcher
+retag on their word, and F2.
 
 ---
 

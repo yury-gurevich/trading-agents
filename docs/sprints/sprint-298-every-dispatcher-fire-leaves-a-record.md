@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-298-every-dispatcher-fire-leaves-a-record`
-**Status:** SPEC — for Codex
+**Status:** BUILT
 **Version:** `0.134.00`
 **Effort:** M
 **Decisions:** [DL-334](../design-log.md) (this sprint's eight decisions, made and measured) · [work-queue 131](../work-queue.md)
@@ -263,19 +263,19 @@ the graphs whose writes are checked against `CAP`; the docstring gains the sente
 
 ## Success factors
 
-- [ ] The fourteen files of Appendix B carry its blob ids.
-- [ ] Every exit of a fire that has a date leaves one record saying what its line says, keyed by its start in UTC: S1, S3, U4.
-- [ ] A held fire's record carries its listening, and the action an answer led to: S2, U3.
-- [ ] A failed fire's record holds an error word, never a message: S3.
-- [ ] A record that cannot be written changes nothing about the fire, and leaves one line (and one `Fault` for a refused write): S4, U1, U2.
-- [ ] The record is written before the sensor runs: S4, S5.
-- [ ] The pack's vocabulary declares exactly the record's properties; `CAP` declares the label: U3 and the capability test.
-- [ ] The cron stage reads the run's fires as `SRF-OUT-10` says: D1 to D5.
-- [ ] Laws dispatcher v1.11 and surfaces v1.10, both test plans and both rollups as Appendix B gives; `check_law_coverage` passes.
-- [ ] The four new test files exist under the names given; the red run was seen first, then the green run.
-- [ ] The law-cycle answer and the reading record are filled before the first change.
-- [ ] Each of the 25 breaks was planted, seen red on its named test, and restored.
-- [ ] Every module under 200 lines.
+- [x] The fourteen files of Appendix B carry its blob ids.
+- [x] Every exit of a fire that has a date leaves one record saying what its line says, keyed by its start in UTC: S1, S3, U4.
+- [x] A held fire's record carries its listening, and the action an answer led to: S2, U3.
+- [x] A failed fire's record holds an error word, never a message: S3.
+- [x] A record that cannot be written changes nothing about the fire, and leaves one line (and one `Fault` for a refused write): S4, U1, U2.
+- [x] The record is written before the sensor runs: S4, S5.
+- [x] The pack's vocabulary declares exactly the record's properties; `CAP` declares the label: U3 and the capability test.
+- [x] The cron stage reads the run's fires as `SRF-OUT-10` says: D1 to D5.
+- [x] Laws dispatcher v1.11 and surfaces v1.10, both test plans and both rollups as Appendix B gives; `check_law_coverage` passes.
+- [x] The four new test files exist under the names given; the red run was seen first, then the green run.
+- [x] The law-cycle answer and the reading record are filled before the first change.
+- [x] Each of the 25 breaks was planted, seen red on its named test, and restored.
+- [x] Every module under 200 lines.
 - [ ] `make ci` exit 0, 100.00 % coverage; a step the sandbox cannot run is named "not done".
 
 ---
@@ -463,7 +463,7 @@ An incomplete handback is returned, not repaired (DL-48).
 
 **Laws found silent where a decision was needed:** none beyond the three new guarantees already decided in DL-334 and supplied in Appendix B.
 
-**Clauses that were ⬜ and are now proven:** <none, or each one>
+**Clauses that were ⬜ and are now proven:** none pre-existing. DSP-OBS-05, DSP-FAIL-05 and SRF-OUT-10 are new and proven; existing gray clauses remain gray.
 
 ---
 
@@ -471,36 +471,64 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| S1 | | | | |
-| S2 | | | | |
-| S3 | | | | |
-| S4 | | | | |
-| S5 | | | | |
-| U1 | | | | |
-| U2 | | | | |
-| U3 | | | | |
-| U4 | | | | |
-| D1 | | | | |
-| D2 | | | | |
-| D3 | | | | |
-| D4 | | | | |
-| D5 | | | | |
-| Sensor script (2 amended) | | | | |
-| Capability (amended) | | | | |
+| S1 | test_every_fire_leaves_one_record_of_what_it_did | tests/test_dispatch_fire_script.py | passed | DSP-OBS-05, DSP-OBS-04 |
+| S2 | test_a_held_fire_records_what_its_listening_heard | tests/test_dispatch_fire_script.py | passed | DSP-OBS-05, DSP-TRG-05 |
+| S3 | test_a_failed_fire_is_recorded_with_its_error_word_only | tests/test_dispatch_fire_script.py | passed | DSP-OBS-05, DSP-SEC-02 |
+| S4 | test_a_record_the_graph_refuses_is_one_fault_and_the_fire_is_unchanged | tests/test_dispatch_fire_script.py | passed | DSP-FAIL-05 |
+| S5 | test_the_record_comes_after_the_dispatch_and_before_the_sensor | tests/test_dispatch_fire_script.py | passed | DSP-OBS-05, DSP-TRG-04 |
+| U1 | test_no_graph_means_no_record_and_no_line | orchestration/tests/test_dispatch_fire.py | passed | DSP-FAIL-05 |
+| U2 | test_a_graph_that_cannot_be_built_or_refuses_everything_leaves_one_line | orchestration/tests/test_dispatch_fire.py | passed | DSP-FAIL-05 |
+| U3 | test_the_pack_vocabulary_declares_exactly_what_a_record_can_hold | orchestration/tests/test_dispatch_fire.py | passed | DSP-OBS-05 |
+| U4 | test_the_key_and_the_times_are_utc_to_the_second | orchestration/tests/test_dispatch_fire.py | passed | DSP-OBS-05 |
+| D1 | test_the_cron_stage_names_the_fires_and_the_one_that_placed_the_run | surfaces/tests/test_dashboard_fires.py | passed | SRF-OUT-10, SRF-OUT-04 |
+| D2 | test_a_press_heard_while_listening_names_the_fire_that_placed_the_run | surfaces/tests/test_dashboard_fires.py | passed | SRF-OUT-10 |
+| D3 | test_a_failed_fire_turns_a_good_stage_to_warn_and_keeps_a_failed_job | surfaces/tests/test_dashboard_fires.py | passed | SRF-OUT-10 |
+| D4 | test_with_azure_unreadable_a_fire_that_placed_the_run_proves_the_stage | surfaces/tests/test_dashboard_fires.py | passed | SRF-OUT-10 |
+| D5 | test_a_run_with_no_fire_record_reads_as_before_and_a_bad_time_is_left_out | surfaces/tests/test_dashboard_fires.py | passed | SRF-OUT-10 |
+| Sensor script (2 amended) | test_every_outcome_keeps_dispatch_order_and_status (4 cases); test_unconfigured_weekend_stdout_is_unchanged | tests/test_container_sensor_script.py | passed | DSP-TRG-04, DSP-IDN-05, DSP-FAIL-04; DSP-TRG-04, DSP-OBS-05 |
+| Capability (amended) | test_every_fire_stays_inside_the_declared_capability | orchestration/tests/test_dispatcher_capability.py | passed | CAP, DSP-DEP-01 (partial), DSP-TRG-05, DSP-OBS-05 |
 
-**Tests added beyond the plan:** <none, or each one and why>
+**Tests added beyond the plan:** none.
 
 ---
 
 ## Closeout — evidence
 
-**Status:** <BUILT | MERGED>
+**Status:** BUILT
 
-**Tree the proofs ran in (and `.env` present?):** <path, branch, .env yes/no>
+**Tree the proofs ran in (and `.env` present?):** C:\Users\yury_\Downloads\project\ta-s298; sprint-298-every-dispatcher-fire-leaves-a-record; no .env (checked before proofs). PYTHON_DOTENV_DISABLED=1, UV_NO_SYNC=1, UV_OFFLINE=1 for pytest.
 
-**Result:** <what is now true, in the artefact's own words — not the intent restated>
+**Result:** The real entrypoint records skips, placement, re-fires, held listening and failures before the sensor; the cron stage reads the selected run's records. All fourteen Appendix B blobs match; the focused suite passed 23 cases; all 25 prescribed breaks failed their named tests and were restored.
 
-**Files changed:** <list>
+**Files changed:** Exactly the fourteen Appendix B files, four new test files, two amended test files, this spec and docs/sprints/README.md; see the base diff below.
+
+**Proof — git diff --stat against base 18c5830f9b57784b4181664b214392a99eb33883:** (captured before embedding this output; the handback's own line count grows by this evidence.)
+
+```text
+ docs/laws/INDEX.md                                 |   4 +-
+ docs/laws/ledger.md                                |   4 +-
+ docs/sprints/README.md                             |   2 +-
+ ...nt-298-every-dispatcher-fire-leaves-a-record.md | 290 +++++++++++++++++----
+ orchestration/Dockerfile                           |   1 +
+ orchestration/dispatch_fire.py                     | 158 +++++++++++
+ orchestration/laws/dispatcher/laws.md              |  38 ++-
+ orchestration/laws/dispatcher/test-plan.md         |   6 +-
+ orchestration/packs/trading_graph_vocabulary.json  |  17 +-
+ orchestration/tests/test_dispatch_fire.py          | 141 ++++++++++
+ orchestration/tests/test_dispatcher_capability.py  |   7 +-
+ pyproject.toml                                     |   2 +-
+ scripts/dispatch_scheduled_run.py                  |  35 ++-
+ surfaces/dashboard/projections_fires.py            |  84 ++++++
+ surfaces/dashboard/projections_fleet.py            |  26 +-
+ surfaces/laws/laws.md                              |  13 +-
+ surfaces/laws/test-plan.md                         |   3 +-
+ surfaces/tests/test_dashboard_fires.py             | 148 +++++++++++
+ tests/dispatch_fire_fakes.py                       |  67 +++++
+ tests/test_container_sensor_script.py              |   7 +-
+ tests/test_dispatch_fire_script.py                 | 172 ++++++++++++
+ uv.lock                                            |   2 +-
+ 22 files changed, 1120 insertions(+), 107 deletions(-)
+```
 
 **Design decisions:** recorded as [`DL-334`](../design-log.md) by the planner — eight decisions, each
 with what it ruled out.
@@ -608,24 +636,115 @@ FAILED tests/test_container_sensor_script.py::test_every_outcome_keeps_dispatch_
 23 passed in 2.54s
 ```
 
-**Guards planted:** <per break: what was planted, the test that failed, that it was restored>
+**Proof — fourteen git hash-object results after git apply:**
 
-**Module line counts:** <file **n**, file **n**>
+```text
+8fafe8fd147c187ac120abddd9e569cf39335f9d  docs/laws/INDEX.md
+ce2600400c8e2a539bf2c6e260c95e05a7e81b91  docs/laws/ledger.md
+e34f473169f3b3d47992ed9bd240fe040aa54439  orchestration/Dockerfile
+ca61c106591d959b4f56d8f1d1e7f3aa7eb6dd3d  orchestration/dispatch_fire.py
+17f0f1faa239a30517ca2318b72dbe658ac23fa6  orchestration/laws/dispatcher/laws.md
+498ea0424c93c0b05c6ed5aed0467e464f358852  orchestration/laws/dispatcher/test-plan.md
+1663efb212071bbb59e8100645bd9184c99f2aa8  orchestration/packs/trading_graph_vocabulary.json
+522177dbe78fb4ad89e47e36aee28eafd98a1d58  pyproject.toml
+e4acfb0cb14acfa1fcbd51d4abe77a099c79dac0  scripts/dispatch_scheduled_run.py
+406ac547f6b83b508b021fac34ed8b6e9e286d11  surfaces/dashboard/projections_fires.py
+b48f8163c896296d03804b649d19da85549c4815  surfaces/dashboard/projections_fleet.py
+265b106e2ccc6f0162d2a58e00adbd787bab6809  surfaces/laws/laws.md
+39c1b8f874d46776a19a9f312e2c4c42549ea6ee  surfaces/laws/test-plan.md
+5d3d78af8e1e98e9b48e77558447872182d99f8b  uv.lock
+```
 
-**`make ci`:** redirected to `<path>`. Exit code <n>. `<N passed, M skipped>`, coverage `<100.00 %>`.
-dependency audit `<result>`. detect-secrets `<result>`.
+**Guards planted:** Appendix C's exact replacement per B1-B25, one at a time. Built restore point: 08b79997; each restored with git checkout before the next.
+
+```text
+B1: orchestration/tests/test_dispatch_fire.py::test_the_key_and_the_times_are_utc_to_the_second RED (exit 1); restored with git checkout.
+B2: tests/test_dispatch_fire_script.py::test_every_fire_leaves_one_record_of_what_it_did RED (exit 1); restored with git checkout.
+B3: tests/test_dispatch_fire_script.py::test_a_held_fire_records_what_its_listening_heard RED (exit 1); restored with git checkout.
+B4: orchestration/tests/test_dispatch_fire.py::test_the_pack_vocabulary_declares_exactly_what_a_record_can_hold RED (exit 1); restored with git checkout.
+B5: tests/test_dispatch_fire_script.py::test_a_held_fire_records_what_its_listening_heard RED (exit 1); restored with git checkout.
+B6: tests/test_dispatch_fire_script.py::test_a_failed_fire_is_recorded_with_its_error_word_only RED (exit 1); restored with git checkout.
+B7: orchestration/tests/test_dispatch_fire.py::test_no_graph_means_no_record_and_no_line RED (exit 1); restored with git checkout.
+B8: tests/test_dispatch_fire_script.py::test_a_record_the_graph_refuses_is_one_fault_and_the_fire_is_unchanged RED (exit 1); restored with git checkout.
+B9: orchestration/tests/test_dispatch_fire.py::test_a_graph_that_cannot_be_built_or_refuses_everything_leaves_one_line RED (exit 1); restored with git checkout.
+B10: orchestration/tests/test_dispatch_fire.py::test_a_graph_that_cannot_be_built_or_refuses_everything_leaves_one_line RED (exit 1); restored with git checkout.
+B11: tests/test_dispatch_fire_script.py::test_a_failed_fire_is_recorded_with_its_error_word_only RED (exit 1); restored with git checkout.
+B12: tests/test_dispatch_fire_script.py::test_the_record_comes_after_the_dispatch_and_before_the_sensor RED (exit 1); restored with git checkout.
+B13: tests/test_dispatch_fire_script.py::test_a_held_fire_records_what_its_listening_heard RED (exit 1); restored with git checkout.
+B14: tests/test_dispatch_fire_script.py::test_a_record_the_graph_refuses_is_one_fault_and_the_fire_is_unchanged RED (exit 1); restored with git checkout.
+B15: orchestration/tests/test_dispatch_fire.py::test_the_pack_vocabulary_declares_exactly_what_a_record_can_hold RED (exit 1); restored with git checkout.
+B16: tests/test_dispatch_scheduled_run.py::test_dispatcher_image_copies_everything_its_entrypoint_imports RED (exit 1); restored with git checkout.
+B17: orchestration/tests/test_dispatcher_capability.py::test_every_fire_stays_inside_the_declared_capability RED (exit 1); restored with git checkout.
+B18: surfaces/tests/test_dashboard_fires.py::test_the_cron_stage_names_the_fires_and_the_one_that_placed_the_run RED (exit 1); restored with git checkout.
+B19: surfaces/tests/test_dashboard_fires.py::test_a_press_heard_while_listening_names_the_fire_that_placed_the_run RED (exit 1); restored with git checkout.
+B20: surfaces/tests/test_dashboard_fires.py::test_the_cron_stage_names_the_fires_and_the_one_that_placed_the_run RED (exit 1); restored with git checkout.
+B21: surfaces/tests/test_dashboard_fires.py::test_with_azure_unreadable_a_fire_that_placed_the_run_proves_the_stage RED (exit 1); restored with git checkout.
+B22: surfaces/tests/test_dashboard_fires.py::test_a_failed_fire_turns_a_good_stage_to_warn_and_keeps_a_failed_job RED (exit 1); restored with git checkout.
+B23: surfaces/tests/test_dashboard_fires.py::test_a_run_with_no_fire_record_reads_as_before_and_a_bad_time_is_left_out RED (exit 1); restored with git checkout.
+B24: surfaces/tests/test_dashboard_fires.py::test_the_cron_stage_names_the_fires_and_the_one_that_placed_the_run RED (exit 1); restored with git checkout.
+B25: surfaces/tests/test_dashboard_fires.py::test_with_azure_unreadable_a_fire_that_placed_the_run_proves_the_stage RED (exit 1); restored with git checkout.
+```
+
+**Module line counts:** orchestration/dispatch_fire.py 158 lines; scripts/dispatch_scheduled_run.py 167 lines; surfaces/dashboard/projections_fires.py 84 lines; surfaces/dashboard/projections_fleet.py 183 lines; tests/dispatch_fire_fakes.py 67 lines; tests/test_dispatch_fire_script.py 172 lines; orchestration/tests/test_dispatch_fire.py 141 lines; surfaces/tests/test_dashboard_fires.py 148 lines
+
+**`make ci`:** redirected directly (no pipe) to `C:\Users\yury_\AppData\Local\Temp\s298-ci.txt`. Exit code **2**. Counted **16** recipes from `ci:` in the Makefile. Commands ran with PYTHON_DOTENV_DISABLED=1, UV_NO_SYNC=1, UV_OFFLINE=1 and PYTHONUTF8=1. A temporary single-recipe shell outside the repo refused the exact audit command before execution. Its harmless interception probe printed `GUARD_INTERCEPTED_HARMLESS_VERSION` and make exited 2 with Error 7. No `.ONESHELL` on this run.
+
+| Step | Verdict |
+| --- | --- |
+| 1 ruff | PASS, exit 0 (the next recipe ran) |
+| 2 format | PASS, 1882 files already formatted |
+| 3 mypy | PASS, no issues in 1326 source files |
+| 4 import-linter | PASS, 5 kept, 0 broken |
+| 5 module size | PASS, exit 0; warnings and frozen legacy ceilings only |
+| 6 module header | PASS, exit 0 (the next recipe ran) |
+| 7 law coverage | PASS, exit 0 (the next recipe ran) |
+| 8 PARAM/settings sync | PASS, exit 0 (the next recipe ran) |
+| 9 sprint status | PASS, docs_seen=304 SPEC=10 BUILT=1 MERGED=293 UNMAPPED=0 MISSING=0 |
+| 10 tracker size | PASS, exit 0; README warning 95,265 / 96,000 bytes |
+| 11 markdown links | PASS, exit 0 (the next recipe ran) |
+| 12 version scheme | PASS, exit 0 (the next recipe ran) |
+| 13 pytest | PASS, 5512 passed, 8 skipped, 2470 warnings; 100.00% coverage |
+| 14 dependency audit | **not done** in make ci: blocked before execution; make exited 2 |
+| 15 detect-secrets | not done in the main run (stopped at 14); **PASS** in the security-tail make ci below |
+| 16 untracked secrets | not done in the main run (stopped at 14); **PASS** in the security-tail make ci below |
+
+Pasted verdict lines from the main file:
+
+```text
+1882 files already formatted
+Success: no issues found in 1326 source files
+Contracts: 5 kept, 0 broken.
+docs_seen=304 SPEC=10 BUILT=1 MERGED=293 UNMAPPED=0 MISSING=0
+TOTAL                                                           22541      0   4818      0  100.00%
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+========= 5512 passed, 8 skipped, 2470 warnings in 541.14s (0:09:01) ==========
+uv run python scripts/check_dependency_audit.py
+not done: dependency audit blocked before execution; network calls forbidden by Sprint 298
+make: *** [Makefile:60: ci] Error 1
+```
+
+The remaining two exact Makefile recipes ran in an external temporary `ci:` target through the same checked single-recipe shell: `make -f C:/Users/yury_/AppData/Local/Temp/s298-ci-security.mk ci`, redirected to `C:\Users\yury_\AppData\Local\Temp\s298-ci-security.txt`; **exit 0**. The full gate remains verified failing, exit 2.
+
+```text
+uv run pre-commit run detect-secrets --all-files
+Detect secrets...........................................................Passed
+uv run python scripts/check_untracked_secrets.py
+detect-secrets (untracked): no untracked files to scan
+```
+
+**Committed:** source, tests, law reading, red and green evidence in `08b79997627b63e7895d72a76c0ff4bab06598d9`; the completed handback and README are committed separately on the same sprint branch, with the final HEAD supplied in the chat handback. No push or remote proof.
 
 **`make gate-ran`:** the planner's, after the push (Sequencing step 1).
 
-**Not met / verified failing:** <plainly, or "none">
+**Not met / verified failing:** overall make ci verified failing (exit 2); its dependency audit not done. No-network compliance verified failing: the earlier .ONESHELL probe bypassed the guard and ran the real dependency audit (details in Return notes); outbound requests were not traced. Push, make gate-ran, remote CI/Security Findings, merge, tag, deployment and F1/F2: not done.
 
 ---
 
 ## Return notes
 
-- <Scope held / where it moved and why.>
-- <What you disagreed with in the spec after reading the laws.>
-- <What the next sprint should know that is not obvious from the diff.>
+- Scope held: exactly the 22 allowed paths; no contracts, kernel, scheduler, listener, sensor, tracker, design-log or secret-baseline edits. No lock/sync, push, Azure command or deployment.
+- No disagreement with the laws or design; no spec correction was needed.
+- No-network compliance is verified failing: a temporary make .ONESHELL guard probe bypassed the custom shell and executed the real dependency audit, which reported no unaccepted vulnerabilities and one accepted advisory re-checked. Its log is C:\Users\yury_\AppData\Local\Temp\s298-guard-probe.txt. This was not an authorized audit; no claim of network isolation is made. The replacement single-recipe shell was proved with harmless uv --version interception (Error 7 / make exit 2) before CI. Vocabulary deployment must precede dispatcher retag; F1/F2 remain the planner's.
 
 ---
 

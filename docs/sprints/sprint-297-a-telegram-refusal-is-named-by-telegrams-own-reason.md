@@ -452,6 +452,28 @@ dfd259e3e331fe4e4dbc8f7122ac41036ff5cb64  uv.lock
 **Design decisions:** recorded as [`DL-333`](../design-log.md) by the planner — seven decisions, each
 with what it ruled out.
 
+**Commit:** Build and recorded proof committed on the required branch as `de96c3be156788a89b005ee10d54188014ef3556`; all commit hooks passed. This evidence amendment follows as a documentation-only commit; its final SHA is returned in the builder's reply. Status is BUILT in both the spec and this sprint's README row.
+
+**Scope diff against base:** `git diff --stat cd34b8b045ce1cfc5adc860287e43a64713f3841`, including this evidence amendment:
+
+```text
+ docs/laws/INDEX.md                                 |   2 +-
+ docs/laws/ledger.md                                |   2 +-
+ docs/sprints/README.md                             |   2 +-
+ ...ram-refusal-is-named-by-telegrams-own-reason.md | 266 ++++++++++++++++++---
+ orchestration/laws/dispatcher/laws.md              |  20 +-
+ orchestration/laws/dispatcher/test-plan.md         |   8 +-
+ orchestration/telegram_client.py                   |  41 +---
+ orchestration/telegram_http.py                     |  41 +++-
+ orchestration/tests/telegram_refusal_fakes.py      |  68 ++++++
+ orchestration/tests/test_hold_drill.py             |   4 +-
+ .../tests/test_telegram_refusal_faults.py          | 122 ++++++++++
+ orchestration/tests/test_telegram_refusals.py      | 112 +++++++++
+ pyproject.toml                                     |   2 +-
+ uv.lock                                            |   2 +-
+ 14 files changed, 614 insertions(+), 78 deletions(-)
+```
+
 **Proof — the red run first:**
 
 ```text
@@ -628,6 +650,8 @@ make: *** [Makefile:60: ci] Error -1
 
 **No-network compliance:** **unverified**. The external shell wrapper was intended to block the audit before launch, and Bash `command -v uv` resolved to it. Windows Make's direct executable launch bypassed it and started the real audit, including pip-audit processes. Those processes were terminated when observed. No completed audit verdict was produced, and no claim is made that no network request occurred. This is a builder process failure, not a green gate.
 
+**Separate commit-hook evidence:** The build commit exited 0; hooks included `Detect secrets ... Passed`, `markdownlint-cli2 ... Passed`, Ruff, mypy, module size/header, law coverage and import-linter. This does not turn the interrupted CI audit or its unrun final steps green. Hook output: `C:\Users\yury_\Downloads\project\s297-commit.txt`. `.secrets.baseline` was unchanged. Commit hooks used offline/no-sync flags, `PIP_NO_INDEX=1`, `npm_config_offline=true`, and `GIT_ALLOW_PROTOCOL=file`.
+
 **`make gate-ran`:** the planner's, after the push (the builder's sandbox has no network).
 
 **Not met / verified failing:** Overall `make ci` verified failing (exit 2); dependency audit not done (interrupted), CI detect-secrets and untracked-secrets steps not done. No-network compliance unverified because the audit blocker failed. Push, exact-SHA remote gate, CodeQL comparison, merge, deployment and F1/F2 not done. Status is BUILT in the spec and the README row; local test proof does not establish a green CI/security gate.
@@ -639,7 +663,7 @@ make: *** [Makefile:60: ci] Error -1
 - No path/count correction or production pivot was needed: all eight Appendix B blobs matched after clean `git apply`; no `uv lock` or `uv sync` was run.
 - The first `make ci` attempt stopped at Ruff on the new tests (two imports needed a `TYPE_CHECKING` block; the HTTP fake's closure variables needed underscore names). Corrected within the three test files, formatted and re-ran the gate. No existing test failure was repaired or concealed.
 - The attempted external `uv` shell blocker was insufficient on Windows Make: `command -v uv` resolved to it, but Make launched the real executable directly. The audit and pip-audit processes were terminated when observed. No-network compliance is unverified; no audit result is claimed. A future offline run needs a blocker at the actual executable boundary, validated through Make itself before launching the gate.
-- The sprint's explicit file list overrides the general skill's `docs/local/STATE.md` updates. No state, queue, design-log, baseline, guard, kernel or contracts file was edited. No script was run standalone; repository scripts ran through `make ci` or pytest.
+- The sprint's explicit file list overrides the general skill's `docs/local/STATE.md` updates. No state, queue, design-log, baseline, guard, kernel or contracts file was edited. Repository diagnostic scripts ran through `make ci`, pytest, or the required commit hooks.
 - Existing tracker warning: `docs/sprints/README.md` is 94,460 of 96,000 bytes (98 %); trimming it is outside this sprint.
 - Planner sequencing remains: online audit and exact-SHA remote gates, CodeQL comparison, F1 on the test bot, then an operator-authorized dispatcher retag and F2. Push, merge, deploy and live proof: not done.
 

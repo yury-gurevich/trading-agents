@@ -1,6 +1,6 @@
 # `Dispatcher` — Laws
 
-**Prefix:** `DSP` · **status:** LOCKED v1.9 · **Owner:** Yury Gurevich
+**Prefix:** `DSP` · **status:** LOCKED v1.10 · **Owner:** Yury Gurevich
 
 > Decide whether the scheduled daily graph-pull run is placed, skipped, held, or placed in degraded posture,
 > brief the operator once on each run it placed, and tell the operator when a container of the
@@ -100,7 +100,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 - **DSP-OUT-04** — A degraded placement writes `run_posture="degraded"` and `degraded_by` on the
   `RunRequest`, releases any active hold, and leaves normal placements byte-compatible.
 - **DSP-OUT-05** — A newly held run sends one operator notice with exactly the two legal answer
-  buttons. A degraded placement sends one informational notice and no answer buttons.
+  buttons. Its text names the failed checks, the act-by time, and that an answer after it is
+  recorded but starts no run; it promises no answer cadence (DL-333). A degraded placement sends
+  one informational notice and no answer buttons.
 - **DSP-OUT-06** — A brief is plain text, with the fire's time in the operator's zone (UTC only
   without zone data). It carries the pack's acceptance verdict (`accept_run`) and a `degraded` mark
   for a degraded run; the equity the run's `Snapshot` stored and its change since the previous
@@ -197,7 +199,13 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 ## Failure, recovery & rollback (`FAIL`)
 
 - **DSP-FAIL-01** — Telegram-port exceptions or reported protocol errors become durable faults and
-  caller-selected fallbacks.
+  caller-selected fallbacks. A fault names the call's first failure, and no later step's word
+  replaces it: a refusal Telegram explains (an HTTP error whose body is its JSON answer with `ok`
+  false) is one word, `telegram_`, the error code and the description lowercased with every other
+  run of characters made `_`, cut to 80 characters (`telegram_403_forbidden_bot_was_blocked_by_the_user`);
+  a transport exception is its type; any other answer is `telegram_response_invalid`; and
+  `telegram_message_id_missing` is only a send Telegram accepted without a message id (DL-333). The
+  word carries no request text, token or URL.
 - **DSP-FAIL-02** — An empty configured universe fails loudly rather than placing an empty
   `RunRequest`.
 - **DSP-FAIL-03** — Composing or sending a brief can fail only into a fault: an exception, a send the
@@ -367,3 +375,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   about 15 seconds after the press, so a fire that polled once lost most presses (DL-331). New
   `DSP-TRG-05` and `DSP-PERF-02`; `DSP-STA-02`, `DSP-OBS-04` and `CAP` (`wait_answer`) amended.
   47 / 50 → 49 / 52.
+- v1.10 — S297 (DL-333, work-queue 145): a refused send's fault names Telegram's own reason.
+  Measured 2026-12-02 on a test bot: Telegram refuses with an HTTP error whose body names the
+  reason (`Bad Request: chat not found`, `Unauthorized`, `query is too old ...`); the two notices
+  overwrote the transport's word with `telegram_message_id_missing`, and every other call kept only
+  `HTTPError`. The held-run notice no longer says the answer is checked every 10 minutes, untrue
+  since v1.9. `DSP-FAIL-01` and `DSP-OUT-05` amended; no clause added, 49 / 52 unchanged.

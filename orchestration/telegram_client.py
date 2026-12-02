@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from functools import partial
 
-from orchestration.telegram_http import send_request
+from orchestration.telegram_http import error_word, send_request
 from orchestration.telegram_updates import (
     TelegramAnswer,
     WaitedUpdates,
@@ -46,8 +46,8 @@ class TelegramClient:
         failures_text = "; ".join(failures) or "no failure detail recorded"
         text = (
             f"Run {run_id} is held. Checks: {failures_text}. "
-            f"Choose Run now by {act_by}. Your answer is checked every 10 minutes. "
-            f"After {act_by}, it is recorded but cannot start a run today."
+            f"Choose Run now by {act_by}. "
+            f"An answer after {act_by} is recorded but cannot start a run today."
         )
         reply_markup = {
             "inline_keyboard": [
@@ -57,16 +57,7 @@ class TelegramClient:
                 ]
             ]
         }
-        response = self._request(
-            "sendMessage",
-            {"chat_id": self._chat_id, "text": text, "reply_markup": reply_markup},
-        )
-        result = response.get("result") if response else None
-        message_id = result.get("message_id") if isinstance(result, Mapping) else None
-        if not isinstance(message_id, int):
-            self.last_error = "telegram_message_id_missing"
-            return None
-        return message_id
+        return self._send({"text": text, "reply_markup": reply_markup})
 
     def send_degraded_notice(
         self, *, run_id: str, failures: tuple[str, ...]
@@ -77,32 +68,22 @@ class TelegramClient:
             f"Run {run_id} is degraded. Checks: {failures_text}. "
             "No new buys tonight; sync, stops and the monitor run."
         )
-        response = self._request(
-            "sendMessage", {"chat_id": self._chat_id, "text": text}
-        )
-        result = response.get("result") if response else None
-        message_id = result.get("message_id") if isinstance(result, Mapping) else None
-        if not isinstance(message_id, int):
-            self.last_error = "telegram_message_id_missing"
-            return None
-        return message_id
+        return self._send({"text": text})
 
     def send_brief(self, *, text: str) -> int | None:
         """Send the daily brief as plain text to the configured chat, no buttons."""
-        return self._send_text(text)
+        return self._send({"text": text})
 
     def send_alarm(self, *, text: str) -> int | None:
         """Send a container alarm as plain text to the configured chat, no buttons."""
-        return self._send_text(text)
+        return self._send({"text": text})
 
-    def _send_text(self, text: str) -> int | None:
-        response = self._request(
-            "sendMessage", {"chat_id": self._chat_id, "text": text}
-        )
+    def _send(self, message: dict[str, object]) -> int | None:
+        response = self._request("sendMessage", {"chat_id": self._chat_id, **message})
         result = response.get("result") if response else None
         message_id = result.get("message_id") if isinstance(result, Mapping) else None
         if not isinstance(message_id, int):
-            # Keep a transport error word when there is one; it says more.
+            # Keep the transport's or Telegram's word when there is one (DSP-FAIL-01).
             self.last_error = self.last_error or "telegram_message_id_missing"
             return None
         return message_id
@@ -150,6 +131,6 @@ class TelegramClient:
             self.last_error = type(exc).__name__
             return None
         if not isinstance(response, Mapping) or response.get("ok") is not True:
-            self.last_error = "telegram_response_invalid"
+            self.last_error = error_word(response)
             return None
         return response

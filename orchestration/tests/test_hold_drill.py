@@ -85,7 +85,7 @@ def test_no_press_fails_the_round_when_the_listening_ends() -> None:
 
 
 def test_a_notice_telegram_refuses_fails_the_round_at_once() -> None:
-    """DL-330 D4: the unchanged client reports the refused notice fault."""
+    """DL-330 D4 / DL-333: the client preserves the refused notice fault."""
     bot = FakeBot(send_ok=False)
     lines: list[str] = []
     drill = drill_on(bot, lines)
@@ -93,7 +93,7 @@ def test_a_notice_telegram_refuses_fails_the_round_at_once() -> None:
     assert bot.waits == 0
     assert lines == [
         f"{R1}  FAIL",
-        "  notice not sent (held) (telegram: telegram_message_id_missing)",
+        "  notice not sent (held) (telegram: telegram_response_invalid)",
     ]
 
 

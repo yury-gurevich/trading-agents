@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-297-a-telegram-refusal-is-named-by-telegrams-own-reason`
-**Status:** SPEC
+**Status:** BUILT
 **Version:** *next available PATCH at merge* (the prototype measured `0.133.02`)
 **Effort:** S
 **Decisions:** [DL-333](../design-log.md) (this sprint's seven decisions, made and measured) · [work-queue 145](../work-queue.md)
@@ -225,17 +225,17 @@ the defect itself; the fake bot refuses with `{"ok": false}` and no code), and i
 
 ## Success factors
 
-- [ ] The eight files of Appendix B carry its blob ids.
-- [ ] A refusal Telegram explains is one identifier word at every send, and reaches the hold's and the brief's Fault: R1, R3, F1, F2.
-- [ ] A transport error keeps its type at every send; a missing message id is named only for an accepted send: R2.
-- [ ] Anything but a JSON refusal still raises from the sender: R4.
-- [ ] The notice's text is exactly F3's, with its two buttons.
-- [ ] The drill's refused-notice round prints `telegram_response_invalid`.
-- [ ] Laws v1.10, the test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
-- [ ] The three new test files exist under the names given; the red run was seen first, then the green run.
-- [ ] The law-cycle answer and the reading record are filled before the first change.
-- [ ] Each of the 12 breaks was planted, seen red on its named test, and restored.
-- [ ] Every module under 200 lines.
+- [x] The eight files of Appendix B carry its blob ids.
+- [x] A refusal Telegram explains is one identifier word at every send, and reaches the hold's and the brief's Fault: R1, R3, F1, F2.
+- [x] A transport error keeps its type at every send; a missing message id is named only for an accepted send: R2.
+- [x] Anything but a JSON refusal still raises from the sender: R4.
+- [x] The notice's text is exactly F3's, with its two buttons.
+- [x] The drill's refused-notice round prints `telegram_response_invalid`.
+- [x] Laws v1.10, the test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
+- [x] The three new test files exist under the names given; the red run was seen first, then the green run.
+- [x] The law-cycle answer and the reading record are filled before the first change.
+- [x] Each of the 12 breaks was planted, seen red on its named test, and restored.
+- [x] Every module under 200 lines.
 - [ ] `make ci` exit 0, 100.00 % coverage; a step the sandbox cannot run is named "not done".
 
 ---
@@ -398,15 +398,16 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| *(builder)* | | | |
+| Sender and client | `orchestration/laws/dispatcher/laws.md` and `test-plan.md`, whole; `docs/laws/conventions.md` and `drift-register.md`, whole; DL-333 | DSP-FAIL-01, DSP-STA-02, DSP-SEC-01, DSP-SEC-02, DSP-SEC-03, DSP-OUT-05, DSP-OBS-01, DSP-OBS-02, DSP-FAIL-03 | Confirmed before code changes: apply the prescribed v1.10 amendment; preserve identifier guards and the first failure word. |
+| Drill expectation | Dispatcher book, conventions and DL-333 D6 | DL-330 D4 / DL-333 | Fake refusal has no code: expect `telegram_response_invalid`. |
 
-**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** *(builder)*
+**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** No contracts change. Yes, a sharper guarantee: DSP-FAIL-01 specifies the refusal word and preserves the first failure; DSP-OUT-05 specifies notice content without cadence. Appendix B supplies the complete v1.10 amendment; no clause added, 49 / 52 unchanged.
 
-**Contradictions found between a law and this spec:** *(builder)*
+**Contradictions found between a law and this spec:** None; the two sharpened clauses are an explicit authorized amendment.
 
-**Laws found silent where a decision was needed:** *(builder)*
+**Laws found silent where a decision was needed:** None beyond the guarantees already decided in DL-333 and supplied in Appendix B.
 
-**Clauses that were ⬜ and are now proven:** *(builder)*
+**Clauses that were ⬜ and are now proven:** None claimed at reading time; this sprint re-proves existing green clauses.
 
 ---
 
@@ -414,21 +415,39 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| *(builder)* | | | | |
+| R1 | `test_every_send_keeps_telegrams_reason_for_a_refusal` | `orchestration/tests/test_telegram_refusals.py` | PASS, 4 cases | DSP-FAIL-01 |
+| R2 | `test_every_send_keeps_the_transport_error_and_names_a_missing_id` | `orchestration/tests/test_telegram_refusals.py` | PASS, 4 cases | DSP-FAIL-01 |
+| R3 | `test_the_refusal_word_is_one_bounded_identifier` | `orchestration/tests/test_telegram_refusals.py` | PASS | DSP-FAIL-01 / DSP-SEC-02 |
+| R4 | `test_the_http_sender_hands_back_telegrams_refusal_and_raises_anything_else` | `orchestration/tests/test_telegram_refusals.py` | PASS | DSP-FAIL-01 |
+| F1 | `test_a_refused_hold_notice_is_a_fault_that_names_the_refusal` | `orchestration/tests/test_telegram_refusal_faults.py` | PASS, real sender and in-memory graph | DSP-FAIL-01 / DSP-OBS-01 |
+| F2 | `test_a_refused_brief_is_a_fault_that_names_the_refusal` | `orchestration/tests/test_telegram_refusal_faults.py` | PASS | DSP-FAIL-03 / DSP-SEC-02 |
+| F3 | `test_the_hold_notice_names_the_act_by_time_and_promises_no_cadence` | `orchestration/tests/test_telegram_refusal_faults.py` | PASS | DSP-OUT-05 / DSP-OBS-02 |
+| Drill | `test_a_notice_telegram_refuses_fails_the_round_at_once` | `orchestration/tests/test_hold_drill.py` | PASS, amended expectation | DL-330 D4 / DL-333 |
 
-**Tests added beyond the plan:** *(builder)*
+**Tests added beyond the plan:** None. `telegram_refusal_fakes.py` provides only the planned synthetic helpers.
 
 ---
 
 ## Closeout — evidence
 
-**Status:** *(builder: BUILT)*
+**Status:** BUILT
 
-**Tree the proofs ran in (and `.env` present?):** *(builder)*
+**Tree the proofs ran in (and `.env` present?):** `C:\Users\yury_\Downloads\project\ta-s297`, branch `sprint-297-a-telegram-refusal-is-named-by-telegrams-own-reason`, initially clean at base `cd34b8b045ce1cfc5adc860287e43a64713f3841` (also local `origin/main`). `Test-Path .env` printed `False`. Proof commands used `UV_NO_SYNC=1`, `UV_OFFLINE=1`, `PYTHONUTF8=1`, `PYTHON_DOTENV_DISABLED=1`; no live bot or graph was called.
 
-**Result:** *(builder)*
+**Result:** Appendix B applied with `git apply`; eight of eight blobs matched. Required focused run: 12 failed / 12 passed before production changes, then 24 passed. All 12 breaks failed on their named test and were restored with `git checkout -- <file>` from the staged built files; copies also kept outside the worktree. Full CI evidence follows below; no remote or live proof claimed.
 
-**Files changed:** *(builder)*
+**Files changed:** Appendix B's eight files, the three new test files, the one test in `test_hold_drill.py`, this spec and `docs/sprints/README.md`: 14 paths. Exact blob output after the clean apply:
+
+```text
+977f3eec6c641dcf28b63ff690648918ef052bad  docs/laws/INDEX.md
+10dbb675f2f0c028a26c2d5b1d800cb55fdf5446  docs/laws/ledger.md
+65d1edd4c450cbb92f4ddcb33038e6f2d8f5504b  orchestration/laws/dispatcher/laws.md
+5004c722563b03262f2351af8ea13dc71e40e238  orchestration/laws/dispatcher/test-plan.md
+c4bd4f5ed1fcfeb6b12a3e398b7c1ac88647cb0f  orchestration/telegram_client.py
+42ed8bd0218c161b8bc969a1628299ad6a3b2811  orchestration/telegram_http.py
+d28581cb413e16ad9ce525be7eaca40da78da99f  pyproject.toml
+dfd259e3e331fe4e4dbc8f7122ac41036ff5cb64  uv.lock
+```
 
 **Design decisions:** recorded as [`DL-333`](../design-log.md) by the planner — seven decisions, each
 with what it ruled out.
@@ -436,30 +455,193 @@ with what it ruled out.
 **Proof — the red run first:**
 
 ```text
-(builder)
+FFFFFF..FFFFF.....F.....                                                 [100%]
+================================== FAILURES ===================================
+_________ test_every_send_keeps_telegrams_reason_for_a_refusal[hold] __________
+orchestration\tests\test_telegram_refusals.py:43: in test_every_send_keeps_telegrams_reason_for_a_refusal
+    assert client.last_error == BLOCKED_WORD
+E   AssertionError: assert 'telegram_message_id_missing' == 'telegram_403...d_by_the_user'
+E
+E     - telegram_403_forbidden_bot_was_blocked_by_the_user
+E     + telegram_message_id_missing
+_______ test_every_send_keeps_telegrams_reason_for_a_refusal[degraded] ________
+orchestration\tests\test_telegram_refusals.py:43: in test_every_send_keeps_telegrams_reason_for_a_refusal
+    assert client.last_error == BLOCKED_WORD
+E   AssertionError: assert 'telegram_message_id_missing' == 'telegram_403...d_by_the_user'
+E
+E     - telegram_403_forbidden_bot_was_blocked_by_the_user
+E     + telegram_message_id_missing
+_________ test_every_send_keeps_telegrams_reason_for_a_refusal[brief] _________
+orchestration\tests\test_telegram_refusals.py:43: in test_every_send_keeps_telegrams_reason_for_a_refusal
+    assert client.last_error == BLOCKED_WORD
+E   AssertionError: assert 'telegram_response_invalid' == 'telegram_403...d_by_the_user'
+E
+E     - telegram_403_forbidden_bot_was_blocked_by_the_user
+E     + telegram_response_invalid
+_________ test_every_send_keeps_telegrams_reason_for_a_refusal[alarm] _________
+orchestration\tests\test_telegram_refusals.py:43: in test_every_send_keeps_telegrams_reason_for_a_refusal
+    assert client.last_error == BLOCKED_WORD
+E   AssertionError: assert 'telegram_response_invalid' == 'telegram_403...d_by_the_user'
+E
+E     - telegram_403_forbidden_bot_was_blocked_by_the_user
+E     + telegram_response_invalid
+___ test_every_send_keeps_the_transport_error_and_names_a_missing_id[hold] ____
+orchestration\tests\test_telegram_refusals.py:53: in test_every_send_keeps_the_transport_error_and_names_a_missing_id
+    assert client.last_error == "TimeoutError"
+E   AssertionError: assert 'telegram_message_id_missing' == 'TimeoutError'
+E
+E     - TimeoutError
+E     + telegram_message_id_missing
+_ test_every_send_keeps_the_transport_error_and_names_a_missing_id[degraded] __
+orchestration\tests\test_telegram_refusals.py:53: in test_every_send_keeps_the_transport_error_and_names_a_missing_id
+    assert client.last_error == "TimeoutError"
+E   AssertionError: assert 'telegram_message_id_missing' == 'TimeoutError'
+E
+E     - TimeoutError
+E     + telegram_message_id_missing
+_______________ test_the_refusal_word_is_one_bounded_identifier _______________
+orchestration\tests\test_telegram_refusals.py:70: in test_the_refusal_word_is_one_bounded_identifier
+    word = telegram_http.error_word(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'orchestration.telegram_http' has no attribute 'error_word'
+_ test_the_http_sender_hands_back_telegrams_refusal_and_raises_anything_else __
+orchestration\tests\test_telegram_refusals.py:89: in test_the_http_sender_hands_back_telegrams_refusal_and_raises_anything_else
+    assert telegram_http.send_request(CREDENTIAL, "sendMessage", {}, 1.0) == BLOCKED
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\telegram_http.py:24: in send_request
+    with urlopen(request, timeout=timeout) as response:  # noqa: S310
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_telegram_refusals.py:85: in refuse
+    raise http_refusal(request, status, body)
+E   urllib.error.HTTPError: HTTP Error 403: refused
+________ test_a_refused_hold_notice_is_a_fault_that_names_the_refusal _________
+orchestration\tests\test_telegram_refusal_faults.py:65: in test_a_refused_hold_notice_is_a_fault_that_names_the_refusal
+    assert fault.props["message"] == BLOCKED_WORD
+E   AssertionError: assert 'telegram_message_id_missing' == 'telegram_403...d_by_the_user'
+E
+E     - telegram_403_forbidden_bot_was_blocked_by_the_user
+E     + telegram_message_id_missing
+___________ test_a_refused_brief_is_a_fault_that_names_the_refusal ____________
+orchestration\tests\test_telegram_refusal_faults.py:74: in test_a_refused_brief_is_a_fault_that_names_the_refusal
+    assert fault.props["message"] == (
+E   AssertionError: assert 'daily brief ...onse_invalid)' == 'daily brief ..._by_the_user)'
+E
+E     Skipping 55 identical leading characters in diff, use -v to show
+E     - (telegram_403_forbidden_bot_was_blocked_by_the_user)
+E     + (telegram_response_invalid)
+_____ test_the_hold_notice_names_the_act_by_time_and_promises_no_cadence ______
+orchestration\tests\test_telegram_refusal_faults.py:93: in test_the_hold_notice_names_the_act_by_time_and_promises_no_cadence
+    assert sent == [{
+E   AssertionError: assert [{'chat_id': ...6-12-01'}]]}}] == [{'chat_id': ...6-12-01'}]]}}]
+E
+E     At index 0 diff: {'chat_id': 'operator', 'text': 'Run sched-2026-12-01 is held. Checks: a; b. Choose Run now by 10:10 Melbourne (23:10 UTC). Your answer is checked every 10 minutes. After 10:10 Melbourne (23:10 UTC), it is recorded but cannot start a run today.', 'reply_markup': {'inline_keyboard': [[{'text': 'Run now', 'callback_data': 'run_now:sched-2026-12-01'}, {'text': 'Skip today', 'callback_data': 'skip_today:sched-2026-12-01'}]]}} != {'chat_id': 'operator', 'text': 'Run sched-2026-12-01 is held. Checks: a; b. Choose Run now by 10:10 Melbourne (23:10 UTC). An ans...
+E
+E     ...Full output truncated (2 lines hidden), use '-vv' to show
+___________ test_a_notice_telegram_refuses_fails_the_round_at_once ____________
+orchestration\tests\test_hold_drill.py:94: in test_a_notice_telegram_refuses_fails_the_round_at_once
+    assert lines == [
+E   AssertionError: assert ['sched-2026-..._id_missing)'] == ['sched-2026-...nse_invalid)']
+E
+E     At index 1 diff: '  notice not sent (held) (telegram: telegram_message_id_missing)' != '  notice not sent (held) (telegram: telegram_response_invalid)'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED orchestration/tests/test_telegram_refusals.py::test_every_send_keeps_telegrams_reason_for_a_refusal[hold]
+FAILED orchestration/tests/test_telegram_refusals.py::test_every_send_keeps_telegrams_reason_for_a_refusal[degraded]
+FAILED orchestration/tests/test_telegram_refusals.py::test_every_send_keeps_telegrams_reason_for_a_refusal[brief]
+FAILED orchestration/tests/test_telegram_refusals.py::test_every_send_keeps_telegrams_reason_for_a_refusal[alarm]
+FAILED orchestration/tests/test_telegram_refusals.py::test_every_send_keeps_the_transport_error_and_names_a_missing_id[hold]
+FAILED orchestration/tests/test_telegram_refusals.py::test_every_send_keeps_the_transport_error_and_names_a_missing_id[degraded]
+FAILED orchestration/tests/test_telegram_refusals.py::test_the_refusal_word_is_one_bounded_identifier
+FAILED orchestration/tests/test_telegram_refusals.py::test_the_http_sender_hands_back_telegrams_refusal_and_raises_anything_else
+FAILED orchestration/tests/test_telegram_refusal_faults.py::test_a_refused_hold_notice_is_a_fault_that_names_the_refusal
+FAILED orchestration/tests/test_telegram_refusal_faults.py::test_a_refused_brief_is_a_fault_that_names_the_refusal
+FAILED orchestration/tests/test_telegram_refusal_faults.py::test_the_hold_notice_names_the_act_by_time_and_promises_no_cadence
+FAILED orchestration/tests/test_hold_drill.py::test_a_notice_telegram_refuses_fails_the_round_at_once
+12 failed, 12 passed in 2.51s
 ```
 
 **Proof — the green run:**
 
 ```text
-(builder)
+........................                                                 [100%]
+24 passed in 1.63s
 ```
 
-**Guards planted:** *(builder)*
+**Guards planted:** Every break ran separately with `uv run --no-sync pytest <named-test> --no-cov -q -p no:cacheprovider`. Raw outputs are `C:\Users\yury_\Downloads\project\s297-break-1.txt` through `s297-break-12.txt`; each exited 1. Each built file was restored before the next break.
 
-**Module line counts:** *(builder)*
+```text
+B1 R3 test_the_refusal_word_is_one_bounded_identifier: 1 failed; restored
+B2 F1 test_a_refused_hold_notice_is_a_fault_that_names_the_refusal: 1 failed; restored
+B3 R4 test_the_http_sender_hands_back_telegrams_refusal_and_raises_anything_else: 1 failed; restored
+B4 R4 test_the_http_sender_hands_back_telegrams_refusal_and_raises_anything_else: 1 failed; restored
+B5 R1 test_every_send_keeps_telegrams_reason_for_a_refusal: 4 failed; restored
+B6 R3 test_the_refusal_word_is_one_bounded_identifier: 1 failed; restored
+B7 R3 test_the_refusal_word_is_one_bounded_identifier: 1 failed; restored
+B8 R2 test_every_send_keeps_the_transport_error_and_names_a_missing_id: 4 failed; restored
+B9 F2 test_a_refused_brief_is_a_fault_that_names_the_refusal: 1 failed; restored
+B10 F3 test_the_hold_notice_names_the_act_by_time_and_promises_no_cadence: 1 failed; restored
+B11 F3 test_the_hold_notice_names_the_act_by_time_and_promises_no_cadence: 1 failed; restored
+B12 F3 test_the_hold_notice_names_the_act_by_time_and_promises_no_cadence: 1 failed; restored
+```
 
-**`make ci`:** *(builder)*
+**Module line counts:** Measured after `uv run --no-sync ruff format` on the four test files:
+
+```text
+58  orchestration/telegram_http.py
+136  orchestration/telegram_client.py
+68  orchestration/tests/telegram_refusal_fakes.py
+112  orchestration/tests/test_telegram_refusals.py
+122  orchestration/tests/test_telegram_refusal_faults.py
+```
+
+**`make ci`:** Verified failing overall, exit **2**. Command: `make ci 'SHELL=C:/Program Files/Git/bin/bash.exe' > C:\Users\yury_\Downloads\project\s297-make-ci.txt 2>&1`; exit captured immediately, without a pipe. The log was read. All 16 steps counted from the current Makefile:
+
+| Step | Verdict | Observed line / evidence |
+| --- | --- | --- |
+| 1 Ruff | PASS, exit 0 | `uv run ruff check . --output-format=github` was silent and the format step followed |
+| 2 Format | PASS, exit 0 | `1876 files already formatted` |
+| 3 Mypy | PASS, exit 0 | `Success: no issues found in 1322 source files` |
+| 4 Import-linter | PASS, exit 0 | `Contracts: 5 kept, 0 broken.` |
+| 5 Module size | PASS, exit 0 | `uv run python scripts/check_module_size.py kernel contracts agents orchestration surfaces tests scripts`; warnings and frozen legacy rows only; module-header step followed |
+| 6 Module headers | PASS, exit 0 | `uv run python scripts/check_module_header.py kernel contracts agents orchestration surfaces scripts`; silent, law-coverage step followed |
+| 7 Law coverage | PASS, exit 0 | `uv run python scripts/check_law_coverage.py`; silent, PARAM sync followed |
+| 8 PARAM/settings sync | PASS, exit 0 | `uv run python scripts/check_param_law_sync.py`; existing PM envelope warnings only, sprint-status step followed |
+| 9 Sprint status | PASS, exit 0 | `docs_seen=303 SPEC=10 BUILT=1 MERGED=292 UNMAPPED=0 MISSING=0` |
+| 10 Tracker size | PASS, exit 0 | `[WARN] docs/sprints/README.md: 94,460 of 96,000 bytes (98 %)`; other tracker rows OK; links step followed |
+| 11 Markdown links | PASS, exit 0 | `uv run python scripts/check_markdown_links.py`; silent, version step followed |
+| 12 Version scheme | PASS, exit 0 | `uv run python scripts/check_version_scheme.py`; silent, pytest followed |
+| 13 Pytest | PASS, exit 0 | `5497 passed, 8 skipped, 2470 warnings in 566.41s (0:09:26)`; `100.00%` coverage |
+| 14 Dependency audit | **not done**, interrupted | `uv run python scripts/check_dependency_audit.py` launched despite the intended wrapper; audit processes terminated; `make: *** [Makefile:60: ci] Error -1` |
+| 15 Detect-secrets in CI | **not done** | Make stopped at step 14 |
+| 16 Untracked secrets | **not done** | Make stopped at step 14 |
+
+Pasted final lines:
+
+```text
+TOTAL                                                           22437      0   4798      0  100.00%
+Coverage HTML written to dir htmlcov
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+========= 5497 passed, 8 skipped, 2470 warnings in 566.41s (0:09:26) ==========
+uv run python scripts/check_dependency_audit.py
+make: *** [Makefile:60: ci] Error -1
+```
+
+**No-network compliance:** **unverified**. The external shell wrapper was intended to block the audit before launch, and Bash `command -v uv` resolved to it. Windows Make's direct executable launch bypassed it and started the real audit, including pip-audit processes. Those processes were terminated when observed. No completed audit verdict was produced, and no claim is made that no network request occurred. This is a builder process failure, not a green gate.
 
 **`make gate-ran`:** the planner's, after the push (the builder's sandbox has no network).
 
-**Not met / verified failing:** *(builder)*
+**Not met / verified failing:** Overall `make ci` verified failing (exit 2); dependency audit not done (interrupted), CI detect-secrets and untracked-secrets steps not done. No-network compliance unverified because the audit blocker failed. Push, exact-SHA remote gate, CodeQL comparison, merge, deployment and F1/F2 not done. Status is BUILT in the spec and the README row; local test proof does not establish a green CI/security gate.
 
 ---
 
 ## Return notes
 
-- *(builder)*
+- No path/count correction or production pivot was needed: all eight Appendix B blobs matched after clean `git apply`; no `uv lock` or `uv sync` was run.
+- The first `make ci` attempt stopped at Ruff on the new tests (two imports needed a `TYPE_CHECKING` block; the HTTP fake's closure variables needed underscore names). Corrected within the three test files, formatted and re-ran the gate. No existing test failure was repaired or concealed.
+- The attempted external `uv` shell blocker was insufficient on Windows Make: `command -v uv` resolved to it, but Make launched the real executable directly. The audit and pip-audit processes were terminated when observed. No-network compliance is unverified; no audit result is claimed. A future offline run needs a blocker at the actual executable boundary, validated through Make itself before launching the gate.
+- The sprint's explicit file list overrides the general skill's `docs/local/STATE.md` updates. No state, queue, design-log, baseline, guard, kernel or contracts file was edited. No script was run standalone; repository scripts ran through `make ci` or pytest.
+- Existing tracker warning: `docs/sprints/README.md` is 94,460 of 96,000 bytes (98 %); trimming it is outside this sprint.
+- Planner sequencing remains: online audit and exact-SHA remote gates, CodeQL comparison, F1 on the test bot, then an operator-authorized dispatcher retag and F2. Push, merge, deploy and live proof: not done.
 
 ---
 

@@ -251,9 +251,9 @@ sender, which is the point. `monkeypatch.setattr(telegram_http, "urlopen", fake)
 🪤 **`HTTPError` with no body.** Pass `None` as its file; `HTTPError` then reads `b""`, and the sender must
 re-raise, not return.
 
-🪤 **R1's `brief` and `alarm` cases and R2's `brief` and `alarm` cases** behave differently on the
-unchanged tree: R2's two pass there (the old `_send_text` already kept the first word). That is expected;
-the red count below includes it.
+🪤 **R2's `brief` and `alarm` cases pass on the unchanged tree** (the old `_send_text` already kept the
+transport's word); every other case of the three new files fails there. That is expected; the red count
+includes it.
 
 🪤 **The test-plan rows name your tests.** A test the rows name that is renamed, or whose docstring does
 not cite the row's clause, fails the law-coverage step.
@@ -483,6 +483,10 @@ final commit `d9f81255`. Kit OneDrive `wq145-2026-12-02/`.
   `test_hold_drill.py::test_a_notice_telegram_refuses_fails_the_round_at_once` pinned
   `telegram_message_id_missing`, the defect (DL-333 D6).
 - **A first test file of 255 lines** crossed the 200-line block; hence the fakes module and two files.
+- **Dry run** from the committed spec (`9c46ac88`) in `../ta-s297`, the planner's four test files in
+  place: red 12 failed, 12 passed; Appendix B extracted and applied with `git apply`, **0 of 8 blobs
+  differ** (the commit hook had stripped the blank context lines' single space; `git apply` took them);
+  green 24 passed; the tree restored clean (kit `dry_run_297.txt`).
 
 ---
 

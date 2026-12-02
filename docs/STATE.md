@@ -1,6 +1,6 @@
 # Project State
 
-**Last updated:** 2026-11-29 16:50 AEDT · **Version:** **0.133.01 on `main`** (`c0664c1f`, tag `v0.133.01`, GATE PROVEN) · **[S296](sprints/sprint-296-a-held-run-hears-the-operators-press-at-once.md), the fix for the operator's lost presses (work-queue 146, DL-331), is merged; its F1, the drill with the operator at their phone, is owed, then a dispatcher retag on their word. S291's F2 reads again after `sched-2026-11-30`.**
+**Last updated:** 2026-12-02 17:05 AEDT · **Version:** **0.133.01 on `main`** (`c0664c1f`, tag `v0.133.01`, GATE PROVEN) · **[S297](sprints/sprint-297-a-telegram-refusal-is-named-by-telegrams-own-reason.md), the fix for a refused notice's Fault that names the wrong cause (work-queue 145, DL-333), is specced for Codex; S296's F1, the drill with the operator at their phone, is still owed.**
 
 **How to read.** *Now* = active · *Next* = queued · *Recent* = last few shipped (older detail lives in
 each `docs/sprints/sprint-NN-*.md` + [`state-archive/`](state-archive/INDEX.md) `STATE-01…24.md` + git). **LAW-02:** an item is "shipped" only when
@@ -36,7 +36,7 @@ Layer-2 choreography 🟩 on a distributed run (S102).
 
 - **The fleet is on `s291`** = `0.131.08` (`c0e19409`), an image-only retag 2026-11-25 07:41 to 07:48
   UTC (`DeployRecord` written). Rollback: `s290`. All 17 read back equal to the snapshot taken before it
-  but for the tag. `main` is ahead at `0.133.00` (S292 to S295, none deployed): the next deploy carries S292's
+  but for the tag. `main` is ahead at `0.133.01` (S292 to S296, none deployed): the next deploy carries S292's
   return record and restarts the fidelity count. *(This line still read `s290` for a day after the retag; fixed 2026-11-26.)* A rollback below `s262` must also put the hand-made eight-probe pack back on the master in the
   same step (an older image ignores the declared provider and would run Anthropic's probes).
 - **The debate runs on OpenAI (`gpt-5.5`)**, declared in `orchestration/packs/trading_llm.json` and
@@ -62,6 +62,8 @@ Layer-2 choreography 🟩 on a distributed run (S102).
   interrupted** at 31 of 52 calls; $2.80 is approved for the rest, on Opus, after 2026-10-11.
 
 ## Now
+
+🟡 **2026-12-02 — [S297](sprints/sprint-297-a-telegram-refusal-is-named-by-telegrams-own-reason.md) (work-queue 145, [DL-333](design-log.md)) SPECCED for Codex; worktree `../ta-s297`.** INTENT: when Telegram refuses a call, the client's error word and the Fault carry Telegram's own reason as one identifier (`telegram_403_forbidden_bot_was_blocked_by_the_user`) at every send; no later step replaces the first failure's word; the held-run notice stops saying the answer is checked every 10 minutes (untrue since S296). Success = Appendix B's eight blob ids, the builder's tests red then green, 12 of 12 breaks red against them, GATE PROVEN for the merged SHA, F1 (the refusal probe re-run on merged `main` against the test bot reads the new words). Measured 2026-12-02 on the test bot: a refusal raises `HTTPError` whose body names the reason; the unchanged notices keep `telegram_message_id_missing`, the brief and the acknowledgement `HTTPError`; the live graph holds 0 telegram Faults of 6,513. Prototype `proto-s297` (`d9f81255`, never pushed): red 12 failed, green 24 passed, `make ci` exit 0 (5,497 passed, 100.00 %, audit clean), 12 of 12 breaks red. Not started; the operator starts Codex.
 
 🟡 **2026-11-28 — [S296](sprints/sprint-296-a-held-run-hears-the-operators-press-at-once.md) (work-queue 146, [DL-332](design-log.md)) merged as `0.133.01`; F1 owed.** INTENT: a fire that leaves today's run held stays on the operator's bot until 30 s before the next fire, in long polls of at most 25 s; a press is recorded, acknowledged at once and, by 23:10 UTC, acted on in that fire; after 23:10 recorded only; the drill listens the same way. Success = Appendix B's sixteen blob ids, the builder's tests red then green, 19 of 19 breaks red against them, GATE PROVEN for the merged SHA, F1 with the operator at their phone (a press four minutes after the notice heard, faults 0), then a dispatcher retag on the operator's word and F2 (a normal night). PROVEN RESULT, the merge: built by Codex (`8ab735c4`, rebased onto `main` as `c0664c1f`); 16 of 16 blobs; the planner's tests 31 passed in place of the builder's; 19 of 19 breaks red against the builder's tests; the builder's `make ci` 5,484 passed, 100.00 %, exit 2 at detect-secrets (its own handback edits overlapped the run; the stable-tree rerun passed); **GATE PROVEN `c0664c1f`** (CI, CodeQL, Security Findings); CodeQL 139 against 138, the one added a note-level `py/ineffectual-statement` on a new protocol body, 0 errors; `main` fast-forwarded, tag `v0.133.01`. Owed: F1 with the operator at their phone, then the retag and F2. Measured: an overlapping `getUpdates` ends the older one with 409; the job's fires start at their tick and last 35 to 61 s.
 

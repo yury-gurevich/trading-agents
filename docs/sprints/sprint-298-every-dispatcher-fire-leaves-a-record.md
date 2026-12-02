@@ -570,7 +570,9 @@ tests alone `6360f171`, final commit `dedaae0e`. Kit OneDrive `wq131fire-2026-12
 - **`projections_fleet.py` was 195 lines**, so the cron stage's two helpers moved to the new module with
   the fire reading; the fleet file is 183.
 - **The first script test file was 224 lines**; hence `tests/dispatch_fire_fakes.py`.
-- **Dry run** from the committed spec: recorded in the next commit.
+- **Dry run** from the committed spec (`f08ec699`) in `../ta-s298`, the planner's six test files in
+  place: red 4 failed, 3 passed, 4 errors; Appendix B extracted and applied with `git apply`, **0 of 14
+  blobs differ**; green 23 passed; the tree restored clean; no `.env` (kit `dry_run_298.txt`).
 
 ---
 

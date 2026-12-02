@@ -3,8 +3,8 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-297-a-telegram-refusal-is-named-by-telegrams-own-reason`
-**Status:** BUILT
-**Version:** *next available PATCH at merge* (the prototype measured `0.133.02`)
+**Status:** MERGED 2026-12-02 — `0.133.02`, fast-forwarded to `ed068667`, tag `v0.133.02`, GATE PROVEN; F1 PASS; work-queue 145 closed; no deploy
+**Version:** `0.133.02`
 **Effort:** S
 **Decisions:** [DL-333](../design-log.md) (this sprint's seven decisions, made and measured) · [work-queue 145](../work-queue.md)
 
@@ -666,6 +666,41 @@ make: *** [Makefile:60: ci] Error -1
 - The sprint's explicit file list overrides the general skill's `docs/local/STATE.md` updates. No state, queue, design-log, baseline, guard, kernel or contracts file was edited. Repository diagnostic scripts ran through `make ci`, pytest, or the required commit hooks.
 - Existing tracker warning: `docs/sprints/README.md` is 94,460 of 96,000 bytes (98 %); trimming it is outside this sprint.
 - Planner sequencing remains: online audit and exact-SHA remote gates, CodeQL comparison, F1 on the test bot, then an operator-authorized dispatcher retag and F2. Push, merge, deploy and live proof: not done.
+
+---
+
+## Planner review — 2026-12-02
+
+**Review of the handback (`ed068667`, built by Codex; build commit `de96c3be`).** The eight
+production blobs equal Appendix B's and the prototype's (0 of 8 differ); the diff touches exactly
+those eight paths, the four test files, this spec and the sprint README; no `.secrets.baseline`,
+`Makefile` or workflow change. The planner's four test files in place of the builder's: 24 passed,
+the tree restored clean after (kit `wq145-2026-12-02/planner_tests_on_builder_ed068667.txt`). The 12
+breaks of Appendix C against the builder's tests: 12 of 12 red, the tree clean after (kit
+`breaks_builder_ed068667.txt`). The builder's own `make ci` log, read: 5,497 passed, 8 skipped,
+100.00 %, every step through pytest passed; exit 2 because the builder stopped the dependency audit,
+which its wrapper failed to block, so the audit and the two secrets steps did not run there. That is
+the builder's process, not the change: the remote gate runs all sixteen steps on a clean tree.
+
+**No rebase needed:** `main` had not moved since the spec (`cd34b8b0` = the branch's base). The remote
+gate: **GATE PROVEN `ed068667`** (CI, CodeQL, Security Findings, attempt 1), run from `../ta-s297` with
+that `HEAD` (kit `gate_ran_ed068667.txt`). CodeQL on the branch, read after its CI had finished: 139
+open against 139, none added, none removed, 0 errors (kit `codeql_open_sprint297.txt`, the new
+baseline). `main` fast-forwarded to `ed068667`, tag `v0.133.02`. `main`'s runs on `ed068667`: CI, CodeQL,
+Security Findings and the image build all `success`; 0 open error-level alerts on `main`. The builder's logs
+are in kit `codex_handback/`.
+
+**F1 PASS** (2026-12-02, merged `main` `ed068667`, $0, the test bot, chat id `1`, no operator):
+`probe_refusal.py` reads the sender handing back each refusal as Telegram's JSON (400 chat not found,
+401 Unauthorized, 400 query too old) instead of raising; `send_hold_notice`, `send_degraded_notice` and
+`send_brief` leave `telegram_400_bad_request_chat_not_found` (before: `telegram_message_id_missing`
+twice and `HTTPError`); `ack_button` with a stale id leaves
+`telegram_400_bad_request_query_is_too_old_and_response_timeout_expired_or_query`, cut at 80 (before:
+`HTTPError`). The test bot's `getWebhookInfo`: 0 pending, no webhook (kit
+`probe_refusal_f1_ed068667.txt`). S296's drill was not running. Work-queue 145 closed.
+
+**Owed:** the deploy, on the operator's word, rides the dispatcher retag that S296's F1 is waiting
+for; F2 is then a weekday night reading `ACCEPTANCE PASS` with no new telegram Fault.
 
 ---
 

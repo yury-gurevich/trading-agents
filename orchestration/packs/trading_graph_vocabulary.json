@@ -84,7 +84,8 @@
     "WorkItemQuarantine",
     "_Reachability",
     "ContainerEvent",
-    "ContainerSensorRead"
+    "ContainerSensorRead",
+    "DispatchFire"
   ],
   "edge_types": [
     "ADVISES",
@@ -671,6 +672,20 @@
       "send_error",
       "told",
       "truncated"
+    ],
+    "DispatchFire": [
+      "action",
+      "as_of",
+      "ended_at",
+      "failures",
+      "listen_action",
+      "listen_outcome",
+      "listened_seconds",
+      "reason",
+      "run_id",
+      "started_at",
+      "status",
+      "tick"
     ]
   },
   "_owners_note": "Empty deliberately. The 8 agents that declare labels_owned mix write-sets with read-sets (reporter) and a wildcard (supervisor 'all'), so the declarations are not yet accurate enough to enforce. Reconciling them is the named next step - the mechanism (Vocabulary.check_node writer=) is built and tested."

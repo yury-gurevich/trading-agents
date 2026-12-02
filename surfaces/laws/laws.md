@@ -1,6 +1,6 @@
 # `Surfaces` — Laws
 
-**Prefix:** `SRF` · **status:** LOCKED v1.9 · **Owner:** Yury Gurevich
+**Prefix:** `SRF` · **status:** LOCKED v1.10 · **Owner:** Yury Gurevich
 
 > Project graph-backed operating evidence to the human and route only bounded, audited operator intents.
 
@@ -82,6 +82,14 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   first and ties by ticker; a name with none follows, showing its ticker, its quantity and that it
   has no forecast. A run whose session is not a date, or with nothing held, shows no row. The panel
   reads only; it writes nothing and offers no control.
+- **SRF-OUT-10** — The fleet panel's cron stage (DL-334) shows the dispatcher job's execution as
+  Azure reports it and then, when the graph holds `DispatchFire` records for the run, how many
+  fires the run had; the first fire that placed it, by its own action or the action an answer led
+  to, or when none did the first that held it, at its start in the operator's zone (`SRF-OUT-04`);
+  and how many fires failed. A failed fire turns a stage that did its job to needs-attention, and
+  never hides a failed execution; when Azure cannot be read, a fire that placed the run shows the
+  stage did its job. A run with no record reads as it did before, and a start that cannot be read
+  is left out. The stage reads only.
 
 ## Prohibitions (`NEV`)
 
@@ -234,6 +242,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 
 ## Changelog
 
+- v1.10 — S298 / DL-334 (2026-12-02): new `SRF-OUT-10`, the fleet panel's cron stage reads the
+  dispatcher's fire records for the run: how many fires, the one that placed it (or first held
+  it) in the operator's time, and how many failed. 32 / 39 → 33 / 40.
 - v1.9 — S287 / DL-311 (2026-10-21): new `SRF-OUT-09`, the selected run's book
   panel: the brief's own book lines and one row per held name, the likeliest to reach its stop
   first leading. The test-plan's status line, left at v1.6 by the PARAM-only v1.7 and v1.8, is

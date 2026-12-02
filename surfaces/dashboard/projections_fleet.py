@@ -1,7 +1,8 @@
 """Dashboard Section-II projection — fleet lifecycle as logical stages.
 
 Agent: surfaces
-Role: combine graph activation/escalation proof with Azure job and replica state.
+Role: combine graph activation/escalation proof with Azure job and replica state; the
+      cron stage is `projections_fires.cron_stage` (SRF-OUT-10).
 External I/O: injected GraphStore reads and AzureReader calls only.
 """
 
@@ -12,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from surfaces.dashboard.azure_port import AzureReadError
 from surfaces.dashboard.projections import run_stages
+from surfaces.dashboard.projections_fires import cron_stage
 from surfaces.dashboard.projections_state import run_recovery
 from surfaces.dashboard.time_windows import scheduled_execution
 from surfaces.queries.fleet_check import mark_refused_agents
@@ -39,15 +41,13 @@ def fleet_projection(
     agents = _agent_rows(instances, recovery)
     refused = mark_refused_agents(graph, agents, now=datetime.now(tz=UTC))
     reached = [bool(stage["reached"]) for stage in run_stages(graph, run_id)]
+    cron_detail, cron_status = cron_stage(
+        graph, execution, azure_available, run_id, settings
+    )
     replicas = [row.get("replicas") for row in apps]
     replica_total = sum(value for value in replicas if isinstance(value, int))
     stages = [
-        _stage(
-            "cron",
-            "Fired on schedule",
-            _execution_detail(execution),
-            _job_status(execution, azure_available),
-        ),
+        _stage("cron", "Fired on schedule", cron_detail, cron_status),
         _stage(
             "master",
             "Woke first, keys ready",
@@ -163,24 +163,12 @@ def _stage(who: str, did: str, detail: str, status: str) -> dict[str, str]:
     }
 
 
-def _execution_detail(row: AzureRow | None) -> str:
-    if row is None:
-        return "Azure job data unavailable"
-    return f"{row.get('start_time', '')} - {row.get('status', 'unknown')}"
-
-
 def _control_plane_status(row: AzureRow | None, available: bool) -> str:
     # idle = could not verify (no Azure, no execution row); a Failed night is a
     # real "needs attention", not an availability gap.
     if not available or row is None:
         return "idle"
     return "good" if row.get("status") == "Succeeded" else "warn"
-
-
-def _job_status(row: AzureRow | None, available: bool) -> str:
-    if not available or row is None:
-        return "idle"
-    return "good" if row.get("status") == "Succeeded" else "crit"
 
 
 def _app_detail(rows: list[AzureRow], name: str) -> str:

@@ -1,10 +1,10 @@
 # `Dispatcher` — Laws
 
-**Prefix:** `DSP` · **status:** LOCKED v1.10 · **Owner:** Yury Gurevich
+**Prefix:** `DSP` · **status:** LOCKED v1.11 · **Owner:** Yury Gurevich
 
 > Decide whether the scheduled daily graph-pull run is placed, skipped, held, or placed in degraded posture,
-> brief the operator once on each run it placed, and tell the operator when a container of the
-> fleet fails to start, crashes or is killed, and why.
+> brief the operator once on each run it placed, tell the operator when a container of the
+> fleet fails to start, crashes or is killed, and why, and leave a record of what each fire did.
 
 Each clause below has a stable ID (`DSP-CAT-NN`). IDs are append-only (conventions §2). A clause is
 green only when a functional test cites its ID (conventions §3). Tests + status live in
@@ -22,8 +22,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 - **DSP-IDN-03** — `orchestration.dispatcher.Dispatcher` is outside this book: it is the older
   event-driven wrapper that publishes `run.trigger` once invoked and records the final snapshot. This
   book governs `scheduled_dispatch*.py`, readiness gating, hold answers, notices, the daily brief
-  (`orchestration/daily_brief*.py`, `DSP-IDN-04`) and the container sensor
-  (`orchestration/container_*.py`, `DSP-IDN-05`). *(DRIFT-077.)*
+  (`orchestration/daily_brief*.py`, `DSP-IDN-04`), the container sensor
+  (`orchestration/container_*.py`, `DSP-IDN-05`) and each fire's record
+  (`orchestration/dispatch_fire.py`, `DSP-OBS-05`). *(DRIFT-077.)*
 - **DSP-IDN-04** — The scheduled dispatcher sends one daily brief per scheduled run it placed
   (`orchestration/daily_brief*.py`): a plain-text report to the operator of what the run did. It
   reports and never decides: no brief changes a placement, a hold, a notice, or any fact another
@@ -219,6 +220,12 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   settings, a reader or a graph that cannot be built) the sensor prints one error line and records
   nothing. The fire's placement and its exit code are never changed by the sensor, and a failed read
   does not move the next read's start.
+- **DSP-FAIL-05** — A fire's record can fail only into a `Fault` and one line. A graph that cannot
+  be built for it prints `error fire record not written: ` and the error's type; a write the graph
+  refuses becomes one `Fault` (capability `dispatch_fire`) and the same line; a `Fault` the graph
+  refuses too leaves the line alone, and a graph that fails to close adds one `error fire record
+  close: ` line. The fire's printed lines, its exit code and the sensor after it are unchanged
+  (DL-334).
 
 ## Type alignment (`TYP`)
 
@@ -266,6 +273,16 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   has; `skipped` with the calendar's reason, `operator` for a skip answer, or which side of the
   action window the fire is on, with the window's times. A fire that listens (`DSP-TRG-05`)
   prints a second line: how long it listened and what came of it.
+- **DSP-OBS-05** — Every fire leaves one `DispatchFire` record of what it did (DL-334), written
+  after its dispatch and any listening and before the sensor (`DSP-TRG-04`), whatever the outcome.
+  Its key is `dispatch-fire:` and the fire's start in UTC to the second. It holds the run id, the
+  `as_of` date, the fire's ten-minute tick, its start and end in UTC, its action (`placed`,
+  `already-placed`, `skipped` or `held`, as its line says, or `failed` for a fire that ended with
+  exit code 1), the reason its line prints (for `failed`, `calendar-window-exceeded` or the
+  exception's type, never its message), the failure count and the exit code; a fire that listened
+  adds how long, what came of it and, when an answer was acted on, the action it led to. A fire
+  with no `POSTGRES_DSN` records nothing. The record holds words and counts, never an amount
+  (`DSP-SEC-02`).
 
 ## Performance envelope (`PERF`)
 
@@ -281,9 +298,10 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 {
   "graph": {
     "operations": ["read", "append_write"],
-    "labels_owned": ["RunHold", "ContainerEvent", "ContainerSensorRead"],
+    "labels_owned": ["RunHold", "ContainerEvent", "ContainerSensorRead", "DispatchFire"],
     "labels_written": [
-      "RunRequest", "RunHold", "RunHoldAnswer", "Fault", "ContainerEvent", "ContainerSensorRead"
+      "RunRequest", "RunHold", "RunHoldAnswer", "Fault", "ContainerEvent", "ContainerSensorRead",
+      "DispatchFire"
     ],
     "labels_read": [
       "FleetPreflight", "RunRequest", "RunHold", "RunHoldAnswer", "MarketData", "ScanRun",
@@ -381,3 +399,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   overwrote the transport's word with `telegram_message_id_missing`, and every other call kept only
   `HTTPError`. The held-run notice no longer says the answer is checked every 10 minutes, untrue
   since v1.9. `DSP-FAIL-01` and `DSP-OUT-05` amended; no clause added, 49 / 52 unchanged.
+- v1.11 — S298 (DL-334, work-queue 131): every fire leaves one `DispatchFire` record of what it
+  did, so a night's fires can be read from the graph; until now a fire that placed nothing left
+  only a console line in the log workspace. Measured 2026-12-02: 12 fires a weekday night, each
+  line 24 to 52 seconds after its tick, and one `ContainerSensorRead` a fire, which proves it ran
+  but not what it did. New `DSP-OBS-05` and `DSP-FAIL-05`; the purpose line, `DSP-IDN-03`'s scope
+  sentence and `CAP` (`DispatchFire` owned and written) amended. 49 / 52 → 51 / 54.

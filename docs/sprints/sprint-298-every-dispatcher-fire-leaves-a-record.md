@@ -453,15 +453,15 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| The record and the entrypoint | | | |
-| The vocabulary and the image | | | |
-| The dashboard's cron stage | | | |
+| The record and the entrypoint | Dispatcher laws v1.10 and test-plan; conventions; drift-register; DL-334 | DSP-OBS-05 / DSP-FAIL-05 (authorized v1.11 amendment), DSP-TRG-04, DSP-OBS-04, DSP-TRG-05, DSP-SEC-02, DSP-IDN-03 | No; record after dispatch/listening, before sensor; preserve output/status. Read before source edits on clean base 18c5830f9b57784b4181664b214392a99eb33883. |
+| The vocabulary and the image | Dispatcher laws and test-plan; conventions; drift-register; DL-334 | CAP, DSP-OBS-05, DSP-FAIL-05 | No; declare the label/properties and copy the module exactly as Appendix B. |
+| The dashboard's cron stage | Surfaces laws v1.9 and test-plan; conventions; drift-register; DL-334 | SRF-OUT-10 (authorized v1.10 amendment), SRF-OUT-04, SRF-OUT-05 | No; read only, operator-local 24-hour time, preserve failed Azure execution. |
 
-**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** <answer + reason>
+**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** Yes: new DSP-OBS-05, DSP-FAIL-05 and SRF-OUT-10 guarantees; amended dispatcher purpose, DSP-IDN-03 and CAP. No contracts change. Both full amendments are authorized in Appendix B.
 
-**Contradictions found between a law and this spec:** <none, or each one>
+**Contradictions found between a law and this spec:** none.
 
-**Laws found silent where a decision was needed:** <none, or each one + its drift row>
+**Laws found silent where a decision was needed:** none beyond the three new guarantees already decided in DL-334 and supplied in Appendix B.
 
 **Clauses that were ⬜ and are now proven:** <none, or each one>
 
@@ -508,13 +508,104 @@ with what it ruled out.
 **Proof — the red run first:**
 
 ```text
-<the failing test output, before the implementation>
+..FFFF.                                                                  [100%]
+=================================== ERRORS ====================================
+_____________ ERROR collecting tests/test_dispatch_fire_script.py _____________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s298\tests\test_dispatch_fire_script.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_dispatch_fire_script.py:18: in <module>
+    from tests.dispatch_fire_fakes import (
+tests\dispatch_fire_fakes.py:13: in <module>
+    from orchestration.dispatch_fire import FIRE_LABEL
+E   ModuleNotFoundError: No module named 'orchestration.dispatch_fire'
+_________ ERROR collecting orchestration/tests/test_dispatch_fire.py __________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s298\orchestration\tests\test_dispatch_fire.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_dispatch_fire.py:19: in <module>
+    from orchestration.dispatch_fire import (
+E   ModuleNotFoundError: No module named 'orchestration.dispatch_fire'
+___________ ERROR collecting surfaces/tests/test_dashboard_fires.py ___________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s298\surfaces\tests\test_dashboard_fires.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+surfaces\tests\test_dashboard_fires.py:16: in <module>
+    from surfaces.dashboard.projections_fires import cron_stage
+E   ModuleNotFoundError: No module named 'surfaces.dashboard.projections_fires'
+_____ ERROR collecting orchestration/tests/test_dispatcher_capability.py ______
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s298\orchestration\tests\test_dispatcher_capability.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_dispatcher_capability.py:20: in <module>
+    from orchestration.dispatch_fire import failed_fire, record_safely
+E   ModuleNotFoundError: No module named 'orchestration.dispatch_fire'
+================================== FAILURES ===================================
+________ test_every_outcome_keeps_dispatch_order_and_status[placed-0] _________
+tests\test_container_sensor_script.py:87: in test_every_outcome_keeps_dispatch_order_and_status
+    assert entrypoint.main([]) == status
+E   assert (0, None) == 0
+E    +  where (0, None) = <function main at 0x000001A89EAEA2A0>([])
+E    +    where <function main at 0x000001A89EAEA2A0> = entrypoint.main
+---------------------------- Captured stdout call -----------------------------
+placed
+container-sensor read 0 rows: 0 new events, 0 alarms, told 0
+________ test_every_outcome_keeps_dispatch_order_and_status[skipped-0] ________
+tests\test_container_sensor_script.py:87: in test_every_outcome_keeps_dispatch_order_and_status
+    assert entrypoint.main([]) == status
+E   assert (0, None) == 0
+E    +  where (0, None) = <function main at 0x000001A89EAEA2A0>([])
+E    +    where <function main at 0x000001A89EAEA2A0> = entrypoint.main
+---------------------------- Captured stdout call -----------------------------
+skipped
+container-sensor read 0 rows: 0 new events, 0 alarms, told 0
+_________ test_every_outcome_keeps_dispatch_order_and_status[held-0] __________
+tests\test_container_sensor_script.py:87: in test_every_outcome_keeps_dispatch_order_and_status
+    assert entrypoint.main([]) == status
+E   assert (0, None) == 0
+E    +  where (0, None) = <function main at 0x000001A89EAEA2A0>([])
+E    +    where <function main at 0x000001A89EAEA2A0> = entrypoint.main
+---------------------------- Captured stdout call -----------------------------
+held
+container-sensor read 0 rows: 0 new events, 0 alarms, told 0
+________ test_every_outcome_keeps_dispatch_order_and_status[failed-1] _________
+tests\test_container_sensor_script.py:87: in test_every_outcome_keeps_dispatch_order_and_status
+    assert entrypoint.main([]) == status
+E   assert (1, None) == 1
+E    +  where (1, None) = <function main at 0x000001A89EAEA2A0>([])
+E    +    where <function main at 0x000001A89EAEA2A0> = entrypoint.main
+---------------------------- Captured stdout call -----------------------------
+failed
+container-sensor read 0 rows: 0 new events, 0 alarms, told 0
+=========================== short test summary info ===========================
+ERROR tests/test_dispatch_fire_script.py
+ERROR orchestration/tests/test_dispatch_fire.py
+ERROR surfaces/tests/test_dashboard_fires.py
+ERROR orchestration/tests/test_dispatcher_capability.py
+FAILED tests/test_container_sensor_script.py::test_every_outcome_keeps_dispatch_order_and_status[placed-0]
+FAILED tests/test_container_sensor_script.py::test_every_outcome_keeps_dispatch_order_and_status[skipped-0]
+FAILED tests/test_container_sensor_script.py::test_every_outcome_keeps_dispatch_order_and_status[held-0]
+FAILED tests/test_container_sensor_script.py::test_every_outcome_keeps_dispatch_order_and_status[failed-1]
+4 failed, 3 passed, 4 errors in 2.86s
 ```
 
 **Proof — the green run:**
 
 ```text
-<the passing output>
+.......................                                                  [100%]
+23 passed in 2.54s
 ```
 
 **Guards planted:** <per break: what was planted, the test that failed, that it was restored>

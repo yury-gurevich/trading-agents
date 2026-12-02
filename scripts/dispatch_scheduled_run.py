@@ -3,7 +3,7 @@
 Agent: tooling
 Role: load environment, require PostgreSQL, and place or skip today's RunRequest; while
       the run is held, stay on the operator's bot until shortly before the next fire
-      (DSP-TRG-05).
+      (DSP-TRG-05); then record what the fire did (DSP-OBS-05).
 External I/O: environment, PostgreSQL graph, stdout/stderr.
 
 Run it:
@@ -26,6 +26,12 @@ if str(_ROOT) not in sys.path:
 from dotenv import load_dotenv  # noqa: E402
 
 from orchestration.container_sensor_guard import sense_from_env  # noqa: E402
+from orchestration.dispatch_fire import (  # noqa: E402
+    Fire,
+    failed_fire,
+    fire_of,
+    record_from_env,
+)
 from orchestration.hold_listener import listen_while_held  # noqa: E402
 from orchestration.scheduled_dispatch import (  # noqa: E402
     CalendarWindowExceededError,
@@ -39,8 +45,12 @@ from orchestration.telegram_client import TelegramClient  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run one scheduled dispatch attempt, then the container sensor (DSP-TRG-04)."""
-    status = _dispatch(argv)
+    """Run one dispatch, record it (DSP-OBS-05), then the sensor (DSP-TRG-04)."""
+    status, fire = _dispatch(argv)
+    if fire is not None:
+        failed = record_from_env(fire, ended_at=_now(), graph_factory=_live_graph)
+        if failed:
+            print(failed, file=sys.stderr)
     line = sense_from_env(
         now=datetime.now(tz=UTC), graph_factory=_live_graph, port_factory=_telegram
     )
@@ -49,8 +59,8 @@ def main(argv: list[str] | None = None) -> int:
     return status
 
 
-def _dispatch(argv: list[str] | None) -> int:
-    """Run one scheduled dispatch attempt and return a process status."""
+def _dispatch(argv: list[str] | None) -> tuple[int, Fire | None]:
+    """Run one scheduled dispatch attempt; return its status and what it did."""
     parser = argparse.ArgumentParser(description="scheduled graph-pull dispatcher")
     parser.add_argument(
         "--as-of",
@@ -66,22 +76,23 @@ def _dispatch(argv: list[str] | None) -> int:
 
     _configure_stdout()
     load_dotenv(Path(args.env_file), override=False)
+    started = _now()
     as_of = _as_of_date(args.as_of)
     try:
         decision = decide_scheduled_run(as_of)
     except CalendarWindowExceededError as exc:
         print(f"error calendar-window-exceeded: {exc}", file=sys.stderr)
-        return 1
+        return 1, failed_fire(started, as_of, "calendar-window-exceeded")
     if decision.action == "skip":
         print(f"skipped {decision.run_id} reason={decision.reason}")
-        return 0
+        return 0, Fire(started, decision.run_id, as_of, "skipped", decision.reason)
 
     if not os.environ.get("POSTGRES_DSN"):
         print(
             "error scheduled dispatcher failed: POSTGRES_DSN is required",
             file=sys.stderr,
         )
-        return 1
+        return 1, None
 
     try:
         graph = _live_graph()
@@ -91,25 +102,27 @@ def _dispatch(argv: list[str] | None) -> int:
                 graph, as_of=as_of, now=_now(), telegram=telegram
             )
             print(format_dispatch_result(result))
+            heard = None
             if result.action == "held":
                 heard = listen_while_held(
                     graph, as_of=as_of, telegram=telegram, clock=_now
                 )
                 print(heard.line())
+            fire = fire_of(started, as_of, result, heard)
         finally:
             close = getattr(graph, "close", None)
             if callable(close):
                 close()
     except CalendarWindowExceededError as exc:
         print(f"error calendar-window-exceeded: {exc}", file=sys.stderr)
-        return 1
+        return 1, failed_fire(started, as_of, "calendar-window-exceeded")
     except Exception as exc:
         print(
             f"error scheduled dispatcher failed: {type(exc).__name__}",
             file=sys.stderr,
         )
-        return 1
-    return 0
+        return 1, failed_fire(started, as_of, type(exc).__name__)
+    return 0, fire
 
 
 def _now() -> datetime:

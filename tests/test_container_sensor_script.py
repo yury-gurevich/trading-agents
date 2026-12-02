@@ -72,10 +72,10 @@ def test_every_outcome_keeps_dispatch_order_and_status(
     """DSP-TRG-04 / DSP-IDN-05 / DSP-FAIL-04: every outcome senses after dispatch."""
     order: list[str] = []
 
-    def dispatch(_args: list[str] | None) -> int:
+    def dispatch(_args: list[str] | None) -> tuple[int, None]:
         order.append("dispatch")
         print(action)
-        return status
+        return status, None
 
     def sensor(**_kwargs: object) -> str:
         order.append("sensor")
@@ -92,7 +92,8 @@ def test_every_outcome_keeps_dispatch_order_and_status(
 def test_unconfigured_weekend_stdout_is_unchanged(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """DSP-TRG-04: an unconfigured fire remains silent beyond its original skip line."""
+    """DSP-TRG-04 / DSP-OBS-05: with no sensor and no graph, only the skip prints."""
+    monkeypatch.delenv("POSTGRES_DSN", raising=False)
     monkeypatch.delenv("LOG_ANALYTICS_WORKSPACE_ID", raising=False)
     monkeypatch.setattr(entrypoint, "sense_from_env", sense_from_env)
     assert entrypoint.main(["--as-of", "2026-07-04", "--env-file", "missing.env"]) == 0

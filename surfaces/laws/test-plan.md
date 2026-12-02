@@ -1,6 +1,6 @@
 # `Surfaces` — Law Test-Plan
 
-**Prefix:** `SRF` · **status:** LOCKED v1.9 · **aligned with:** laws.md LOCKED v1.9
+**Prefix:** `SRF` · **status:** LOCKED v1.10 · **aligned with:** laws.md LOCKED v1.10
 
 | Clause | Description | Test | Status |
 | --- | --- | --- | --- |
@@ -43,3 +43,4 @@
 | SRF-PERF-01 | Log and bundle reads are bounded by tail settings; invalid tail inputs fall back to the default. | `surfaces/tests/test_dashboard_app.py::test_s123_routes_use_fake_azure_and_tail_bounds`; `surfaces/tests/test_dashboard_bundle_azure.py::test_bundle_has_per_container_logs_and_real_image_tags` | 🟩 |
 | SRF-PERF-02 | Projection, fleet, cost, self-heal, GitHub, and Azure reads are bounded by declared timeout/cache settings. | _tbd_ | ⬜ |
 | SRF-OUT-09 | The selected run's book panel shows the brief's own book lines, then a row per held name from its held claim for the run's session (close, stop, target, past target, the three chances, gain), the likeliest to reach its stop first leading and names with no claim last; no session or no book, no row; it reads only. | `surfaces/tests/test_dashboard_book.py::test_the_book_view_says_what_the_brief_says_and_leads_with_the_stop`; `surfaces/tests/test_dashboard_book.py::test_a_run_with_no_request_or_no_book_shows_nothing`; `surfaces/tests/test_dashboard_book.py::test_the_panel_is_served_and_wired` | 🟩 |
+| SRF-OUT-10 | The fleet panel's cron stage shows Azure's execution, then the run's dispatcher fires: how many, the first that placed the run (its action or an answer's) or else first held it, at its start in the operator's zone, and how many failed; a failed fire turns a good stage to needs-attention and never hides a failed execution; with Azure unreadable a placing fire shows the stage did its job; no record reads as before; an unreadable start is left out. | `surfaces/tests/test_dashboard_fires.py::test_the_cron_stage_names_the_fires_and_the_one_that_placed_the_run`; `surfaces/tests/test_dashboard_fires.py::test_a_press_heard_while_listening_names_the_fire_that_placed_the_run`; `surfaces/tests/test_dashboard_fires.py::test_a_failed_fire_turns_a_good_stage_to_warn_and_keeps_a_failed_job`; `surfaces/tests/test_dashboard_fires.py::test_with_azure_unreadable_a_fire_that_placed_the_run_proves_the_stage`; `surfaces/tests/test_dashboard_fires.py::test_a_run_with_no_fire_record_reads_as_before_and_a_bad_time_is_left_out` | 🟩 |

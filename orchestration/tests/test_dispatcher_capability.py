@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 
 from kernel import InMemoryGraphStore
 from orchestration.container_sensor_guard import sense_safely
+from orchestration.dispatch_fire import failed_fire, record_safely
 from orchestration.hold_listener import listen_while_held
 from orchestration.tests.container_sensor_helpers import MEASURED, SETTINGS, FakeReader
 from orchestration.tests.daily_brief_fixtures import DAY, at, fire, seed_run
@@ -116,6 +117,7 @@ def test_every_fire_stays_inside_the_declared_capability() -> None:
     placement, and a brief that fails into a fault together use every declared
     Telegram operation; every label they read, write or send through is in CAP.
     A held run whose fire hears the answer while it listens proves DSP-TRG-05.
+    Every fire's record is declared too (DSP-OBS-05).
     """
     finished, red, held, degraded, failed = (_Recording() for _ in range(5))
     seed_pair(finished)
@@ -152,7 +154,10 @@ def test_every_fire_stays_inside_the_declared_capability() -> None:
         listening, as_of=DAY, telegram=listener_port, clock=lambda: at(22, 31)
     )
     operations |= _operations(listener_port)
-    graphs = (finished, red, held, degraded, failed, sensed, listening)
+    recorded = _Recording()
+    recorded.recording = True
+    record_safely(recorded, failed_fire(at(22, 50), DAY, "x"), ended_at=at(22, 51))
+    graphs = (finished, red, held, degraded, failed, sensed, listening, recorded)
     cap = _declared()
 
     written = {label for graph in graphs for label in graph.written}

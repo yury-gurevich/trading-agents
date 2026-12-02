@@ -83,6 +83,7 @@ COPY orchestration/daily_brief_facts.py orchestration/daily_brief_facts.py
 COPY orchestration/daily_brief_fills.py orchestration/daily_brief_fills.py
 COPY orchestration/daily_brief_guard.py orchestration/daily_brief_guard.py
 COPY orchestration/daily_brief_text.py orchestration/daily_brief_text.py
+COPY orchestration/dispatch_fire.py orchestration/dispatch_fire.py
 COPY orchestration/fleet_readiness.py orchestration/fleet_readiness.py
 COPY orchestration/history_window.py orchestration/history_window.py
 COPY orchestration/hold_answers.py orchestration/hold_answers.py

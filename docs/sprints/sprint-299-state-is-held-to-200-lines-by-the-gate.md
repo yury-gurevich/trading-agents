@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-299-state-is-held-to-200-lines-by-the-gate`
-**Status:** BUILT
+**Status:** MERGED 2026-12-03 — fast-forwarded to `603d8bd2`, no bump, no tag, GATE PROVEN; F1 PASS; no deploy
 **Version:** *no bump* (tooling only: no package behaviour changes)
 **Effort:** S
 **Decisions:** [DL-335](../design-log.md) (this sprint's eight decisions, made and measured) · [work-queue 147](../work-queue.md)
@@ -656,6 +656,41 @@ gate self-test: 40/42 passed
 - An external proof-only sitecustomize guard blocks live dependency-audit entry points before lookup and denies external Python socket operations. Harmless make prerequisites running audit --help and pip-audit --version each proved interception (exit 125; make exit 2). UV_NO_SYNC=1, UV_OFFLINE=1 and PYTHON_DOTENV_DISABLED=1 are set. No repository guard file or Makefile edit was introduced.
 - Full 42/42 gate-selftest is not done: the live pip-audit-cve lookup is blocked by the no-network requirement. The twelve Sprint 299 mutation requirements are separately proven.
 - Push, remote gates, make gate-ran, merge, deployment and post-merge F1: not done; planner-owned and/or prohibited network. No pyproject, lock, secrets baseline, STATE, work queue or design-log edit.
+
+---
+
+## Planner review — 2026-12-03
+
+**Review of the handback (`603d8bd2`, built by Codex; build commit `913fa4ad`).** The three production
+blobs equal Appendix B's, in the tree and in the commit; the diff touches exactly Appendix B's three
+files, the three test files, this spec and the sprint README; no `.secrets.baseline`, `pyproject.toml`,
+`uv.lock` or `Makefile` change; no CRLF file. The builder's tests differ from the prototype's only in
+docstrings and line wrapping; every docstring keeps its case id. The planner's three test files in place
+of the builder's: 21 passed, the tree restored clean after (kit `wq147-2026-12-03/`
+`planner_tests_on_builder_603d8bd2.txt`). The 12 breaks of Appendix C against the builder's tests: 12 of
+12 red on the named test, B12 failing only `tracker-size-lines` (the live `pip-audit-cve` case passed
+with a network), the tree clean after (`breaks_builder_603d8bd2.txt`). The test module the builder
+amended measures 167 lines, not the prototype's 166 (one assertion wrapped by `ruff format`): under the
+200 block, recorded.
+
+**What the builder could not run, run here.** Its `make ci` stopped at the dependency audit, which its
+own guard blocked (no network). The planner's `make ci` on `603d8bd2` in `../ta-s299` (no `.env`,
+redirected to a file): **exit 0, all 16 steps**; 5,520 passed, 8 skipped, 100.00 %; `No unaccepted
+vulnerabilities; 1 accepted advisory re-checked`; detect-secrets passed; no untracked files
+(`planner_make_ci_603d8bd2.txt`).
+
+**No rebase needed:** `main` had not moved since the spec (`9074ed26` = the branch's base). The remote
+gate: **GATE PROVEN `603d8bd2`** (CI, CodeQL, Security Findings, attempt 1), run from `../ta-s299` with
+that `HEAD` (`gate_ran_603d8bd2.txt`). CodeQL on the branch, read after its CI had finished: 139 open,
+0 errors, nothing added by rule and path against the 140 of S298's baseline; the one not open is alert
+314, dismissed on `main` (`codeql_open_sprint299.txt`). `main` fast-forwarded to `603d8bd2`; no tag (no
+bump).
+
+**F1 PASS** (2026-12-03, merged `main` `603d8bd2`, $0, from the main checkout with its venv's Python):
+`scripts/check_tracker_size.py` prints `[OK] docs/STATE.md: 114 of 200 lines (57 %)` and the six other
+trackers in bytes, exit 0 (`f1_tracker_603d8bd2.txt`); `scripts/gate_selftest.py` prints
+`gate self-test: 42/42 passed` with `PASS  can-fail: tracker-size-lines — rejected (exit 1)`
+(`f1_gate_selftest_603d8bd2.txt`). Work-queue 147 closes. No deploy: no image copies these files.
 
 ---
 

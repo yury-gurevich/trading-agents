@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-298-every-dispatcher-fire-leaves-a-record`
-**Status:** BUILT
+**Status:** MERGED 2026-12-03 — `0.134.00`, fast-forwarded to `db3570ef`, tag `v0.134.00`, GATE PROVEN; F1 PASS; deploy (the vocabulary first, then a dispatcher retag) and F2 owed
 **Version:** `0.134.00`
 **Effort:** M
 **Decisions:** [DL-334](../design-log.md) (this sprint's eight decisions, made and measured) · [work-queue 131](../work-queue.md)
@@ -745,6 +745,47 @@ detect-secrets (untracked): no untracked files to scan
 - Scope held: exactly the 22 allowed paths; no contracts, kernel, scheduler, listener, sensor, tracker, design-log or secret-baseline edits. No lock/sync, push, Azure command or deployment.
 - No disagreement with the laws or design; no spec correction was needed.
 - No-network compliance is verified failing: a temporary make .ONESHELL guard probe bypassed the custom shell and executed the real dependency audit, which reported no unaccepted vulnerabilities and one accepted advisory re-checked. Its log is C:\Users\yury_\AppData\Local\Temp\s298-guard-probe.txt. This was not an authorized audit; no claim of network isolation is made. The replacement single-recipe shell was proved with harmless uv --version interception (Error 7 / make exit 2) before CI. Vocabulary deployment must precede dispatcher retag; F1/F2 remain the planner's.
+
+---
+
+## Planner review — 2026-12-03
+
+**Review of the handback (`db3570ef`, built by Codex; build commit `08b79997`).** The fourteen
+production blobs equal Appendix B's and the prototype's (0 of 14 differ); the diff touches exactly those
+fourteen paths, the six test files, this spec and the sprint README; no `.secrets.baseline`, `Makefile`
+or workflow change. The planner's six test files in place of the builder's: 29 passed with
+`tests/test_dispatch_scheduled_run.py`, the tree restored clean after (kit
+`wq131fire-2026-12-02/planner_tests_on_builder_db3570ef.txt`). The 25 breaks of Appendix C against the
+builder's tests: 25 of 25 red, the tree clean after (kit `breaks_builder_db3570ef.txt`). The builder's
+own `make ci` log, read: 5,512 passed, 8 skipped, 100.00 %, every step through pytest passed, the two
+secrets steps passed in a separate run; exit 2 at the dependency audit, which it blocked.
+
+**The builder broke the no-network rule once, and said so:** a guard probe ran the real dependency
+audit (read-only queries to the advisory databases; it passed, one accepted advisory). No state changed
+and nothing was published; the remote gate runs that audit anyway. Recorded, not blocking. The builder's
+logs are in kit `codex_handback/`.
+
+**No rebase needed:** `main` had not moved since the spec (`18c5830f` = the branch's base). The remote
+gate: **GATE PROVEN `db3570ef`** (CI, CodeQL, Security Findings, attempt 1), run from `../ta-s298` with
+that `HEAD` (kit `gate_ran_db3570ef.txt`). CodeQL on the branch, read after its CI had finished: 140 open
+against 139, none removed, 0 errors (kit `codeql_open_sprint298.txt`, the new baseline). The one added is
+a warning, `py/unreachable-statement` on `dispatch_fire.py:158`, the line after the `with` block whose
+`suppress` and `reraise=False` swallow the raise: a false positive (S4 runs that line; coverage
+100.00 %). `main` fast-forwarded to `db3570ef`, tag `v0.134.00`. `main`'s runs on `db3570ef`: CI, CodeQL, Security Findings and the image build all `success`; 0 open
+error-level alerts on `main`; the added warning (alert 314) dismissed there as a false positive, with this reason.
+
+**F1 PASS** (2026-12-03, merged `main` `db3570ef`, $0, read-only, kit `f1_298.py`, output
+`f1_298_db3570ef.txt`): (a) the live graph holds 0 `DispatchFire` nodes; `fleet_projection` over the
+latest run `sched-2026-12-02` gives the cron stage `Azure job data unavailable`, `idle` with no Azure
+reader, and `cron_stage` equals `v0.133.02`'s two functions on three execution rows (none, `Succeeded`,
+`Failed`): the stage reads as before. (b) The `dispatcher-cron` job's deployed `GRAPH_VOCABULARY_B64`
+does not declare `DispatchFire`; merged `main`'s does, encoded in 18,516 characters: the vocabulary
+goes first.
+
+**Owed:** the deploy, on the operator's word: `deploy-agents.ps1 vocabulary`, then the dispatcher
+retag, which carries S296 and S297 (S296's F1, the drill with the operator at their phone, comes
+first). F2: a weekday night's 12 `DispatchFire` records match the job's 12 lines; work-queue 131's
+leftover closes there, (a) stays open.
 
 ---
 

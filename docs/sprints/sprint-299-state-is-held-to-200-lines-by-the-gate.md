@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-299-state-is-held-to-200-lines-by-the-gate`
-**Status:** SPEC
+**Status:** BUILT
 **Version:** *no bump* (tooling only: no package behaviour changes)
 **Effort:** S
 **Decisions:** [DL-335](../design-log.md) (this sprint's eight decisions, made and measured) · [work-queue 147](../work-queue.md)
@@ -216,14 +216,14 @@ LINE SEPARATOR, and some editors insert one silently (it happened on the prototy
 
 ## Success factors
 
-- [ ] On the real repository, `uv run --no-sync python scripts/check_tracker_size.py` prints
+- [x] On the real repository, `uv run --no-sync python scripts/check_tracker_size.py` prints
       `[OK] docs/STATE.md: <n> of 200 lines (<p> %)` and the six other trackers' lines in bytes, exit 0.
 - [ ] A tracker over a line limit fails the step and the gate self-test proves it (`tracker-size-lines`
       rejected, `42/42 passed`).
-- [ ] The byte reports are unchanged: T1–T6, T8, T9, T13 pass with no edit.
-- [ ] Red 11 failed, 10 passed before Appendix B; green 21 passed after it.
-- [ ] Twelve breaks red on the named tests, each restored.
-- [ ] Every touched module under 200 lines.
+- [x] The byte reports are unchanged: T1–T6, T8, T9, T13 pass with no edit.
+- [x] Red 11 failed, 10 passed before Appendix B; green 21 passed after it.
+- [x] Twelve breaks red on the named tests, each restored.
+- [x] Every touched module under 200 lines.
 - [ ] `make ci` exit 0, 100.00 % coverage.
 
 ---
@@ -378,15 +378,16 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| *(builder)* | | | |
+| Tracker checker and charter amendment | housekeeping charter v0.6, OPS-TRIM whole and Changelog; conventions whole | OPS-TRIM; conventions sections 3, 4, 7, 9 | No; apply Appendix B verbatim, including v0.7. |
+| Self-test and three test files | conventions; drift-register read; DL-335 D1-D8 read | Module headers; case IDs T10-T12 / L1-L8; OPS-TRIM | No; decisions and rejected options already recorded in DL-335. |
 
-**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** *(builder)*
+**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** No. No contracts change and no agent guarantee; Appendix B amends the housekeeping charter itself to v0.7.
 
-**Contradictions found between a law and this spec:** *(builder)*
+**Contradictions found between a law and this spec:** None. OPS-TRIM already declares STATE limited by lines; its transitional byte row is the amendment Appendix B expressly replaces. No additional law conflict found.
 
-**Laws found silent where a decision was needed:** *(builder)*
+**Laws found silent where a decision was needed:** None; DL-335 D1-D8 decide the required behavior.
 
-**Clauses that were ⬜ and are now proven:** *(builder)*
+**Clauses that were ⬜ and are now proven:** None; tooling only, no agent ledger or rollup moves. This record was filled before test or production edits.
 
 ---
 
@@ -394,51 +395,267 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| *(builder)* | | | | |
+| T1-T9, T13 | Existing names unchanged | `tests/test_check_tracker_size.py` | Passed in red and green runs; T7 exercises five appended BAD_ROWS | T1-T9, T13; tooling only |
+| T10 | `test_padded_cells_and_aligned_rule_rows_read` | `tests/test_check_tracker_size.py` | Red before Appendix B; green after | T10 |
+| T11 | `test_only_ops_trim_limit_table_is_read` | `tests/test_check_tracker_size.py` | Red before Appendix B; green after | T11 |
+| T12 | `test_repository_charter_tracks_seven_existing_files` | `tests/test_check_tracker_size.py` | Red before Appendix B; green after | T12 |
+| L1 | `test_state_is_held_by_lines_not_bytes` | `tests/test_check_tracker_size_lines.py` | Red before Appendix B; green after | L1, OPS-TRIM |
+| L2 | `test_one_line_over_fails_and_exact_limit_warns` | `tests/test_check_tracker_size_lines.py` | Red before Appendix B; green after | L2, OPS-TRIM |
+| L3 | `test_line_limit_warns_from_seventy_five_percent` | `tests/test_check_tracker_size_lines.py` | Red before Appendix B; green after | L3, OPS-TRIM |
+| L4 | `test_line_ends_and_a_last_line_without_one` | `tests/test_check_tracker_size_lines.py` | Red before Appendix B; green after | L4, OPS-TRIM |
+| L5 | `test_lines_count_as_the_module_size_check_counts` | `tests/test_check_tracker_size_lines.py` | Red before Appendix B; green after | L5, OPS-TRIM |
+| L6 | `test_kb_and_lines_rows_read_side_by_side` | `tests/test_check_tracker_size_lines.py` | Red before Appendix B; green after | L6, OPS-TRIM |
+| L7 | `test_undecodable_tracker_is_counted_not_crashed` | `tests/test_check_tracker_size_lines.py` | Red before Appendix B; green after | L7, OPS-TRIM |
+| L8 | `test_missing_tracker_with_a_line_limit_fails` | `tests/test_check_tracker_size_lines.py` | Red before Appendix B; green after | L8, OPS-TRIM |
 
-**Tests added beyond the plan:** *(builder)*
+**Tests added beyond the plan:** None.
 
 ---
 
 ## Closeout — evidence
 
-**Status:** *(builder: BUILT)*
+**Status:** BUILT
 
-**Tree the proofs ran in (and `.env` present?):** *(builder)*
+**Tree the proofs ran in (and `.env` present?):** `C:\Users\yury_\Downloads\project\ta-s299`, branch `sprint-299-state-is-held-to-200-lines-by-the-gate`, base `9074ed26a4156a6d4195475e8558a2ebc2310809`. `.env` absent (Test-Path returned False before edits). No network, sync, push, merge or deploy authorized.
 
-**Result:** *(builder)*
+**Result:** Appendix B applied with git apply; all three blobs matched. Focused tests: 11 failed / 10 passed before production edits, 21 passed after. B1-B12 red on the named checks and restored. Full CI result is recorded below.
 
-**Files changed:** *(builder)*
+**Law-reading sequence / law-cycle:** The Law reading record above was filled before the first test or production change. No contracts change and no new agent guarantee; Appendix B includes the charter amendment.
+
+**Three blobs after clean git apply, as printed (charter, checker, self-test cases):**
+
+```text
+7e8b02ccb80c545492c80afdbca79d949f335c63
+ea0148e5158c64919361869444dd9e47e98267e1
+c5b95570670927671cfa871bb3c9daafcba755f0
+```
+
+**Final scope / `.env`:** Exactly eight allowed paths differ from base `9074ed26a4156a6d4195475e8558a2ebc2310809`. Root Test-Path returned False, and recursive rg found no `.env` outside excluded tool/cache directories. Forbidden tracked paths have no diff. Proof outputs, the applied patch and the proof-only guard live outside the repository in `../s299-proof/`. CI ran before the final evidence prose was filled; production and test content remained unchanged.
+
+**Commit:** not done yet at this evidence capture; status is BUILT both above and in the README row.
+**Files changed:** Against base 9074ed26a4156a6d4195475e8558a2ebc2310809, exactly the eight permitted files.
+
+```text
+ docs/sprints/README.md                                            |   2 +-
+ docs/sprints/sprint-299-state-is-held-to-200-lines-by-the-gate.md | 267 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-------
+ ops/departments/housekeeping/charter.md                           |  18 +++--
+ scripts/check_tracker_size.py                                     |  51 +++++++++----
+ scripts/gate_selftest_docs_cases.py                               |  15 ++++
+ tests/test_check_tracker_size.py                                  |  24 +++---
+ tests/test_check_tracker_size_lines.py                            | 112 ++++++++++++++++++++++++++++
+ tests/tracker_size_fixtures.py                                    |   5 ++
+ 8 files changed, 435 insertions(+), 59 deletions(-)
+```
 
 **Design decisions:** recorded as [`DL-335`](../design-log.md) by the planner.
 
 **Proof — the red run first:**
 
 ```text
-(builder)
+.........FFF.FFFFFFFF                                                    [100%]
+================================== FAILURES ===================================
+________________ test_padded_cells_and_aligned_rule_rows_read _________________
+tests\test_check_tracker_size.py:130: in test_padded_cells_and_aligned_rule_rows_read
+    "docs/a.md": checker.Limit(2000, "bytes"),
+                 ^^^^^^^^^^^^^
+E   AttributeError: module 'scripts.check_tracker_size' has no attribute 'Limit'
+___________________ test_only_ops_trim_limit_table_is_read ____________________
+tests\test_check_tracker_size.py:140: in test_only_ops_trim_limit_table_is_read
+    "docs/a.md": checker.Limit(2000, "bytes")
+                 ^^^^^^^^^^^^^
+E   AttributeError: module 'scripts.check_tracker_size' has no attribute 'Limit'
+_____________ test_repository_charter_tracks_seven_existing_files _____________
+tests\test_check_tracker_size.py:150: in test_repository_charter_tracks_seven_existing_files
+    "docs/STATE.md": checker.Limit(200, "lines"),
+                     ^^^^^^^^^^^^^
+E   AttributeError: module 'scripts.check_tracker_size' has no attribute 'Limit'
+____________________ test_state_is_held_by_lines_not_bytes ____________________
+tests\test_check_tracker_size_lines.py:19: in test_state_is_held_by_lines_not_bytes
+    assert checker.main([str(tmp_path)]) == 0
+E   AssertionError: assert 1 == 0
+E    +  where 1 = <function main at 0x00000124AE9B8AE0>(['C:\\Users\\yury_\\AppData\\Local\\Temp\\pytest-of-yury_\\pytest-418\\test_state_is_held_by_lines_no0'])
+E    +    where <function main at 0x00000124AE9B8AE0> = <module 'scripts.check_tracker_size' from 'C:\\Users\\yury_\\Downloads\\project\\ta-s299\\scripts\\check_tracker_size.py'>.main
+---------------------------- Captured stdout call -----------------------------
+[FAIL] ops/departments/housekeeping/charter.md: cannot read the limit row: | `docs/a.md` | 200 lines |
+_______________ test_one_line_over_fails_and_exact_limit_warns ________________
+tests\test_check_tracker_size_lines.py:33: in test_one_line_over_fails_and_exact_limit_warns
+    assert "[FAIL] docs/over.md: 201 of 200 lines, over by 1." in output
+E   AssertionError: assert '[FAIL] docs/over.md: 201 of 200 lines, over by 1.' in '[FAIL] ops/departments/housekeeping/charter.md: cannot read the limit row: | `docs/over.md` | 200 lines |\n'
+_______________ test_line_limit_warns_from_seventy_five_percent _______________
+tests\test_check_tracker_size_lines.py:46: in test_line_limit_warns_from_seventy_five_percent
+    assert checker.main([str(tmp_path)]) == 0
+E   AssertionError: assert 1 == 0
+E    +  where 1 = <function main at 0x00000124AE9B8AE0>(['C:\\Users\\yury_\\AppData\\Local\\Temp\\pytest-of-yury_\\pytest-418\\test_line_limit_warns_from_sev0'])
+E    +    where <function main at 0x00000124AE9B8AE0> = <module 'scripts.check_tracker_size' from 'C:\\Users\\yury_\\Downloads\\project\\ta-s299\\scripts\\check_tracker_size.py'>.main
+---------------------------- Captured stdout call -----------------------------
+[FAIL] ops/departments/housekeeping/charter.md: cannot read the limit row: | `docs/low.md` | 200 lines |
+_________________ test_line_ends_and_a_last_line_without_one __________________
+tests\test_check_tracker_size_lines.py:57: in test_line_ends_and_a_last_line_without_one
+    assert checker.stored_lines(tmp_path / "docs/a.md") == 3
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'scripts.check_tracker_size' has no attribute 'stored_lines'. Did you mean: 'stored_size'?
+______________ test_lines_count_as_the_module_size_check_counts _______________
+tests\test_check_tracker_size_lines.py:69: in test_lines_count_as_the_module_size_check_counts
+    assert checker.stored_lines(path) == module_checker._line_count(path)
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'scripts.check_tracker_size' has no attribute 'stored_lines'. Did you mean: 'stored_size'?
+__________________ test_kb_and_lines_rows_read_side_by_side ___________________
+tests\test_check_tracker_size_lines.py:80: in test_kb_and_lines_rows_read_side_by_side
+    assert checker.read_limits((tmp_path / CHARTER).read_text()) == {
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts\check_tracker_size.py:68: in read_limits
+    raise CharterError(f"cannot read the limit row: {line.strip()[:80]}")
+E   scripts.check_tracker_size.CharterError: cannot read the limit row: | `docs/a.md` | 200 lines |
+_______________ test_undecodable_tracker_is_counted_not_crashed _______________
+tests\test_check_tracker_size_lines.py:96: in test_undecodable_tracker_is_counted_not_crashed
+    assert "[FAIL] docs/a.md: 3 of 2 lines, over by 1." in capsys.readouterr().out
+E   AssertionError: assert '[FAIL] docs/a.md: 3 of 2 lines, over by 1.' in '[FAIL] ops/departments/housekeeping/charter.md: cannot read the limit row: | `docs/a.md` | 2 lines |\n'
+E    +  where '[FAIL] ops/departments/housekeeping/charter.md: cannot read the limit row: | `docs/a.md` | 2 lines |\n' = CaptureResult(out='[FAIL] ops/departments/housekeeping/charter.md: cannot read the limit row: | `docs/a.md` | 2 lines |\n', err='').out
+E    +    where CaptureResult(out='[FAIL] ops/departments/housekeeping/charter.md: cannot read the limit row: | `docs/a.md` | 2 lines |\n', err='') = readouterr()
+E    +      where readouterr = <_pytest.capture.CaptureFixture object at 0x00000124AE935C10>.readouterr
+________________ test_missing_tracker_with_a_line_limit_fails _________________
+tests\test_check_tracker_size_lines.py:104: in test_missing_tracker_with_a_line_limit_fails
+    assert "[FAIL] docs/gone.md: named in" in capsys.readouterr().out
+E   AssertionError: assert '[FAIL] docs/gone.md: named in' in '[FAIL] ops/departments/housekeeping/charter.md: cannot read the limit row: | `docs/gone.md` | 200 lines |\n'
+E    +  where '[FAIL] ops/departments/housekeeping/charter.md: cannot read the limit row: | `docs/gone.md` | 200 lines |\n' = CaptureResult(out='[FAIL] ops/departments/housekeeping/charter.md: cannot read the limit row: | `docs/gone.md` | 200 lines |\n', err='').out
+E    +    where CaptureResult(out='[FAIL] ops/departments/housekeeping/charter.md: cannot read the limit row: | `docs/gone.md` | 200 lines |\n', err='') = readouterr()
+E    +      where readouterr = <_pytest.capture.CaptureFixture object at 0x00000124AE935910>.readouterr
+=========================== short test summary info ===========================
+FAILED tests/test_check_tracker_size.py::test_padded_cells_and_aligned_rule_rows_read
+FAILED tests/test_check_tracker_size.py::test_only_ops_trim_limit_table_is_read
+FAILED tests/test_check_tracker_size.py::test_repository_charter_tracks_seven_existing_files
+FAILED tests/test_check_tracker_size_lines.py::test_state_is_held_by_lines_not_bytes
+FAILED tests/test_check_tracker_size_lines.py::test_one_line_over_fails_and_exact_limit_warns
+FAILED tests/test_check_tracker_size_lines.py::test_line_limit_warns_from_seventy_five_percent
+FAILED tests/test_check_tracker_size_lines.py::test_line_ends_and_a_last_line_without_one
+FAILED tests/test_check_tracker_size_lines.py::test_lines_count_as_the_module_size_check_counts
+FAILED tests/test_check_tracker_size_lines.py::test_kb_and_lines_rows_read_side_by_side
+FAILED tests/test_check_tracker_size_lines.py::test_undecodable_tracker_is_counted_not_crashed
+FAILED tests/test_check_tracker_size_lines.py::test_missing_tracker_with_a_line_limit_fails
+11 failed, 10 passed in 3.86s
+RED_EXIT=1
 ```
 
 **Proof — the green run:**
 
 ```text
-(builder)
+.....................                                                    [100%]
+21 passed in 2.41s
+GREEN_EXIT=0
 ```
 
-**Guards planted:** *(builder: B1-B12)*
+**Guards planted:** All twelve; each restored using git checkout from the staged built copy.
 
-**Module line counts:** *(builder)*
+```text
+B1: test_unreadable_rows_fail_without_partial_reports red (exit 1); restored with git checkout.
+B2: test_unreadable_rows_fail_without_partial_reports red (exit 1); restored with git checkout.
+B3: test_line_limit_warns_from_seventy_five_percent red (exit 1); restored with git checkout.
+B4: test_ninety_percent_warns_without_failing red (exit 1); restored with git checkout.
+B5: test_state_is_held_by_lines_not_bytes red (exit 1); restored with git checkout.
+B6: test_line_ends_and_a_last_line_without_one red (exit 1); restored with git checkout.
+B7: test_undecodable_tracker_is_counted_not_crashed red (exit 1); restored with git checkout.
+B8: test_state_is_held_by_lines_not_bytes red (exit 1); restored with git checkout.
+B9: test_one_line_over_fails_and_exact_limit_warns red (exit 1); restored with git checkout.
+B10: test_repository_charter_tracks_seven_existing_files red (exit 1); restored with git checkout.
+B11: test_state_is_held_by_lines_not_bytes red (exit 1); restored with git checkout.
+B12: can-fail: tracker-size-lines red (make exit 2); restored with git checkout.
+```
 
-**`make ci`:** *(builder)*
+**Module line counts:** After ruff format: checker 136; self-test docs cases 60; tracker fixtures 76; original test module 167; new line test module 112. All below 200.
+
+**`make ci`:** VERIFIED FAILING, exit 2. Redirected directly (no pipeline) to `C:\Users\yury_\Downloads\project\s299-proof\make-ci.txt`; exit saved in `make-ci.exit.txt`. Read after completion (2,397 lines; command/verdict extract in `ci-verdict-lines.txt`). The dependency audit was blocked before lookup, so its audit is **not done**. The two later recipes were **not done** because make stopped. Silent successful steps have no printed verdict: their exit 0 is established by make proceeding to the next recipe; the table states those observed verdicts explicitly.
+
+| Step | Verdict | Evidence |
+| --- | --- | --- |
+| 1 ruff | PASS (exit 0) | next recipe ran; no findings |
+| 2 format | PASS (exit 0) | `1883 files already formatted` |
+| 3 mypy | PASS (exit 0) | `Success: no issues found in 1326 source files` |
+| 4 import-linter | PASS (exit 0) | `Contracts: 5 kept, 0 broken.` |
+| 5 module size | PASS (exit 0) | warnings and existing legacy ceilings only; next recipe ran |
+| 6 module header | PASS (exit 0) | next recipe ran; no findings |
+| 7 law coverage | PASS (exit 0) | next recipe ran; no findings |
+| 8 PARAM/settings sync | PASS (exit 0) | two existing envelope warnings; next recipe ran |
+| 9 sprint status | PASS (exit 0) | `docs_seen=305 SPEC=10 BUILT=1 MERGED=294 UNMAPPED=0 MISSING=0` |
+| 10 tracker size | PASS (exit 0) | all seven OK lines pasted below |
+| 11 markdown links | PASS (exit 0) | next recipe ran; no findings |
+| 12 version scheme | PASS (exit 0) | next recipe ran; no findings |
+| 13 pytest | PASS (exit 0) | `5520 passed, 8 skipped, 2470 warnings`; 100.00% |
+| 14 dependency audit | **not done** | guard exit 125; no live lookup; make exit 2 |
+| 15 detect-secrets | **not done** in make ci | not reached after step 14 |
+| 16 untracked secrets | **not done** in make ci | not reached after step 14 |
+
+Raw command/verdict lines (silent successful recipes are deliberately not given invented output):
+
+```text
+uv run ruff check . --output-format=github
+uv run ruff format --check .
+uv run mypy kernel contracts agents orchestration surfaces
+Success: no issues found in 1326 source files
+uv run lint-imports
+Contracts: 5 kept, 0 broken.
+uv run python scripts/check_module_size.py kernel contracts agents orchestration surfaces tests scripts
+uv run python scripts/check_module_header.py kernel contracts agents orchestration surfaces scripts
+uv run python scripts/check_law_coverage.py
+uv run python scripts/check_param_law_sync.py
+uv run python scripts/check_sprint_status.py
+docs_seen=305 SPEC=10 BUILT=1 MERGED=294 UNMAPPED=0 MISSING=0
+uv run python scripts/check_tracker_size.py
+[OK] docs/STATE.md: 114 of 200 lines (57 %)
+[OK] docs/work-queue.md: 48,950 of 64,000 bytes (76 %)
+[OK] docs/sprints/README.md: 58,546 of 96,000 bytes (60 %)
+[OK] docs/sprints/INDEX.md: 24,062 of 48,000 bytes (50 %)
+[OK] docs/design-log.md: 458,165 of 512,000 bytes (89 %)
+[OK] docs/laws/functionality-checks.md: 126,259 of 160,000 bytes (78 %)
+[OK] docs/laws/drift-register.md: 137,251 of 160,000 bytes (85 %)
+uv run python scripts/check_markdown_links.py
+uv run python scripts/check_version_scheme.py
+uv run pytest
+TOTAL                                                           22541      0   4818      0  100.00%
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+========= 5520 passed, 8 skipped, 2470 warnings in 624.24s (0:10:24) ==========
+uv run python scripts/check_dependency_audit.py
+not done: dependency audit (Sprint 299 forbids network)
+make: *** [Makefile:60: ci] Error 125
+```
+
+Restored self-test (`restored-gate-selftest.txt`, make exit 2):
+
+```text
+PASS  can-fail: tracker-size-lines — rejected (exit 1)
+FAIL  can-fail: pip-audit-cve — gate failed without proving: urllib3
+PASS  cleanup: no-probe-path-left — the tree holds none
+gate self-test: 41/42 passed
+```
+
+The live audit case is **not done** under the network prohibition; full 42/42 is **not done**. B12 separately printed:
+
+```text
+FAIL  can-fail: tracker-size-lines — gate exited 0 on a planted violation — it does not catch this
+gate self-test: 40/42 passed
+```
 
 **`make gate-ran`:** the planner's, after the push.
 
-**Not met / verified failing:** *(builder)*
+**Not met / verified failing:** make ci verified failing (exit 2); dependency audit not done; make ci detect-secrets and untracked-secrets not done. Full 42/42 self-test not done (41/42 with the live audit blocked). Commit not done yet at this evidence capture; commit record follows once observed. Remote, merge, deploy and post-merge checks not done.
 
 ---
 
 ## Return notes
 
-- *(builder)*
+- The law record was written before test or production edits. Law-cycle answer No: no contracts change or agent guarantee; charter v0.7 is Appendix B.
+- Production blobs printed immediately after clean git apply (and again after restoring all twelve breaks):
+
+  ```text
+  7e8b02ccb80c545492c80afdbca79d949f335c63
+  ea0148e5158c64919361869444dd9e47e98267e1
+  c5b95570670927671cfa871bb3c9daafcba755f0
+  ```
+
+- First commit attempt: verified failing at markdownlint MD056 because the test-result table had four cells instead of five. Corrected the handback rows; all other applicable hooks passed, including detect-secrets. No tests or production changed in this correction.
+- The prototype line estimates are not requirements: the formatted builder files measure 167 lines for the amended test module and 112 for the new one; both are below 200.
+- An external proof-only sitecustomize guard blocks live dependency-audit entry points before lookup and denies external Python socket operations. Harmless make prerequisites running audit --help and pip-audit --version each proved interception (exit 125; make exit 2). UV_NO_SYNC=1, UV_OFFLINE=1 and PYTHON_DOTENV_DISABLED=1 are set. No repository guard file or Makefile edit was introduced.
+- Full 42/42 gate-selftest is not done: the live pip-audit-cve lookup is blocked by the no-network requirement. The twelve Sprint 299 mutation requirements are separately proven.
+- Push, remote gates, make gate-ran, merge, deployment and post-merge F1: not done; planner-owned and/or prohibited network. No pyproject, lock, secrets baseline, STATE, work queue or design-log edit.
 
 ---
 

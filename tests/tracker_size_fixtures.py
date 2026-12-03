@@ -21,6 +21,11 @@ BAD_ROWS = (
     "| docs/bad.md | 1 KB |",
     "| `docs/bad.md` `docs/second.md` | 1 KB |",
     "| `docs/bad.md` |",
+    "| `docs/bad.md` | 200 line |",
+    "| `docs/bad.md` | 200 Lines |",
+    "| `docs/bad.md` | 0 lines |",
+    "| `docs/bad.md` | 200lines |",
+    "| `docs/bad.md` | 200 lines 40 KB |",
 )
 
 

@@ -127,8 +127,8 @@ def test_padded_cells_and_aligned_rule_rows_read(tmp_path):
     text = text.replace("| --- | --- |", "| :--- | ---: | :---: |")
     plant(tmp_path, text=text)
     assert checker.read_limits((tmp_path / CHARTER).read_text()) == {
-        "docs/a.md": 2000,
-        "docs/b.md": 1000,
+        "docs/a.md": checker.Limit(2000, "bytes"),
+        "docs/b.md": checker.Limit(1000, "bytes"),
     }
 
 
@@ -136,22 +136,24 @@ def test_only_ops_trim_limit_table_is_read(tmp_path):
     """T11: tables before, after and of another shape are outside the limits."""
     checker = load_checker()
     plant(tmp_path)
-    assert checker.read_limits((tmp_path / CHARTER).read_text()) == {"docs/a.md": 2000}
+    assert checker.read_limits((tmp_path / CHARTER).read_text()) == {
+        "docs/a.md": checker.Limit(2000, "bytes")
+    }
 
 
 def test_repository_charter_tracks_seven_existing_files():
-    """T12: the real charter's seven decimal byte limits name existing trackers."""
+    """T12: the real charter's seven limits, STATE.md's in lines, name real files."""
     checker = load_checker()
     root = Path(__file__).resolve().parents[1]
     limits = checker.read_limits((root / CHARTER).read_text(encoding="utf-8"))
     assert limits == {
-        "docs/STATE.md": 40000,
-        "docs/work-queue.md": 64000,
-        "docs/sprints/README.md": 96000,
-        "docs/sprints/INDEX.md": 48000,
-        "docs/design-log.md": 512000,
-        "docs/laws/functionality-checks.md": 160000,
-        "docs/laws/drift-register.md": 160000,
+        "docs/STATE.md": checker.Limit(200, "lines"),
+        "docs/work-queue.md": checker.Limit(64000, "bytes"),
+        "docs/sprints/README.md": checker.Limit(96000, "bytes"),
+        "docs/sprints/INDEX.md": checker.Limit(48000, "bytes"),
+        "docs/design-log.md": checker.Limit(512000, "bytes"),
+        "docs/laws/functionality-checks.md": checker.Limit(160000, "bytes"),
+        "docs/laws/drift-register.md": checker.Limit(160000, "bytes"),
     }
     assert all((root / name).is_file() for name in limits)
 

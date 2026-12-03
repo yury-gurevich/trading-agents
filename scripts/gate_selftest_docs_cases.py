@@ -19,6 +19,8 @@ _TRACKER_CHARTER = """## OPS-TRIM
 | --- | --- |
 | `docs/STATE.md` | 1 KB |
 """
+_LINES_ROOT = f"scripts/{PROBE_PREFIX}_tracker_lines"
+_LINES_CHARTER = _TRACKER_CHARTER.replace("1 KB", "2 lines")
 
 DOCS_FAILURE_CASES: tuple[FailureCase, ...] = (
     FailureCase(
@@ -41,5 +43,18 @@ DOCS_FAILURE_CASES: tuple[FailureCase, ...] = (
             _TRACKER_ROOT,
         ],
         must_output=("[FAIL] docs/STATE.md: 1,001 of 1,000 bytes", "over by 1"),
+    ),
+    FailureCase(
+        name="tracker-size-lines",
+        why=(
+            "S299: a tracker over a limit its charter counts in lines must fail "
+            "the gate; STATE.md is held to 200 lines, not to bytes"
+        ),
+        files={
+            f"{_LINES_ROOT}/ops/departments/housekeeping/charter.md": _LINES_CHARTER,
+            f"{_LINES_ROOT}/docs/STATE.md": "line\n" * 3,
+        },
+        command=["uv", "run", "python", "scripts/check_tracker_size.py", _LINES_ROOT],
+        must_output=("[FAIL] docs/STATE.md: 3 of 2 lines", "over by 1"),
     ),
 )

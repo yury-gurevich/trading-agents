@@ -3,7 +3,7 @@ department: housekeeping
 tier: x cross-cutting
 owner: operator + AI housekeeping loop  (→ candidate "Librarian" agent)
 status: draft
-version: 0.6
+version: 0.7
 implements_with: [.gitignore, ops/maintenance/ledger.md, "del-folder convention (../trading-agent-del/)"]
 ---
 
@@ -80,11 +80,12 @@ commits of the 30 days before: `docs/STATE.md` was touched by 258 of them, `docs
 221, `docs/design-log.md` by 203, `docs/sprints/README.md` by 151 and `docs/sprints/INDEX.md` by 143.
 `STATE.md` kept its limit of 200 lines at 76 KB, with one header line of 6 KB; the work queue was
 242 KB in 272 lines, 71 % of it rows already closed. **A limit counted in lines does not hold a file
-that grows sideways, so these limits are in bytes.**
+that grows sideways, so these limits are in bytes,** except `STATE.md`'s, which is counted in
+lines as every other file is (v0.7).
 
 | Tracker | Limit | What leaves at a trim | Where it goes |
 | --- | --- | --- | --- |
-| `docs/STATE.md` | 40 KB | a *Now* entry on which nothing is owed; narrative older than the current leg; anything in the header beyond stamp, version and one headline | `docs/state-archive/`, the next numbered file |
+| `docs/STATE.md` | 200 lines | a *Now* entry on which nothing is owed; narrative older than the current leg; anything in the header beyond stamp, version and one headline | `docs/state-archive/`, the next numbered file |
 | `docs/work-queue.md` | 64 KB | a row that is closed or folded; the dated recount paragraphs above the table | `docs/work-queue-archive/` |
 | `docs/sprints/README.md` | 96 KB | for a MERGED sprint outside the newest twelve rows: its goal cell (it reads —) and its status cell beyond the first clause (v0.5, work-queue 143) | nowhere: the sprint's own document holds both, and git holds the row as it was |
 | `docs/sprints/INDEX.md` | 48 KB | a row of the queued table whose sprint is MERGED and has a README row | nowhere: the README row is the record |
@@ -94,9 +95,9 @@ that grows sideways, so these limits are in bytes.**
 
 **`docs/STATE.md` is limited by lines, as every other file is: 200 lines, not bytes** (operator,
 2026-12-03: *"State.md is managed as any other files = by the number of lines that is 200. Not by
-bytes"*). Its trim is due when it nears 200 lines, never on its byte reading. Its 40 KB row stays in the
-table above only until the gate counts lines (work-queue 147): the gate reads the table, and a test
-pins its rows, so removing the row alone would turn `main` red.
+bytes"*). Its trim is due when it nears 200 lines, never on its byte reading. The gate counts it in lines
+(work-queue 147, S299) and reports it due for the trim from 150 lines, where the module size check
+warns.
 
 **A KB here is 1,000 bytes**, counted on the file as git stores it (line ends as LF): 40 KB is 40,000.
 
@@ -113,7 +114,9 @@ limit. `STATE.md` is trimmed by whoever is writing it that session, because deci
 owed there is not housekeeping. `make ci` checks the limits (`scripts/check_tracker_size.py`, S261). It reads the table above and holds
 no number of its own: a tracker over its limit fails the gate, and so does a row of that table it
 cannot read. A row is read as the tracker's path in backticks in its first cell and a whole number
-of KB in its second; from 90 % of its limit a tracker is reported as due for the next trim.
+of KB or of lines in its second (`64 KB`, `200 lines`); a line is counted as the module size check
+counts one. A tracker is reported as due for the next trim from 90 % of a limit in KB and from 75 %
+of a limit in lines (150 of 200).
 
 ## OPS-PNR · Points of no return
 
@@ -178,6 +181,7 @@ become a specific agent.")
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 2026-06-24 | initial draft — registers the root / INDEX / README / git-size housekeeping process; names the future Librarian agent |
+| 0.7 | 2026-12-03 | the gate reads a limit in lines as well as in KB, and `docs/STATE.md`'s row reads 200 lines; a limit in lines is due for the trim from 75 % (work-queue 147, S299) |
 | 0.6 | 2026-12-03 | `docs/STATE.md`'s limit is 200 lines, as for every other file, not bytes (operator); its byte row stays until the gate counts lines (work-queue 147) |
 | 0.5 | 2026-12-03 | the sprints README: a MERGED row outside the newest twelve keeps only its link and its status's first clause, since the sprint's document holds the goal (work-queue 143, option (b); the lead-sentence rule had nothing left to cut at 94 %) |
 | 0.4 | 2026-10-11 | G-SIZE is checked by `make ci` (S261): the gate reads the limits from the table under OPS-TRIM |

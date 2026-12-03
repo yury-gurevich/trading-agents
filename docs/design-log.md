@@ -12,6 +12,30 @@ and is marked CLOSED here.
 
 **Older entries are in [design-log-archive/](design-log-archive/INDEX.md)** (tracker trim, [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM): this file keeps the newest forty entries and every older entry that the work queue or STATE links.
 
+## DL-335 - the tracker gate reads a limit in lines, and `docs/STATE.md` is held to 200 lines, not to 40 KB - status: MEASURED and DECIDED (planner, delegated, 2026-12-03); the operator, 2026-12-03: *"State.md is managed as any other files = by the number of lines that is 200. Not by bytes"*, then *"147"* (to speccing it for Codex); specced as [S299](sprints/sprint-299-state-is-held-to-200-lines-by-the-gate.md); work-queue 147
+
+**Why.** The charter (v0.6) already says `STATE.md`'s limit is 200 lines, but `scripts/check_tracker_size.py` reads only `N KB` from the OPS-TRIM table and test T12 pins the table's seven rows, `STATE.md`'s 40 KB among them. So the rule the operator set and the rule the gate enforces differ, and a trim on 2026-12-03 was run on a byte reading (90 % of 40 KB at 130 lines).
+
+**Measured, 2026-12-03 (kit OneDrive `wq147-2026-12-03/`).**
+
+- *The gate* (read whole: `scripts/check_tracker_size.py`, 115 lines): the limit cell must fullmatch `(\d+) KB`; any other cell fails the whole table closed; one `WARN_PERCENT = 90`.
+- *Its pins* (read whole: `tests/test_check_tracker_size.py`, 165 lines, `tests/tracker_size_fixtures.py`): T10, T11 and T12 compare `read_limits` with plain byte integers; T12 pins the real table. The gate self-test has one tracker case, in KB (`scripts/gate_selftest_docs_cases.py`).
+- *The module check* (read: `scripts/check_module_size.py`): `WARN_LIMIT = 150`, `FAIL_LIMIT = 200`, and a line is `len(read_text(encoding="utf-8").splitlines())`.
+- *Today* (`wc -l`, the gate): `STATE.md` holds 112 lines, 25,410 bytes; the other six trackers are long-rowed (`docs/sprints/README.md` 368 lines, 58,053 bytes).
+
+**Decided (technical, delegated).**
+
+- **D1 - the cell.** A limit reads `N KB` or `N lines`, a whole number above 0, nothing else; `read_limits` returns a `Limit(size, unit)` with the unit `bytes` or `lines`. *Ruled out:* a singular `line`, any other case, or two limits in one cell: each is a second spelling the operator does not read, and the table stays fail-closed.
+- **D2 - what a line is.** Counted as the module size check counts one (`str.splitlines` on the file decoded as UTF-8, undecodable bytes replaced), so "200 lines" means the same for a module and a tracker. *Ruled out:* the newline count (`wc -l`), which misses an unterminated last line; `bytes.splitlines`, which differs from the module check on separators such as U+2028; a strict decode, which would crash the gate on one bad byte instead of counting.
+- **D3 - when a line limit is due.** From 75 % of it, 150 of 200, where the module check warns; a KB limit stays due from 90 %. *Ruled out:* one 90 % for both (STATE would warn at 180, later than any module); a fixed 150, a number of the script's own that would be wrong for any other line limit.
+- **D4 - STATE.md's row only.** `200 lines` replaces `40 KB`; no byte limit stays beside it. *Ruled out:* both limits (the operator: *"Not by bytes"*). **Named residue:** a STATE that grows sideways (its header line once reached 112 KB, as STATE's own size rules record) is now held only by the charter's three-clause header rule, which no gate reads; reopen if it recurs.
+- **D5 - the other six stay in bytes.** Their rows are long, and the charter's 2026-10-09 reason (*"a limit counted in lines does not hold a file that grows sideways"*) still holds for them. *Ruled out:* moving all seven to lines.
+- **D6 - the words.** A line limit is reported as the byte one is, with `lines` for `bytes` (`[OK] docs/STATE.md: 112 of 200 lines (56 %)`); the byte reports are unchanged, so T1 to T6 stand untouched.
+- **D7 - the self-test.** A second can-fail case, `tracker-size-lines` (3 lines against `2 lines`), beside the KB one: 42 cases.
+- **D8 - no version bump; full cycle.** Python files change, so the branch, `make ci` and `make gate-ran`; no package behaviour, so no bump (S261's precedent).
+
+**Proof, on the prototype (`../ta-s299-proto`, local `proto-s299`):** see S299's *Closeout of the planner's prototype*.
+
 ## DL-334 - every dispatcher fire leaves one graph record of what it did, and the dashboard's cron stage reads the run's fires - status: MEASURED and DECIDED (planner, delegated, 2026-12-02); the operator, 2026-12-02: *"yes"* (to preparing work-queue 131's fire record for Codex); specced as [S298](sprints/sprint-298-every-dispatcher-fire-leaves-a-record.md); work-queue 131 (its leftover: a graph record of every fire)
 
 **Why.** The dispatcher job fires twelve times a weekday night. What each fire did is printed in its one line and lives only in Log Analytics, which only an `az` reader sees. The graph holds the run's `RunRequest` (from the placing fire), a `RunHold` when one held, and the sensor's read per fire, but nothing of the eleven fires that placed nothing, of a fire that failed, or of when the placing fire ran. The dashboard's cron stage shows only Azure's latest execution, and *"Azure job data unavailable"* when Azure cannot be read. Work-queue 131 has left this open since S285 (2026-10-21): *"a fire that does nothing leaves no record the dashboard can show"*.

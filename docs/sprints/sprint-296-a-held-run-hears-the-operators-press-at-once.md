@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-296-a-held-run-hears-the-operators-press-at-once`
-**Status:** MERGED 2026-11-29 — `0.133.01`, fast-forwarded to `c0664c1f`, tag `v0.133.01`, GATE PROVEN; F1 owed (the drill, the operator at their phone); no deploy
+**Status:** MERGED 2026-11-29 — `0.133.01`, fast-forwarded to `c0664c1f`, tag `v0.133.01`, GATE PROVEN; F1 PASS 2026-12-03 (the drill 2 of 2, faults 0); dispatcher retag and F2 owed
 **Version:** *next available PATCH at merge* (the prototype measured `0.133.01`)
 **Effort:** M
 **Decisions:** [DL-332](../design-log.md) (this sprint's nine decisions, made and measured) · [DL-331](../design-log.md) (the constraint it fixes, measured live) · [work-queue 146](../work-queue.md)
@@ -806,8 +806,16 @@ fast-forwarded to `c0664c1f`, tag `v0.133.01`. `main`'s runs on `c0664c1f`: CI, 
 Findings and the image build all `success`; 0 open error-level alerts on `main`. The sprint worktree
 and branch are removed (local and remote); the builder's logs are in kit `codex_handback/s296/`.
 
-**Owed:** F1 (Sequencing after merge, step 3) with the operator at their phone; then the dispatcher
-retag on their word, and F2.
+**F1 — measured 2026-12-03, PASS.** From the main checkout on `main` `eccfd784`, 05:15 to 05:21 UTC,
+the operator at their phone, nobody else reading the test bot: `scripts/run_hold_drill.py` exit 0,
+`2 of 2 rounds passed`. Notice 27 (`sched-2026-12-02`), *Run now* pressed about four minutes after it:
+`listened 246 s: answered, placed NYSE trading session`, `run_now from telegram`, RunRequest 1, cursor
+confirmed, faults 0. Notice 29 (`sched-2026-12-01`), *Skip today* at once: `listened 19 s: answered,
+skipped operator`, RunRequest 0, faults 0. The test bot's `getWebhookInfo`: 0 pending, no webhook
+(kit `wq120-2026-11-28/f1_296_drill.txt`, `f1_296_webhookinfo.txt`). Work-queue 120 (a) closed.
+
+**Owed:** the dispatcher retag on the operator's word (with S297 and S298; S298's vocabulary deploy
+goes first), then F2.
 
 ---
 

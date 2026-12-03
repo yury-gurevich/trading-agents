@@ -418,7 +418,7 @@ An incomplete handback is returned, not repaired (DL-48).
 
 **Tree the proofs ran in (and `.env` present?):** `C:\Users\yury_\Downloads\project\ta-s299`, branch `sprint-299-state-is-held-to-200-lines-by-the-gate`, base `9074ed26a4156a6d4195475e8558a2ebc2310809`. `.env` absent (Test-Path returned False before edits). No network, sync, push, merge or deploy authorized.
 
-**Result:** Appendix B applied with git apply; all three blobs matched. Focused tests: 11 failed / 10 passed before production edits, 21 passed after. B1-B12 red on the named checks and restored. Full CI result is recorded below.
+**Result:** Appendix B applied with git apply; all three blobs matched. Focused tests: 11 failed / 10 passed before production edits, 21 passed after. B1-B12 red on the named checks and restored. Full suite: 5,520 passed, 8 skipped, 100.00% coverage. make ci verified failing (exit 2 at the blocked audit); later security recipes not done. Full evidence below.
 
 **Law-reading sequence / law-cycle:** The Law reading record above was filled before the first test or production change. No contracts change and no new agent guarantee; Appendix B includes the charter amendment.
 
@@ -432,7 +432,7 @@ c5b95570670927671cfa871bb3c9daafcba755f0
 
 **Final scope / `.env`:** Exactly eight allowed paths differ from base `9074ed26a4156a6d4195475e8558a2ebc2310809`. Root Test-Path returned False, and recursive rg found no `.env` outside excluded tool/cache directories. Forbidden tracked paths have no diff. Proof outputs, the applied patch and the proof-only guard live outside the repository in `../s299-proof/`. CI ran before the final evidence prose was filled; production and test content remained unchanged.
 
-**Commit:** not done yet at this evidence capture; status is BUILT both above and in the README row.
+**Commit:** Build committed on the required branch as `913fa4adcdf4d688d69a3e12e1c4bb71ce72cb53` (exit 0), with all applicable hooks passed. Hook output: `../s299-proof/build-commit-retry.txt`. This is the observed build SHA; the final handback metadata update follows it. Status is BUILT both above and in the README row. Detect-secrets passed as a commit hook; its make ci recipe remains not done. Untracked-secrets in make ci remains not done.
 **Files changed:** Against base 9074ed26a4156a6d4195475e8558a2ebc2310809, exactly the eight permitted files.
 
 ```text
@@ -636,7 +636,7 @@ gate self-test: 40/42 passed
 
 **`make gate-ran`:** the planner's, after the push.
 
-**Not met / verified failing:** make ci verified failing (exit 2); dependency audit not done; make ci detect-secrets and untracked-secrets not done. Full 42/42 self-test not done (41/42 with the live audit blocked). Commit not done yet at this evidence capture; commit record follows once observed. Remote, merge, deploy and post-merge checks not done.
+**Not met / verified failing:** make ci verified failing (exit 2); dependency audit not done; make ci detect-secrets and untracked-secrets not done. Full 42/42 self-test not done (41/42 with the live audit blocked). Remote, merge, deploy and post-merge checks not done.
 
 ---
 
@@ -651,7 +651,7 @@ gate self-test: 40/42 passed
   c5b95570670927671cfa871bb3c9daafcba755f0
   ```
 
-- First commit attempt: verified failing at markdownlint MD056 because the test-result table had four cells instead of five. Corrected the handback rows; all other applicable hooks passed, including detect-secrets. No tests or production changed in this correction.
+- First commit attempt: verified failing at markdownlint MD056 because the test-result table had four cells instead of five. Corrected the handback rows; retry committed successfully with all applicable hooks passed, including detect-secrets. No tests or production changed in this correction.
 - The prototype line estimates are not requirements: the formatted builder files measure 167 lines for the amended test module and 112 for the new one; both are below 200.
 - An external proof-only sitecustomize guard blocks live dependency-audit entry points before lookup and denies external Python socket operations. Harmless make prerequisites running audit --help and pip-audit --version each proved interception (exit 125; make exit 2). UV_NO_SYNC=1, UV_OFFLINE=1 and PYTHON_DOTENV_DISABLED=1 are set. No repository guard file or Makefile edit was introduced.
 - Full 42/42 gate-selftest is not done: the live pip-audit-cve lookup is blocked by the no-network requirement. The twelve Sprint 299 mutation requirements are separately proven.

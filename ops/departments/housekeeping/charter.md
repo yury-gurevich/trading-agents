@@ -3,7 +3,7 @@ department: housekeeping
 tier: x cross-cutting
 owner: operator + AI housekeeping loop  (→ candidate "Librarian" agent)
 status: draft
-version: 0.5
+version: 0.6
 implements_with: [.gitignore, ops/maintenance/ledger.md, "del-folder convention (../trading-agent-del/)"]
 ---
 
@@ -92,6 +92,12 @@ that grows sideways, so these limits are in bytes.**
 | `docs/laws/functionality-checks.md` | 160 KB | every sprint row but the newest sixty; the production-operations table and the harness lesson stay | `docs/laws/functionality-checks-archive/`, one file a month by the row's date |
 | `docs/laws/drift-register.md` | 160 KB | nothing yet; its rule is decided when it nears the limit | |
 
+**`docs/STATE.md` is limited by lines, as every other file is: 200 lines, not bytes** (operator,
+2026-12-03: *"State.md is managed as any other files = by the number of lines that is 200. Not by
+bytes"*). Its trim is due when it nears 200 lines, never on its byte reading. Its 40 KB row stays in the
+table above only until the gate counts lines (work-queue 147): the gate reads the table, and a test
+pins its rows, so removing the row alone would turn `main` red.
+
 **A KB here is 1,000 bytes**, counted on the file as git stores it (line ends as LF): 40 KB is 40,000.
 
 **The trim moves text; it does not rewrite it.** A moved row or entry is byte for byte what it was,
@@ -172,6 +178,7 @@ become a specific agent.")
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | 2026-06-24 | initial draft — registers the root / INDEX / README / git-size housekeeping process; names the future Librarian agent |
+| 0.6 | 2026-12-03 | `docs/STATE.md`'s limit is 200 lines, as for every other file, not bytes (operator); its byte row stays until the gate counts lines (work-queue 147) |
 | 0.5 | 2026-12-03 | the sprints README: a MERGED row outside the newest twelve keeps only its link and its status's first clause, since the sprint's document holds the goal (work-queue 143, option (b); the lead-sentence rule had nothing left to cut at 94 %) |
 | 0.4 | 2026-10-11 | G-SIZE is checked by `make ci` (S261): the gate reads the limits from the table under OPS-TRIM |
 | 0.3 | 2026-10-11 | first trim of the design log and the functionality-check register, and what it taught the two rules: an older design-log entry that the work queue or STATE links stays live; the register's operations table and harness lesson stay; a KB is 1,000 bytes on the file as git stores it |

@@ -6,7 +6,7 @@
 each `docs/sprints/sprint-NN-*.md` + [`state-archive/`](state-archive/INDEX.md) `STATE-01…25.md` + git). **LAW-02:** an item is "shipped" only when
 its success factors are *proven* (tests, `make ci`, the named live check) — never restate intent as outcome.
 **Size rules**, after this file reached 574 lines with a **112 KB header line**, and then 76 KB inside
-200 lines: keep it **under 40 KB** ([housekeeping charter](../ops/departments/housekeeping/charter.md), G-SIZE) and under 200 lines,
+200 lines: keep it **under 200 lines**, the limit of every other file, counted in lines, not bytes (operator, 2026-12-03; [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM),
 and keep the header above to **three clauses — stamp, version, one headline**. Replace that headline
 each session; never append a fourth. A *Now* entry on which nothing is owed leaves for the archive; a
 condition that stays true lives under *Standing conditions*, never in the header.

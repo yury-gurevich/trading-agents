@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-301-the-operators-status-is-answered-within-five-minutes`
-**Status:** MERGED 2026-12-04 — fast-forwarded to `449916b5`, GATE PROVEN; no bump, no tag; built by Codex, 20 / 20 breaks red against its tests; the planner's tests 88 passed in place of the builder's; 8 of 8 production blobs equal the prototype's; the planner's `make ci` exit 0, all 16 steps (5,561 passed, 100.00 %, audit clean: the builder's sandbox had blocked it); CodeQL 142 against 142, 0 new; F1 PASS (the stand-in deploy run on merged `main` prints what the prototype's printed, line for line); not deployed: the deploy waits for the operator's word
+**Status:** MERGED 2026-12-04 — fast-forwarded to `449916b5`, GATE PROVEN; no bump, no tag; built by Codex, 20 / 20 breaks red against its tests; the planner's tests 88 passed in place of the builder's; 8 of 8 production blobs equal the prototype's; the planner's `make ci` exit 0, all 16 steps (5,561 passed, 100.00 %, audit clean: the builder's sandbox had blocked it); CodeQL 142 against 142, 0 new; F1 PASS (the stand-in deploy run on merged `main` prints what the prototype's printed, line for line); DEPLOYED 2026-12-04 on the operator's word: images `s301` built from `eef99652` (15 of 15), `status-cron` created 20:18 AEDT on `s301`, the vocabulary set on 16 apps and both jobs; F2 (a) PASS: the first fire, 20:22 AEDT, answered the operator's two waiting `/status` (F2 (b) a day's executions and (c) a week's cost still owed)
 **Version:** no bump
 **Effort:** S
 **Decisions:** [DL-337](../design-log.md) (eight decisions, each with what it ruled out) · [DL-336](../design-log.md) amendment 1 (the cadence, the operator's) · work-queue 120 (b)

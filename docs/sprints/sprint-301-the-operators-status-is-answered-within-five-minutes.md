@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-301-the-operators-status-is-answered-within-five-minutes`
-**Status:** SPEC
+**Status:** BUILT
 **Version:** no bump
 **Effort:** S
 **Decisions:** [DL-337](../design-log.md) (eight decisions, each with what it ruled out) · [DL-336](../design-log.md) amendment 1 (the cadence, the operator's) · work-queue 120 (b)
@@ -197,12 +197,12 @@ the same calls are sent.
 
 ## Success factors
 
-- [ ] Appendix B's 8 files carry its blob ids.
-- [ ] Ten new tests and two amended, red on the unchanged script (12 failed, 76 passed), green after (88 passed).
-- [ ] Each of the 20 breaks of Appendix C planted, seen red on its named test, restored.
-- [ ] Law dispatcher v1.13, its test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
-- [ ] `orchestration/packs/trading_tunables.json` and every Python module outside the three test files unchanged.
-- [ ] The Law reading record filled before the first change.
+- [x] Appendix B's 8 files carry its blob ids.
+- [x] Ten new tests and two amended, red on the unchanged script (12 failed, 76 passed), green after (88 passed).
+- [x] Each of the 20 breaks of Appendix C planted, seen red on its named test, restored.
+- [x] Law dispatcher v1.13, its test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
+- [x] `orchestration/packs/trading_tunables.json` and every Python module outside the three test files unchanged.
+- [x] The Law reading record filled before the first change.
 - [ ] `make ci` exit 0, 100.00 % coverage, redirected to a file.
 
 ---
@@ -348,7 +348,7 @@ Yes: DSP-TRG-07, DSP-SEC-04 and DSP-DEP-02 add three guarantees; no contracts ch
 
 **Laws found silent where a decision was needed:** None beyond the three guarantees already decided in DL-337 and supplied in Appendix B.
 
-**Clauses that were ⬜ and are now proven:**
+**Clauses that were ⬜ and are now proven:** New DSP-TRG-07, DSP-SEC-04 and DSP-DEP-02 are proven by J1–J10; existing gray clauses remain gray.
 
 ---
 
@@ -356,46 +356,262 @@ Yes: DSP-TRG-07, DSP-SEC-04 and DSP-DEP-02 add three guarantees; no contracts ch
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| J1 to J10 | | `tests/test_status_job_deploy.py` | | |
-| V1 | | `tests/test_vocabulary_step.py` | | |
-| V2 | | `tests/test_container_sensor_deploy.py` | | |
+| J1 | `test_the_status_cron_is_every_five_minutes_off_the_dispatchers_ticks` | `tests/test_status_job_deploy.py` | PASS | DSP-TRG-07 |
+| J2 | `test_a_status_fire_runs_the_status_script_alone_and_ends_before_the_next` | `tests/test_status_job_deploy.py` | PASS | DSP-TRG-07 |
+| J3 | `test_the_status_job_carries_the_graph_and_the_bot_and_nothing_else` | `tests/test_status_job_deploy.py` | PASS | DSP-SEC-04 |
+| J4 | `test_the_job_is_read_back_from_the_resource_and_its_vocabulary_set` | `tests/test_status_job_deploy.py` | PASS | DSP-DEP-02 |
+| J5 | `test_set_job_vocabulary_sets_and_reads_back_the_job_it_is_given` | `tests/test_status_job_deploy.py` | PASS | DSP-DEP-02 |
+| J6 | `test_a_full_up_deploys_the_status_job_after_the_dispatchers` | `tests/test_status_job_deploy.py` | PASS | DSP-DEP-02 |
+| J7 | `test_the_vocabulary_step_sets_the_status_job_and_fails_on_it` | `tests/test_status_job_deploy.py` | PASS | DSP-DEP-02 |
+| J8 | `test_the_env_guard_holds_the_status_job_and_an_absent_target_has_no_keys` | `tests/test_status_job_deploy.py` | PASS | DSP-DEP-02 |
+| J9 | `test_the_role_flip_moves_the_status_jobs_dsn_with_the_dispatchers` | `tests/test_status_job_deploy.py` | PASS | DSP-SEC-04, DSP-DEP-02 |
+| J10 | `test_down_deletes_the_status_job_and_the_action_deploys_it_alone` | `tests/test_status_job_deploy.py` | PASS | DSP-DEP-02 |
+| V1 | `test_the_step_sets_every_app_and_the_job_and_reads_each_back` | `tests/test_vocabulary_step.py` | PASS | DL-303 D7 (existing citation) |
+| V2 | `test_a30_sensor_identity_role_and_workspace_are_exact` | `tests/test_container_sensor_deploy.py` | PASS | DSP-SEC-03 |
 
-**Tests added beyond the plan:**
+**Tests added beyond the plan:** None.
 
 ---
 
 ## Closeout — evidence
 
-**Status:**
+**Status:** BUILT; implementation proven locally; full CI verified failing at the blocked dependency audit.
 
-**Tree the proofs ran in (and `.env` present?):**
+**Tree the proofs ran in (and `.env` present?):** `C:\Users\yury_\Downloads\project\ta-s301`, branch `sprint-301-the-operators-status-is-answered-within-five-minutes`. No `.env`: root existence check false and recursive `rg --files --hidden --no-ignore -g .env .` returned no matches. Proof artifacts are outside the worktree, in `C:\Users\yury_\Downloads\project\ta-s301-proof`.
 
-**Result:**
+**Result:** Appendix B applied using `git apply ../ta-s301-proof/appendix-b.patch`; all eight blob IDs matched. Red 12 failed / 76 passed, green 88 passed; all 20 named breaks red and restored; formatted/restored suite 88 passed. Implementation and law-reading record committed as `8d978e49d17065936bb8db054e1990a6eaa2ba1f` before the mutations. No version, lock, pack, contracts or other Python-module changes.
 
-**Files changed:**
+**Files changed:** Exactly the 13 authorized files against base `836790773ee896a3b462ee9f3d786540979f518f`:
 
-**Design decisions:** recorded as [`DL-337`](../design-log.md) by the planner — eight decisions, each
-with what it ruled out.
+```text
+ .claude/skills/check-fleet/SKILL.md                |   7 +-
+ .claude/skills/deploy-fleet/SKILL.md               |  13 +-
+ docs/deployment.md                                 |   1 +
+ docs/laws/INDEX.md                                 |   2 +-
+ docs/laws/ledger.md                                |   2 +-
+ docs/sprints/README.md                             |   2 +-
+ ...ators-status-is-answered-within-five-minutes.md | 282 ++++++++++++++++++---
+ infra/deploy-agents.ps1                            | 111 +++++++-
+ orchestration/laws/dispatcher/laws.md              |  21 +-
+ orchestration/laws/dispatcher/test-plan.md         |   5 +-
+ tests/test_container_sensor_deploy.py              |   5 +-
+ tests/test_status_job_deploy.py                    | 194 ++++++++++++++
+ tests/test_vocabulary_step.py                      |   2 +-
+ 13 files changed, 591 insertions(+), 56 deletions(-)
+```
 
-**Law-first evidence:**
+**Design decisions:** recorded as [DL-337](../design-log.md) by the planner — eight decisions, each with what it ruled out. No new decision or design-log entry.
 
-**Proof — the red run first:**
+**Law-first evidence:** The record above was written before any test or production edit. Yes: three new guarantees (DSP-TRG-07, DSP-SEC-04, DSP-DEP-02), no contracts change; full v1.13 amendment and both 62 / 65 rollups applied from Appendix B. Law coverage passed in hooks and CI.
 
-**Proof — the green run:**
+**Proof — the red run first:** `PYTHON_DOTENV_DISABLED=1`, `UV_NO_SYNC=1`, `UV_OFFLINE=1`; unchanged deploy script, exit 1. Command for both red and green:
 
-**Guards planted:**
+```text
+uv run --no-sync pytest tests/test_status_job_deploy.py tests/test_vocabulary_step.py tests/test_container_sensor_deploy.py tests/test_deploy_script_invariants.py tests/test_deploy_tunables_pack.py --no-cov -q -p no:cacheprovider
+```
 
-**Module line counts:**
+Output, pasted from `../ta-s301-proof/red.txt`:
 
-**`make ci`:**
+```text
+FFFFFFFFFF.F..F......................................................... [ 81%]
+................                                                         [100%]
+================================== FAILURES ===================================
+____ test_the_status_cron_is_every_five_minutes_off_the_dispatchers_ticks _____
+tests\test_status_job_deploy.py:27: in test_the_status_cron_is_every_five_minutes_off_the_dispatchers_ticks
+    assert '$STATUS_JOB = "status-cron"' in source
+E   assert '$STATUS_JOB = "status-cron"' in '# deploy-agents.ps1 � One-command fleet deploy/teardown for Azure Container Apps.\n#\n#   pwsh infra/deploy-agents.ps...} }\n  \'vocabulary\' { if (-not (Enable-Vocabulary)) { throw "graph vocabulary not set" } }\n  \'down\' { Down }\n}\n'
+__ test_a_status_fire_runs_the_status_script_alone_and_ends_before_the_next ___
+tests\test_status_job_deploy.py:41: in test_a_status_fire_runs_the_status_script_alone_and_ends_before_the_next
+    body = _function("Deploy-StatusJob")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_status_job_deploy.py:20: in _function
+    assert found is not None, f"missing function {name}"
+E   AssertionError: missing function Deploy-StatusJob
+E   assert None is not None
+_____ test_the_status_job_carries_the_graph_and_the_bot_and_nothing_else ______
+tests\test_status_job_deploy.py:63: in test_the_status_job_carries_the_graph_and_the_bot_and_nothing_else
+    body = _function("Deploy-StatusJob")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_status_job_deploy.py:20: in _function
+    assert found is not None, f"missing function {name}"
+E   AssertionError: missing function Deploy-StatusJob
+E   assert None is not None
+_____ test_the_job_is_read_back_from_the_resource_and_its_vocabulary_set ______
+tests\test_status_job_deploy.py:74: in test_the_job_is_read_back_from_the_resource_and_its_vocabulary_set
+    body = _function("Deploy-StatusJob")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_status_job_deploy.py:20: in _function
+    assert found is not None, f"missing function {name}"
+E   AssertionError: missing function Deploy-StatusJob
+E   assert None is not None
+_______ test_set_job_vocabulary_sets_and_reads_back_the_job_it_is_given _______
+tests\test_status_job_deploy.py:86: in test_set_job_vocabulary_sets_and_reads_back_the_job_it_is_given
+    assert "function Set-JobVocabulary([string]$job)" in _script()
+E   assert 'function Set-JobVocabulary([string]$job)' in '# deploy-agents.ps1 � One-command fleet deploy/teardown for Azure Container Apps.\n#\n#   pwsh infra/deploy-agents.ps...} }\n  \'vocabulary\' { if (-not (Enable-Vocabulary)) { throw "graph vocabulary not set" } }\n  \'down\' { Down }\n}\n'
+E    +  where '# deploy-agents.ps1 � One-command fleet deploy/teardown for Azure Container Apps.\n#\n#   pwsh infra/deploy-agents.ps...} }\n  \'vocabulary\' { if (-not (Enable-Vocabulary)) { throw "graph vocabulary not set" } }\n  \'down\' { Down }\n}\n' = _script()
+_________ test_a_full_up_deploys_the_status_job_after_the_dispatchers _________
+tests\test_status_job_deploy.py:102: in test_a_full_up_deploys_the_status_job_after_the_dispatchers
+    assert body.index(dispatcher) < body.index(status) < body.index("Enable-ContainerSensor | Out-Null")
+                                    ^^^^^^^^^^^^^^^^^^
+E   ValueError: substring not found
+________ test_the_vocabulary_step_sets_the_status_job_and_fails_on_it _________
+tests\test_status_job_deploy.py:108: in test_the_vocabulary_step_sets_the_status_job_and_fails_on_it
+    assert "$statusOk = Set-JobVocabulary $STATUS_JOB" in body
+E   assert '$statusOk = Set-JobVocabulary $STATUS_JOB' in '  # DL-303: a vocabulary that moved reaches the master, every agent app and the job\n  # without a full `up`, which w...n  $jobOk = Set-JobVocabulary\n  Check $jobOk "graph vocabulary on $DISPATCHER_JOB"\n  Bot\n  return $ok -and $jobOk\n'
+__ test_the_env_guard_holds_the_status_job_and_an_absent_target_has_no_keys ___
+tests\test_status_job_deploy.py:116: in test_the_env_guard_holds_the_status_job_and_an_absent_target_has_no_keys
+    assert '$statusPlanned = @("POSTGRES_DSN", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")' in body
+E   assert '$statusPlanned = @("POSTGRES_DSN", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")' in '  # Runs BEFORE the first create, so a refusal leaves the fleet untouched rather\n  # than half-deployed. Master is n...EnvPreserved $DISPATCHER_JOB (Get-LiveJobEnvNames $DISPATCHER_JOB) $dispatcherPlanned) -and $ok\n  Bot\n  return $ok\n'
+______ test_the_role_flip_moves_the_status_jobs_dsn_with_the_dispatchers ______
+tests\test_status_job_deploy.py:124: in test_the_role_flip_moves_the_status_jobs_dsn_with_the_dispatchers
+    assert flip.index("$ok = (Set-DispatcherPostgresDsn) -and $ok") < flip.index("$ok = (Set-StatusPostgresDsn) -and $ok")
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: substring not found
+______ test_down_deletes_the_status_job_and_the_action_deploys_it_alone _______
+tests\test_status_job_deploy.py:138: in test_down_deletes_the_status_job_and_the_action_deploys_it_alone
+    assert "az containerapp job delete --name $STATUS_JOB" in body
+E   assert 'az containerapp job delete --name $STATUS_JOB' in '  Top "TEARDOWN"\n  az containerapp job delete --name $DISPATCHER_JOB --resource-group $RG `\n    --subscription $SUB...deleted $name"\n  }\n  Bot\n  Write-Host "`nFleet down. Scheduler removed and spend stopped." -ForegroundColor Green\n'
+________ test_the_step_sets_every_app_and_the_job_and_reads_each_back _________
+tests\test_vocabulary_step.py:52: in test_the_step_sets_every_app_and_the_job_and_reads_each_back
+    assert "Get-JobState $job" in _function("Set-JobVocabulary")
+E   assert 'Get-JobState $job' in '  $state = Invoke-Az @(\n    "containerapp", "job", "update", "--name", $DISPATCHER_JOB,\n    "--resource-group", $RG..."-o", "tsv"\n  )\n  if ($null -eq $state) { return $false }\n  return (Get-JobState $DISPATCHER_JOB) -eq "Succeeded"\n'
+E    +  where '  $state = Invoke-Az @(\n    "containerapp", "job", "update", "--name", $DISPATCHER_JOB,\n    "--resource-group", $RG..."-o", "tsv"\n  )\n  if ($null -eq $state) { return $false }\n  return (Get-JobState $DISPATCHER_JOB) -eq "Succeeded"\n' = _function('Set-JobVocabulary')
+____________ test_a30_sensor_identity_role_and_workspace_are_exact ____________
+tests\test_container_sensor_deploy.py:47: in test_a30_sensor_identity_role_and_workspace_are_exact
+    assert '$vocabOk = ($state -eq "Succeeded") -and (Set-JobVocabulary $DISPATCHER_JOB)' in sensor
+E   assert '$vocabOk = ($state -eq "Succeeded") -and (Set-JobVocabulary $DISPATCHER_JOB)' in '\n  # DL-301: the dispatcher job reads the platform\'s container events as its own\n  # system-assigned identity, whi...r") -eq "Succeeded")\n  Check $packOk "credential and LLM packs on master"\n  Bot\n  return $vocabOk -and $packOk\n}\n'
+=========================== short test summary info ===========================
+FAILED tests/test_status_job_deploy.py::test_the_status_cron_is_every_five_minutes_off_the_dispatchers_ticks
+FAILED tests/test_status_job_deploy.py::test_a_status_fire_runs_the_status_script_alone_and_ends_before_the_next
+FAILED tests/test_status_job_deploy.py::test_the_status_job_carries_the_graph_and_the_bot_and_nothing_else
+FAILED tests/test_status_job_deploy.py::test_the_job_is_read_back_from_the_resource_and_its_vocabulary_set
+FAILED tests/test_status_job_deploy.py::test_set_job_vocabulary_sets_and_reads_back_the_job_it_is_given
+FAILED tests/test_status_job_deploy.py::test_a_full_up_deploys_the_status_job_after_the_dispatchers
+FAILED tests/test_status_job_deploy.py::test_the_vocabulary_step_sets_the_status_job_and_fails_on_it
+FAILED tests/test_status_job_deploy.py::test_the_env_guard_holds_the_status_job_and_an_absent_target_has_no_keys
+FAILED tests/test_status_job_deploy.py::test_the_role_flip_moves_the_status_jobs_dsn_with_the_dispatchers
+FAILED tests/test_status_job_deploy.py::test_down_deletes_the_status_job_and_the_action_deploys_it_alone
+FAILED tests/test_vocabulary_step.py::test_the_step_sets_every_app_and_the_job_and_reads_each_back
+FAILED tests/test_container_sensor_deploy.py::test_a30_sensor_identity_role_and_workspace_are_exact
+12 failed, 76 passed in 5.96s
+```
 
-**Not met / verified failing:**
+**Proof — the eight blobs after `git apply`, as printed:**
+
+```text
+e3162aafb2f7c154eac11ef9305988ff9a5e555c  .claude/skills/check-fleet/SKILL.md
+3c784c54a5af68604839e23c98f5c266303c53df  .claude/skills/deploy-fleet/SKILL.md
+f99a0681c244c9dddd7c5fe46a55df62134b447e  docs/deployment.md
+8997cd18d5a930bffef6d86d5ff8c2865e2aed6f  docs/laws/INDEX.md
+00a08032da5c7bdf323cc4a09dd599344342633f  docs/laws/ledger.md
+2f87e93422021be3885077632ce49e233e351bd1  infra/deploy-agents.ps1
+9c27786ca62325e9628bb7cf204127b2fbcf23ea  orchestration/laws/dispatcher/laws.md
+0a4595b4678d024999553e345065bcd7b6d35cc6  orchestration/laws/dispatcher/test-plan.md
+```
+
+**Proof — the green run:** Same command and environment, exit 0; `../ta-s301-proof/green.txt`:
+
+```text
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 3.61s
+```
+
+After all breaks were restored, same command, exit 0 (`green-restored.txt`):
+
+```text
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 3.59s
+```
+
+**Guards planted:** Each exact Appendix C replacement applied once; the five-file command ran on every break; the named test failed, then `git checkout -- infra/deploy-agents.ps1` restored it before the next. Detailed outputs: external `B1.txt` through `B20.txt`; summary:
+
+```text
+B1: test_the_status_cron_is_every_five_minutes_off_the_dispatchers_ticks went red; restored with git checkout -- infra/deploy-agents.ps1
+B2: test_the_status_cron_is_every_five_minutes_off_the_dispatchers_ticks went red; restored with git checkout -- infra/deploy-agents.ps1
+B3: test_a_status_fire_runs_the_status_script_alone_and_ends_before_the_next went red; restored with git checkout -- infra/deploy-agents.ps1
+B4: test_a_status_fire_runs_the_status_script_alone_and_ends_before_the_next went red; restored with git checkout -- infra/deploy-agents.ps1
+B5: test_a_status_fire_runs_the_status_script_alone_and_ends_before_the_next went red; restored with git checkout -- infra/deploy-agents.ps1
+B6: test_a_status_fire_runs_the_status_script_alone_and_ends_before_the_next went red; restored with git checkout -- infra/deploy-agents.ps1
+B7: test_a_status_fire_runs_the_status_script_alone_and_ends_before_the_next went red; restored with git checkout -- infra/deploy-agents.ps1
+B8: test_the_status_job_carries_the_graph_and_the_bot_and_nothing_else went red; restored with git checkout -- infra/deploy-agents.ps1
+B9: test_a_full_up_deploys_the_status_job_after_the_dispatchers went red; restored with git checkout -- infra/deploy-agents.ps1
+B10: test_the_job_is_read_back_from_the_resource_and_its_vocabulary_set went red; restored with git checkout -- infra/deploy-agents.ps1
+B11: test_the_job_is_read_back_from_the_resource_and_its_vocabulary_set went red; restored with git checkout -- infra/deploy-agents.ps1
+B12: test_set_job_vocabulary_sets_and_reads_back_the_job_it_is_given went red; restored with git checkout -- infra/deploy-agents.ps1
+B13: test_the_vocabulary_step_sets_the_status_job_and_fails_on_it went red; restored with git checkout -- infra/deploy-agents.ps1
+B14: test_the_env_guard_holds_the_status_job_and_an_absent_target_has_no_keys went red; restored with git checkout -- infra/deploy-agents.ps1
+B15: test_the_env_guard_holds_the_status_job_and_an_absent_target_has_no_keys went red; restored with git checkout -- infra/deploy-agents.ps1
+B16: test_the_role_flip_moves_the_status_jobs_dsn_with_the_dispatchers went red; restored with git checkout -- infra/deploy-agents.ps1
+B17: test_the_role_flip_moves_the_status_jobs_dsn_with_the_dispatchers went red; restored with git checkout -- infra/deploy-agents.ps1
+B18: test_down_deletes_the_status_job_and_the_action_deploys_it_alone went red; restored with git checkout -- infra/deploy-agents.ps1
+B19: test_down_deletes_the_status_job_and_the_action_deploys_it_alone went red; restored with git checkout -- infra/deploy-agents.ps1
+B20: test_a_full_up_deploys_the_status_job_after_the_dispatchers went red; restored with git checkout -- infra/deploy-agents.ps1
+```
+
+**Module line counts:** After required `uv run --no-sync ruff format` on all three test files; all below 200:
+
+```text
+test_status_job_deploy.py: 194 lines
+test_vocabulary_step.py: 70 lines
+test_container_sensor_deploy.py: 73 lines
+```
+
+**`make ci`:** Redirected directly to `C:\Users\yury_\Downloads\project\ta-s301-proof\make-ci.txt`; exit 2, also saved in `make-ci.exit.txt`. Ran on committed baseline `8d978e49d17065936bb8db054e1990a6eaa2ba1f`, with no `.env`; `PYTHON_DOTENV_DISABLED=1`, `UV_NO_SYNC=1`, `UV_OFFLINE=1`, UTF-8 and an external proof-only Python guard. Before the gate, harmless `--help` / `--version` probes through the same Makefile proved interception of the audit and pip-audit entry points (both exited 125 before their work, Make exit 2). The guard also refuses external Python sockets; it is not a claim about arbitrary non-Python subprocess isolation.
+
+Every step verdict (quiet successes are proven by Make advancing to the next recipe):
+
+| Step | Verdict | Evidence |
+| --- | --- | --- |
+| 1. Ruff lint | PASS | `ruff check . --output-format=github`: quiet exit 0; Make advanced. |
+| 2. Ruff format | PASS | `1896 files already formatted` |
+| 3. Mypy | PASS | `Success: no issues found in 1336 source files` |
+| 4. Import-linter | PASS | `Contracts: 5 kept, 0 broken.` |
+| 5. Module size | PASS | Exit 0; new test warning is 194 lines, below 200. |
+| 6. Module header | PASS | `check_module_header.py`: quiet exit 0; Make advanced. |
+| 7. Law coverage | PASS | `check_law_coverage.py`: quiet exit 0; Make advanced. |
+| 8. PARAM/settings sync | PASS | `check_param_law_sync.py`: exit 0, existing envelope warnings. |
+| 9. Sprint status | PASS | `docs_seen=307 SPEC=11 BUILT=0 MERGED=296 UNMAPPED=0 MISSING=0` at proof baseline. |
+| 10. Tracker size | PASS | Exit 0; all trackers within hard limits; design-log warning only. |
+| 11. Markdown links | PASS | `check_markdown_links.py`: quiet exit 0; Make advanced. |
+| 12. Version scheme | PASS | `check_version_scheme.py`: quiet exit 0; Make advanced. |
+| 13. Pytest | PASS | 5,561 passed, 8 skipped, 2,470 warnings; 100.00% coverage; exit 0. |
+| 14. Dependency audit | not done | Guard exit 125 before audit work; Make exit 2. No vulnerability verdict. |
+| 15. Detect-secrets | not done in make ci; PASS separately | Not reached after audit. Separate `uv run --no-sync pre-commit run detect-secrets --all-files`: exit 0. |
+| 16. Untracked secrets | not done in make ci; PASS separately | Not reached after audit. Separate `uv run --no-sync python scripts/check_untracked_secrets.py`: exit 0. |
+
+Actual gate excerpts (not the whole log):
+
+```text
+TOTAL                                                           22697      0   4856      0  100.00%
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+========= 5561 passed, 8 skipped, 2470 warnings in 532.69s (0:08:52) ==========
+uv run python scripts/check_dependency_audit.py
+not done: dependency audit (Sprint 301 forbids network)
+make: *** [Makefile:60: ci] Error 125
+```
+
+Separate secrets checks, after the blocked gate:
+
+```text
+Detect secrets...........................................................Passed
+detect-secrets (untracked): no untracked files to scan
+```
+
+**Handback checks:** After filling BUILT, sprint-status, tracker-size and Markdown-link checks each exited 0. Sprint-status printed `docs_seen=307 SPEC=10 BUILT=1 MERGED=296 UNMAPPED=0 MISSING=0`; scope verification found exactly the 13 authorized files, and all eight production blobs still matched.
+
+**Not met / verified failing:** `make ci` verified failing (exit 2); dependency audit **not done** under the no-network instruction. Push, remote CI, `make gate-ran`, merge, deploy, stand-in F1 and live F2 **not done**, reserved for the planner. No `az` command or deploy script was run.
 
 ---
 
 ## Return notes
 
--
+- The spec's 150-line estimate for the new test file is corrected by the measured 194 lines after formatting; all three test files remain below the hard 200-line limit.
+- Formatting also ran before the mutation baseline commit because its required pre-commit hook checks formatting, and ran again at step 6 (no changes). The first commit attempt reported seven new-test lint issues; corrected, and the retry passed every applicable hook. This did not change Appendix B.
+- The supplied `check-fleet` skill says 16 apps plus two jobs but still says 17 deploy targets (18 by that roster). The exact Appendix B blob was retained; this documentation count is a planner follow-up.
+- No Appendix B path, diff or blob correction was required. All 20 Appendix C replacements matched exactly once. No law contradiction, existing-test regression or surviving break was found.
+- Full CI remains owed because the dependency audit needs network access that this task forbids. This BUILT record does not claim a green full gate, remote proof, deployment or a five-minute live reply.
 
 ---
 

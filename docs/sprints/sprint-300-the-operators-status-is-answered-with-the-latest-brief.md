@@ -519,7 +519,7 @@ An incomplete handback is returned, not repaired (DL-48).
 
 ## Closeout — evidence
 
-**Status:** BUILT. All 15 offline steps pass; dependency audit not done; adapted CI exit 2 (not green). Commit pending hooks; recorded below after success.
+**Status:** BUILT. All 15 offline steps pass; dependency audit not done; adapted CI exit 2 (not green). Build committed as `971aca3de6e33370d38654ea3cf5958e056093c6` on the required sprint branch; all pre-commit hooks passed. This final Closeout update follows as an evidence-only commit.
 
 **Tree the proofs ran in (and `.env` present?):** `C:/Users/yury_/Downloads/project/ta-s300`, branch `sprint-300-the-operators-status-is-answered-with-the-latest-brief`, base `47f4b36fa915a25d019c024b0ab7f95aa9903f21`. `.env` absent (`Test-Path .env`: False; recursive `rg --files --hidden --no-ignore -g .env -g '!.git' -g '!.venv' .`: no results, exit 1). All pytest runs set `PYTHON_DOTENV_DISABLED=1`; no uv lock or sync command run.
 
@@ -532,7 +532,7 @@ An incomplete handback is returned, not repaired (DL-48).
  docs/laws/INDEX.md                                 |   2 +-
  docs/laws/ledger.md                                |   2 +-
  docs/sprints/README.md                             |   2 +-
- ...ors-status-is-answered-with-the-latest-brief.md | 309 ++++++++++++++++++---
+ ...ors-status-is-answered-with-the-latest-brief.md | 337 ++++++++++++++++++---
  orchestration/Dockerfile                           |   4 +
  orchestration/laws/dispatcher/laws.md              |  77 ++++-
  orchestration/laws/dispatcher/test-plan.md         |  16 +-
@@ -542,26 +542,28 @@ An incomplete handback is returned, not repaired (DL-48).
  orchestration/status_reply.py                      |  70 +++++
  orchestration/telegram_client.py                   |  15 +-
  orchestration/telegram_port.py                     |  20 +-
- orchestration/tests/status_fakes.py                |  83 ++++++
+ orchestration/tests/status_fakes.py                |  83 +++++
  orchestration/tests/test_dispatcher_capability.py  |   6 +-
- orchestration/tests/test_status_asks.py            |  62 +++++
+ orchestration/tests/test_status_asks.py            |  62 ++++
  orchestration/tests/test_status_capability.py      |  38 +++
  orchestration/tests/test_status_fire.py            | 139 +++++++++
- orchestration/tests/test_status_fire_failures.py   | 134 +++++++++
+ orchestration/tests/test_status_fire_failures.py   | 134 ++++++++
  orchestration/tests/test_status_reply.py           |  40 +++
  orchestration/tests/test_telegram_client_status.py |  44 +++
  pyproject.toml                                     |   2 +-
  scripts/answer_status.py                           |  89 ++++++
  surfaces/dashboard/image_paths.py                  |   1 +
- tests/test_answer_status_script.py                 | 127 +++++++++
+ tests/test_answer_status_script.py                 | 127 ++++++++
  uv.lock                                            |   2 +-
- 27 files changed, 1445 insertions(+), 64 deletions(-)
+ 27 files changed, 1471 insertions(+), 66 deletions(-)
 ```
 
 **Design decisions:** recorded as [`DL-336`](../design-log.md) by the planner — eight decisions, each
 with what it ruled out.
 
-**Proof — the red run first:**
+**Law-first evidence:** The Law reading record above was filled before source edits; the first worktree diff changed only that record in this spec. Law-cycle answer Yes: eight new guarantees, the prescribed v1.12 amendments and no contracts change. No contradiction or undecided silence found.
+
+**Proof — the red run first:** Step 2 command exactly, on unchanged production; `PYTHON_DOTENV_DISABLED=1`, `UV_NO_SYNC=1`, `UV_OFFLINE=1`, `PYTHONUTF8=1`; pytest exit 1 (expected red). Log `C:/Users/yury_/AppData/Local/Temp/s300-red.txt`.
 
 ```text
 FFF....................                                                  [100%]
@@ -655,7 +657,7 @@ FAILED orchestration/tests/test_telegram_client_status.py::test_a_status_reply_g
 3 failed, 20 passed, 6 errors in 4.45s
 ```
 
-**Proof — the green run:**
+**Proof — the green run:** Same Step 2 command and environment, pytest exit 0. Log `C:/Users/yury_/AppData/Local/Temp/s300-green.txt`. Full post-format suite is below.
 
 ```text
 ...................................................                      [100%]
@@ -780,7 +782,29 @@ The temporary stop's unquoted semicolon made the shell attempt the harmless word
 
 **`make gate-ran`:** **not done**; the planner's after the push (Sequencing step 1). Network, push, merge, deployment and live proof not done, as required by this builder brief.
 
-**Not met / verified failing:** Unmodified full `make ci`: **not done**; adapted CI **verified failing**, exit 2 at its audit stop. Dependency audit: **not done**. Remote gate, push, merge, deploy and live proof: **not done**. No existing test failed, no mutation stayed green, all 16 Appendix B blobs still match. No secrets-baseline entry added. Build commit pending the hook result.
+**Commit proof:** `git commit -m 'feat: answer operator status with the latest scheduled brief'`, exit 0; `git rev-parse HEAD` printed `971aca3de6e33370d38654ea3cf5958e056093c6`. Hooks actually run:
+
+```text
+Ruff lint................................................................Passed
+Ruff format..............................................................Passed
+mypy.....................................................................Passed
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+check for added large files..............................................Passed
+check for merge conflicts................................................Passed
+debug statements (python)................................................Passed
+detect private key.......................................................Passed
+markdownlint-cli2........................................................Passed
+Detect secrets...........................................................Passed
+module size (warn 150 / hard block 200)..................................Passed
+coding-agent module header (Agent:/Role:)................................Passed
+law coverage ledger......................................................Passed
+import-linter (agents are islands).......................................Passed
+```
+
+**Not met / verified failing:** Unmodified full `make ci`: **not done**; adapted CI **verified failing**, exit 2 at its audit stop. Dependency audit: **not done**. Remote gate, push, merge, deploy and live proof: **not done**. No existing test failed, no mutation stayed green, all 16 Appendix B blobs still match. No secrets-baseline entry added. Build commit `971aca3de6e33370d38654ea3cf5958e056093c6` succeeded (exit 0), every pre-commit hook passed; final evidence-only commit follows without production changes.
 
 ---
 

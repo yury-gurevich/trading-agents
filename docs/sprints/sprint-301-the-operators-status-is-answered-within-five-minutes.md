@@ -377,6 +377,8 @@ Yes: DSP-TRG-07, DSP-SEC-04 and DSP-DEP-02 add three guarantees; no contracts ch
 
 **Status:** BUILT; implementation proven locally; full CI verified failing at the blocked dependency audit.
 
+**Committed BUILT handback SHA:** `4cc6b9cd69b61ebf733a1e1cbb6886e7344cc879` includes BUILT in this spec and the README row; this follow-up records that committed SHA.
+
 **Tree the proofs ran in (and `.env` present?):** `C:\Users\yury_\Downloads\project\ta-s301`, branch `sprint-301-the-operators-status-is-answered-within-five-minutes`. No `.env`: root existence check false and recursive `rg --files --hidden --no-ignore -g .env .` returned no matches. Proof artifacts are outside the worktree, in `C:\Users\yury_\Downloads\project\ta-s301-proof`.
 
 **Result:** Appendix B applied using `git apply ../ta-s301-proof/appendix-b.patch`; all eight blob IDs matched. Red 12 failed / 76 passed, green 88 passed; all 20 named breaks red and restored; formatted/restored suite 88 passed. Implementation and law-reading record committed as `8d978e49d17065936bb8db054e1990a6eaa2ba1f` before the mutations. No version, lock, pack, contracts or other Python-module changes.
@@ -390,14 +392,14 @@ Yes: DSP-TRG-07, DSP-SEC-04 and DSP-DEP-02 add three guarantees; no contracts ch
  docs/laws/INDEX.md                                 |   2 +-
  docs/laws/ledger.md                                |   2 +-
  docs/sprints/README.md                             |   2 +-
- ...ators-status-is-answered-within-five-minutes.md | 282 ++++++++++++++++++---
+ ...ators-status-is-answered-within-five-minutes.md | 284 ++++++++++++++++++---
  infra/deploy-agents.ps1                            | 111 +++++++-
  orchestration/laws/dispatcher/laws.md              |  21 +-
  orchestration/laws/dispatcher/test-plan.md         |   5 +-
  tests/test_container_sensor_deploy.py              |   5 +-
  tests/test_status_job_deploy.py                    | 194 ++++++++++++++
  tests/test_vocabulary_step.py                      |   2 +-
- 13 files changed, 591 insertions(+), 56 deletions(-)
+ 13 files changed, 593 insertions(+), 56 deletions(-)
 ```
 
 **Design decisions:** recorded as [DL-337](../design-log.md) by the planner — eight decisions, each with what it ruled out. No new decision or design-log entry.

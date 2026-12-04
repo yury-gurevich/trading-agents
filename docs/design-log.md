@@ -12,6 +12,34 @@ and is marked CLOSED here.
 
 **Older entries are in [design-log-archive/](design-log-archive/INDEX.md)** (tracker trim, [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM): this file keeps the newest forty entries and every older entry that the work queue or STATE links.
 
+## DL-337 - the operator's `/status` is fired by its own job, `status-cron`, every five minutes all day, and every deploy path keeps it - status: MEASURED and DECIDED (planner, delegated; the cadence the operator's, 2026-12-04, DL-336 amendment 1); specced as [S301](sprints/sprint-301-the-operators-status-is-answered-within-five-minutes.md); work-queue 120 (b)
+
+**Why.** S300 (`0.135.00`) built the status reader, `scripts/answer_status.py` in the dispatcher's image, but nothing runs it: the only scheduled job, `dispatcher-cron`, fires on weekday nights for the run. DL-336 D7 left the job to this sprint.
+
+**Measured, 2026-12-04 (kit OneDrive `wq120b-2026-12-04/s301/`).**
+
+- *Azure takes the cron.* A throwaway job `probe-cron-s301` (public sample image, 0.25 vCPU) created with `2-59/5 * * * *` read back `Succeeded` with that expression, fired at 04:57:00 and 05:02:00 UTC (18 and 25 s each, both `Succeeded`), and was deleted at 05:02:49 (`probe_cron_create.txt`, `probe_cron_executions.txt`). *[measured]*
+- *The cost* is DL-336 amendment 1's: `dispatcher-cron` A$0.17 in November for about 250 fires at 0.5 vCPU and 1 GiB; about 8,640 status fires a month at the same size, about A$6. *[measured for the dispatcher; assumed for the status job until F2 reads its own meter]*
+- *The tunables pack is a replay decision path.* `scripts/replay_fidelity_git.py` lists `orchestration/packs/trading_tunables.json` in `DECISION_PATHS` and compares by `git diff --name-only`, so any edit to that file marks every replayed session deployed before it unclean, though no decision changed (read). *[measured, read]*
+- *The env guard refuses a target that does not exist yet.* `Get-LiveJobEnvNames` returns `@()` for an absent job; passed through a `[string[]]` parameter that becomes `$null`, and `$null | Where-Object { ... }` yields one item, so `Assert-EnvPreserved` reports `would DROP:` with an empty name and `up` refuses (pwsh 7, run: `dropped count: 1`; with `$_ -and` in the filter: `0`). Every app and the dispatcher job exist today, so it has never fired; the first full `up` before `status-cron` existed would have refused. *[measured]*
+- *Postgres roles are table-level grants* (`scripts/pg_role_plan.py`, read): the dispatcher's role may write `StatusRequest` and `Fault` as it writes every label. *[measured, read]*
+- *A status fire that exits 1 is a container alarm.* The sensor classes a platform `Error` row with a non-zero exit code as `exit-error` and tells the night's untold alarms in one grouped message at the next dispatcher fire (`orchestration/container_events.py`, `container_alarm_text.py`, read). *[measured, read]*
+
+**Decided (technical, delegated).**
+
+- **D1 - one job on the dispatcher's image.** `status-cron`, command `python scripts/answer_status.py`, 0.5 vCPU and 1 GiB (the dispatcher's size, the size the cost was measured at). *Ruled out:* a new image (the script and its imports are already in the dispatcher's, S300's E6); folding status into `dispatcher-cron` (its cron is weekday nights only, and its fire listens on the bot).
+- **D2 - the cron is a script constant, `$STATUS_CRON = "2-59/5 * * * *"`.** *Ruled out:* the tunables pack beside `dispatcher.cron` (replay fidelity, above); a script parameter (a parameter default is what once reverted the dispatcher's live cron).
+- **D3 - one at a time.** One replica, no retry, at most 240 s a fire, so a fire has ended before the next one's tick and two never read the bot at once (a second reader gets 409). *Ruled out:* retries (a refused send is answered by the next fire, DSP-IDM-05).
+- **D4 - the graph and the bot only.** The dispatcher's Postgres DSN and the two Telegram secrets; no Service Bus, no managed identity, no workspace id. *Ruled out:* a role of its own (a new Postgres role and Key Vault secret for a reader that writes two labels).
+- **D5 - every path that keeps the dispatcher job keeps this one.** `up` (after the dispatcher job, state read back from the job), `vocabulary` (fails if the status job's fails), `postgres-flip`, the env guard, `down`; and a new action `status-job` that creates or updates it alone, because a full `up` reverts live-only settings. *Ruled out:* `servicebus-flip` and `sensor` (the job holds neither).
+- **D6 - the env guard reads an absent target as holding no keys** (`$_ -and` in its filter). A fix the sprint needs, folded in (fixes before features).
+- **D7 - no version bump.** The change ships no package behaviour: the deploy script, the dispatcher's law and rollups, two skills and the deployment doc (S271, a deploy-script sprint, took none). Full cycle all the same: the script changes production.
+- **D8 - a failing fire is an alarm, accepted.** One grouped message a night at most, and it is how a rotated DSN or a broken image would be heard. *Named residue:* a slow Telegram hour turns into a night alarm; F2 counts how often.
+
+**Named residue (not built):** `infra/status.ps1`, the dashboard's image-currency check (`surfaces/dashboard/settings.py`) and the credential audit (`scripts/cred_audit_plan.py`) each name one job and do not see `status-cron`.
+
+**Proof, on the prototype (`../ta-s301-proto`, local `proto-s301`):** see S301's *Closeout of the planner's prototype*.
+
 ## DL-336 - the operator's `/status` from the phone is answered once, to their chat only, with the newest scheduled run's brief as it reads now; what fires the reader is a second sprint - status: MEASURED and DECIDED (planner, delegated, 2026-12-04); the operator, 2026-12-04: *"yes"* (to speccing a read-only `/status` for Codex); specced as [S300](sprints/sprint-300-the-operators-status-is-answered-with-the-latest-brief.md); work-queue 120 (b), the first step of work-queue 83's E19.2
 
 **Why.** The fleet reads Telegram in one case only: a held run's two buttons, read by the dispatcher in the nightly window (DSP-TRG-05). Between briefs the operator has no way to ask what the fleet did; the plan's E19.2 (*safe two-way commands*) starts here, with the one command that changes nothing.

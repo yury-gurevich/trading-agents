@@ -14,6 +14,7 @@ IMAGE_BUILD_PATHS = (
     "kernel/**",
     "contracts/**",
     "orchestration/**",
+    "scripts/answer_status.py",
     "scripts/dispatch_scheduled_run.py",
     "scripts/universe_sp100.txt",
     "pyproject.toml",

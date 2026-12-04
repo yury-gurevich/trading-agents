@@ -1,10 +1,11 @@
 # `Dispatcher` — Laws
 
-**Prefix:** `DSP` · **status:** LOCKED v1.11 · **Owner:** Yury Gurevich
+**Prefix:** `DSP` · **status:** LOCKED v1.12 · **Owner:** Yury Gurevich
 
 > Decide whether the scheduled daily graph-pull run is placed, skipped, held, or placed in degraded posture,
 > brief the operator once on each run it placed, tell the operator when a container of the
-> fleet fails to start, crashes or is killed, and why, and leave a record of what each fire did.
+> fleet fails to start, crashes or is killed, and why, leave a record of what each fire did, and
+> answer the operator's `/status` with the newest scheduled run's brief.
 
 Each clause below has a stable ID (`DSP-CAT-NN`). IDs are append-only (conventions §2). A clause is
 green only when a functional test cites its ID (conventions §3). Tests + status live in
@@ -23,8 +24,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   event-driven wrapper that publishes `run.trigger` once invoked and records the final snapshot. This
   book governs `scheduled_dispatch*.py`, readiness gating, hold answers, notices, the daily brief
   (`orchestration/daily_brief*.py`, `DSP-IDN-04`), the container sensor
-  (`orchestration/container_*.py`, `DSP-IDN-05`) and each fire's record
-  (`orchestration/dispatch_fire.py`, `DSP-OBS-05`). *(DRIFT-077.)*
+  (`orchestration/container_*.py`, `DSP-IDN-05`), each fire's record
+  (`orchestration/dispatch_fire.py`, `DSP-OBS-05`) and the status reader
+  (`orchestration/status_*.py`, `scripts/answer_status.py`, `DSP-IDN-06`). *(DRIFT-077.)*
 - **DSP-IDN-04** — The scheduled dispatcher sends one daily brief per scheduled run it placed
   (`orchestration/daily_brief*.py`): a plain-text report to the operator of what the run did. It
   reports and never decides: no brief changes a placement, a hold, a notice, or any fact another
@@ -33,6 +35,11 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   DL-301): on each fire it reads the platform's container events from the log workspace, records the
   ones it keeps and tells the operator of each alarm once. It reports and never decides: no sensor read
   changes a placement, a hold, a notice, the brief's other lines, or any container.
+- **DSP-IDN-06** — The status reader answers the operator's `/status` (`orchestration/status_*.py`,
+  `scripts/answer_status.py`, DL-336): one fire reads the operator's bot once and answers each new
+  ask with the newest scheduled run's brief as it reads at that moment. It reports and never
+  decides: no reply changes a placement, a hold, an answer, a notice, or any fact another
+  component owns. What starts its fires is outside this version.
 
 ## Inputs (`IN`)
 
@@ -59,6 +66,11 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   a report (a preemption, or a node scale-down that moved a replica), or
   nothing; an exit with code 0 is nothing. The app is the row's app or job name, else its revision's
   name less the revision suffix, else `unknown`.
+- **DSP-IN-06** — A status fire's input is the bot's queued updates, read once and without an
+  offset. An ask is a message from a private chat whose id is the configured operator chat, whose
+  text is `/status` alone, in any case, with or without `@` and a bot's name. Any other text from
+  that chat is other text. Every other update (another chat, a group, a button press, a shape it
+  cannot read) is ignored.
 
 ## Triggers (`TRG`)
 
@@ -90,6 +102,10 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   fire that placed or skipped the run, or found it answered, does not listen. Telegram drops a press
   nobody reads in about 2.5 to 4 minutes and refuses an acknowledgement about 15 seconds after the
   press (DL-331), so a fire that polled once heard most presses too late or not at all.
+- **DSP-TRG-06** — A status fire makes no call to the bot while the scheduled run of its own UTC
+  date is held with no effective answer and the time is 22:00 to 23:59 UTC, the hours a dispatcher
+  fire can listen (`DSP-TRG-05`): a second reader of the bot ends one of the two with 409, and a
+  status read confirms past a press. Such a fire prints that it skipped.
 
 ## Outputs (`OUT`)
 
@@ -153,6 +169,14 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   then the held names with no claim, four named and the rest counted. Prices are cents rounded from
   the claim's dollars, and every figure is a stored one or a sum of them. A RED brief carries no
   book line.
+- **DSP-OUT-11** — A status fire with new asks sends one plain-text reply through the injected port
+  to the configured operator chat, never to a chat an update names (DL-336): `Status: the latest
+  scheduled run, ` and its run id, then `briefed ` and the brief's time in the operator's zone or
+  `not briefed yet`; then that run's brief as composed at the fire's time (`DSP-OUT-06` to
+  `DSP-OUT-10`). The newest scheduled run is the `run-request:sched-YYYY-MM-DD` with the latest
+  date on or before the fire's UTC date. With none the reply is `Status: no scheduled run yet.`; a
+  brief that cannot be composed is named by its field, never a value. Other text gets one help
+  line a fire: `I answer /status only: the latest scheduled run's brief, as it reads now.`
 
 ## Prohibitions (`NEV`)
 
@@ -165,6 +189,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   Once an earlier fire placed it, on a passing check or on a `run_now` answer, a fire reads no
   readiness, writes no `RunHold` and sends no hold notice; it reports `already-placed`, and inside
   the action window it retries a degraded notice that was not sent.
+- **DSP-NEV-05** — The status reader never answers, records or prints anything of an ignored
+  update, never records a hold answer or acts on a press, never prints or stores an update's
+  text, and writes only `StatusRequest` and `Fault`.
 
 ## State & effects (`STA`)
 
@@ -189,6 +216,11 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   `ContainerSensorRead` to every alarm it told. An alarm whose message was not sent stays untold and
   is told by a later fire's message, while it was recorded less than
   `container_sensor_max_lookback_hours` before that fire.
+- **DSP-IDM-05** — Each ask is answered once. A sent reply writes one `StatusRequest`
+  (`status-request:` and the update id) for each new ask it answered, and an ask whose record
+  exists is not answered again. A fire confirms past the newest update it read only once its
+  reply and help line were sent; a reply or help line not sent leaves the queue unconfirmed, so a
+  later fire answers it.
 
 ## Ordering & concurrency (`ORD`)
 
@@ -226,6 +258,13 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   refuses too leaves the line alone, and a graph that fails to close adds one `error fire record
   close: ` line. The fire's printed lines, its exit code and the sensor after it are unchanged
   (DL-334).
+- **DSP-FAIL-06** — A status fire fails only into a `status` `Fault` and its line. A read, a send,
+  a help line or a confirm that the port refuses or that raises is one `Fault` (capability
+  `status`) naming the port's error word or the exception's type, never a message; a read, reply or
+  help line not sent ends the fire with an error line, and the entrypoint exits 1; a refused confirm
+  leaves the reply and its record standing. A missing `POSTGRES_DSN`, `TELEGRAM_BOT_TOKEN` or
+  `TELEGRAM_CHAT_ID`, or a chat id that is not a number, is one error line and exit 1 before any
+  call; a graph that fails is named by its type.
 
 ## Type alignment (`TYP`)
 
@@ -237,8 +276,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 
 - **DSP-SEC-01** — Telegram credentials are held by the injected Telegram port; scheduled-dispatch
   logic receives only the port interface and never logs or returns raw credentials.
-- **DSP-SEC-02** — P&L amounts leave the dispatcher only in the daily brief, only to the configured
-  operator chat, and only through the injected Telegram port (DL-230). The job's printed output and
+- **DSP-SEC-02** — P&L amounts leave the dispatcher only in the daily brief and the status reply
+  (`DSP-OUT-11`), only to the configured operator chat, and only through the injected Telegram
+  port (DL-230, DL-336). The job's printed output and
   every fault carry no amount: a brief's fault names its step and an error type, never a value.
 - **DSP-SEC-03** — The sensor reads as the job's system-assigned managed identity, which holds the role
   Log Analytics Reader on the one log workspace and nothing else; no credential for it is stored
@@ -256,7 +296,8 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   master's `AgentInstance` records of the last 24 hours, the active `Position` lots and the
   forecaster's held `BarrierForecast` claims for the run's session, and the pack's acceptance
   verdict. The sensor depends on the job's managed-identity endpoint and the log
-  workspace's query API.
+  workspace's query API. The status reader depends on the graph store, the UTC clock and the
+  operator's bot through the injected port.
 
 ## Observability & audit (`OBS`)
 
@@ -283,6 +324,11 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   adds how long, what came of it and, when an answer was acted on, the action it led to. A fire
   with no `POSTGRES_DSN` records nothing. The record holds words and counts, never an amount
   (`DSP-SEC-02`).
+- **DSP-OBS-06** — Each status fire prints one line: that it skipped (`DSP-TRG-06`); or `status
+  read N updates: ` then the asks answered, those already answered, the other text and the ignored
+  updates; or an error line. A `StatusRequest` holds the update id, the message's own Unix time,
+  when it was answered, the run id (empty before the first run), the outcome (`answered`,
+  `no-run` or `compose-failed`) and the reply's message id; never the asker's text.
 
 ## Performance envelope (`PERF`)
 
@@ -298,17 +344,19 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 {
   "graph": {
     "operations": ["read", "append_write"],
-    "labels_owned": ["RunHold", "ContainerEvent", "ContainerSensorRead", "DispatchFire"],
+    "labels_owned": [
+      "RunHold", "ContainerEvent", "ContainerSensorRead", "DispatchFire", "StatusRequest"
+    ],
     "labels_written": [
       "RunRequest", "RunHold", "RunHoldAnswer", "Fault", "ContainerEvent", "ContainerSensorRead",
-      "DispatchFire"
+      "DispatchFire", "StatusRequest"
     ],
     "labels_read": [
       "FleetPreflight", "RunRequest", "RunHold", "RunHoldAnswer", "MarketData", "ScanRun",
       "AnalystRun", "PMRun", "DeliberationRun", "OrderIntent", "ExecutionRun", "MonitorRun",
       "Snapshot", "Fill", "Fault", "FaultResolution", "Flag", "FlagResolution",
       "BrokerPositionSnapshot", "ContainerEvent", "ContainerSensorRead", "AgentInstance",
-      "Position", "BarrierForecast"
+      "Position", "BarrierForecast", "StatusRequest"
     ],
     "access": "bounded dispatcher placement; the brief marks only its own RunRequest"
   },
@@ -323,7 +371,7 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   "telegram": {
     "operations": [
       "send_notice", "poll_answer", "wait_answer", "ack_answer", "confirm_offset", "send_brief",
-      "send_alarm"
+      "send_alarm", "read_updates", "send_status"
     ],
     "access": "injected port"
   }
@@ -405,3 +453,10 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   line 24 to 52 seconds after its tick, and one `ContainerSensorRead` a fire, which proves it ran
   but not what it did. New `DSP-OBS-05` and `DSP-FAIL-05`; the purpose line, `DSP-IDN-03`'s scope
   sentence and `CAP` (`DispatchFire` owned and written) amended. 49 / 52 → 51 / 54.
+- v1.12 — S300 (DL-336, work-queue 120 (b)): the status reader answers the operator's `/status`
+  with the newest scheduled run's brief as it reads now, once per ask, to the configured chat
+  only. Measured 2026-12-04 on a test bot: a typed message stays queued unread for at least 15
+  minutes, where a button press is gone in about 4 (DL-331). New `DSP-IDN-06`, `DSP-IN-06`,
+  `DSP-TRG-06`, `DSP-OUT-11`, `DSP-NEV-05`, `DSP-IDM-05`, `DSP-FAIL-06` and `DSP-OBS-06`; the
+  purpose line, `DSP-IDN-03`'s scope sentence, `DSP-SEC-02`, `DSP-DEP-01` and `CAP`
+  (`StatusRequest`; `read_updates`, `send_status`) amended. 51 / 54 → 59 / 62.

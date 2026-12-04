@@ -1,7 +1,7 @@
 """Minimal Telegram operations required by the scheduled dispatcher.
 
 Agent: orchestration
-Role: type the injected Telegram boundary.
+Role: type the injected Telegram boundary: the dispatcher's, and a status fire's.
 External I/O: none.
 """
 
@@ -50,4 +50,22 @@ class ListeningTelegramPort(TelegramPort, Protocol):
 
     def wait_for_updates(self, *, timeout_seconds: int) -> WaitedUpdates | None:
         """Wait up to *timeout_seconds* for updates; confirm none (DSP-TRG-05)."""
+        ...  # pragma: no cover - protocol declaration only.
+
+
+class StatusPort(Protocol):
+    """The three bot operations a status fire uses, and the port's last error word."""
+
+    last_error: str
+
+    def read_updates(self) -> list[object] | None:
+        """Return every queued update; confirm nothing."""
+        ...  # pragma: no cover - protocol declaration only.
+
+    def send_status(self, *, text: str) -> int | None:
+        """Send *text* to the configured operator chat; return its message id."""
+        ...  # pragma: no cover - protocol declaration only.
+
+    def confirm(self, *, up_to_update_id: int) -> bool:
+        """Advance the bot's update cursor past *up_to_update_id*."""
         ...  # pragma: no cover - protocol declaration only.

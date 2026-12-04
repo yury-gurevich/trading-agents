@@ -85,7 +85,8 @@
     "_Reachability",
     "ContainerEvent",
     "ContainerSensorRead",
-    "DispatchFire"
+    "DispatchFire",
+    "StatusRequest"
   ],
   "edge_types": [
     "ADVISES",
@@ -686,6 +687,14 @@
       "started_at",
       "status",
       "tick"
+    ],
+    "StatusRequest": [
+      "answered_at",
+      "asked_at",
+      "outcome",
+      "reply_message_id",
+      "run_id",
+      "update_id"
     ]
   },
   "_owners_note": "Empty deliberately. The 8 agents that declare labels_owned mix write-sets with read-sets (reporter) and a wildcard (supervisor 'all'), so the declarations are not yet accurate enough to enforce. Reconciling them is the named next step - the mechanism (Vocabulary.check_node writer=) is built and tested."

@@ -1,7 +1,7 @@
 """Bounded Telegram notices and callback polling for dispatcher holds.
 
 Agent: orchestration
-Role: send held-run notices and read only legal callback answers.
+Role: send held-run notices, read legal callback answers, and serve `/status`.
 External I/O: Telegram HTTPS through an injected sender.
 """
 
@@ -96,6 +96,19 @@ class TelegramClient:
             return ()
         answers = (parse_answer(update) for update in updates)
         return tuple(answer for answer in answers if answer is not None)
+
+    def read_updates(self) -> list[object] | None:
+        """Return every queued update as sent; confirm nothing (DSP-IN-06)."""
+        response = self._request("getUpdates", {})
+        updates = response.get("result") if response else None
+        if not isinstance(updates, list):
+            self.last_error = self.last_error or "telegram_response_invalid"
+            return None
+        return updates
+
+    def send_status(self, *, text: str) -> int | None:
+        """Send a status reply as plain text to the configured chat (DSP-OUT-11)."""
+        return self._send({"text": text})
 
     def wait_for_updates(self, *, timeout_seconds: int) -> WaitedUpdates | None:
         """Long-poll for up to *timeout_seconds*; confirm nothing (DSP-TRG-05)."""

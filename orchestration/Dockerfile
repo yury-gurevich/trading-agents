@@ -110,12 +110,16 @@ COPY orchestration/scheduled_dispatch_human.py orchestration/scheduled_dispatch_
 COPY orchestration/scheduled_dispatch_polling.py orchestration/scheduled_dispatch_polling.py
 COPY orchestration/settings.py orchestration/settings.py
 COPY orchestration/start.py orchestration/start.py
+COPY orchestration/status_asks.py orchestration/status_asks.py
+COPY orchestration/status_fire.py orchestration/status_fire.py
+COPY orchestration/status_reply.py orchestration/status_reply.py
 COPY orchestration/telegram_client.py orchestration/telegram_client.py
 COPY orchestration/telegram_http.py orchestration/telegram_http.py
 COPY orchestration/telegram_port.py orchestration/telegram_port.py
 COPY orchestration/telegram_updates.py orchestration/telegram_updates.py
 COPY orchestration/trace_deliberation.py orchestration/trace_deliberation.py
 COPY orchestration/trace_format.py orchestration/trace_format.py
+COPY scripts/answer_status.py scripts/answer_status.py
 COPY scripts/dispatch_scheduled_run.py scripts/dispatch_scheduled_run.py
 COPY scripts/universe_sp100.txt scripts/universe_sp100.txt
 

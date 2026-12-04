@@ -162,6 +162,10 @@ def test_every_fire_stays_inside_the_declared_capability() -> None:
 
     written = {label for graph in graphs for label in graph.written}
     read = {label for graph in graphs for label in graph.read}
-    assert operations == set(cap["telegram"]["operations"])
+    # The status reader's two are proven by test_status_capability (DSP-OUT-11).
+    assert operations == set(cap["telegram"]["operations"]) - {
+        "read_updates",
+        "send_status",
+    }
     assert written <= set(cap["graph"]["labels_written"])
     assert read <= set(cap["graph"]["labels_read"])

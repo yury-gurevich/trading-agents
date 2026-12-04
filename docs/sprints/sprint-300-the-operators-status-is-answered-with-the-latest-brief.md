@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-300-the-operators-status-is-answered-with-the-latest-brief`
-**Status:** SPEC
+**Status:** BUILT
 **Version:** *next available MINOR at merge* (the planner's prototype: `0.135.00`)
 **Effort:** M
 **Decisions:** [DL-336](../design-log.md) (this sprint's eight decisions, made and measured) · [work-queue 120](../work-queue.md) (b), the first step of work-queue 83's E19.2
@@ -298,19 +298,19 @@ trigger and `IMAGE_BUILD_PATHS` both name `scripts/answer_status.py` (breaks B30
 
 ## Success factors
 
-- [ ] The 16 files of Appendix B carry its blob ids.
-- [ ] Only the operator's own private chat can ask; `/status` alone, any case, a bot's name allowed: A1 to A4.
-- [ ] A new ask gets one reply to the configured chat: the newest run, when it was briefed, then its brief; none yet, or a brief that cannot compose, is said: F1, F2, F7, R1, R2, C3.
-- [ ] Each ask is answered once and recorded once; nothing is confirmed until the reply and help line went out: F3, F4, X4, X5.
-- [ ] A stranger, a group or a press is never answered or recorded; no hold answer is ever written: F5, K1.
-- [ ] No call to the bot while today's held run may be listening: X1, X2.
-- [ ] A failure is one `status` `Fault` naming a word or a type, and an error line with exit 1: X3, X6, X7, E1, E2, E4, E5.
-- [ ] The image carries the script and its imports; the build triggers on the script: E6, and `test_image_paths.py` unchanged.
-- [ ] Law dispatcher v1.12, its test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
-- [ ] The seven new test files exist under the names given; the red run was seen first, then the green run.
-- [ ] The law-cycle answer and the reading record are filled before the first change.
-- [ ] Each of the 31 breaks was planted, seen red on its named test, and restored.
-- [ ] Every module under 200 lines.
+- [x] The 16 files of Appendix B carry its blob ids.
+- [x] Only the operator's own private chat can ask; `/status` alone, any case, a bot's name allowed: A1 to A4.
+- [x] A new ask gets one reply to the configured chat: the newest run, when it was briefed, then its brief; none yet, or a brief that cannot compose, is said: F1, F2, F7, R1, R2, C3.
+- [x] Each ask is answered once and recorded once; nothing is confirmed until the reply and help line went out: F3, F4, X4, X5.
+- [x] A stranger, a group or a press is never answered or recorded; no hold answer is ever written: F5, K1.
+- [x] No call to the bot while today's held run may be listening: X1, X2.
+- [x] A failure is one `status` `Fault` naming a word or a type, and an error line with exit 1: X3, X6, X7, E1, E2, E4, E5.
+- [x] The image carries the script and its imports; the build triggers on the script: E6, and `test_image_paths.py` unchanged.
+- [x] Law dispatcher v1.12, its test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
+- [x] The seven new test files exist under the names given; the red run was seen first, then the green run.
+- [x] The law-cycle answer and the reading record are filled before the first change.
+- [x] Each of the 31 breaks was planted, seen red on its named test, and restored.
+- [x] Every module under 200 lines.
 - [ ] `make ci` exit 0, 100.00 % coverage; a step the sandbox cannot run is named "not done".
 
 ---
@@ -486,17 +486,17 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| The asks, the reply and the fire | | | |
-| The client, the port and the entrypoint | | | |
-| The vocabulary, the image and the build trigger | | | |
+| The asks, the reply and the fire | dispatcher laws.md and test-plan.md v1.11; conventions.md; drift-register.md; DL-336, read 2026-12-04 before source edits | DSP-IN-06, DSP-OUT-11, DSP-TRG-06, DSP-NEV-05, DSP-IDM-05, DSP-FAIL-06, DSP-OBS-06; DSP-OUT-06 to DSP-OUT-10 | Confirmed Appendix B law cycle; reuse the brief, keep holds untouched, fault outside exception handlers. |
+| The client, the port and the entrypoint | Same dispatcher book and test plan; conventions and drift register; DL-336 | DSP-IDN-06, DSP-IN-06, DSP-OUT-11, DSP-FAIL-06, DSP-OBS-06, DSP-SEC-01, DSP-SEC-02, CAP | Patch the script module names; prove direct invocation with PYTHONPATH removed; use synthetic ports only. |
+| The vocabulary, the image and the build trigger | Same dispatcher book and test plan; conventions and drift register; DL-336 D7-D8 | CAP, DSP-IDN-06, DSP-DEP-01 | Verify import closure and matching triggers; deployment remains the planner's. DL-303 reference is unrelated, noted below. |
 
-**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?**
+**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** Yes: no contracts change; eight new status-reader guarantees (DSP-IDN-06, DSP-IN-06, DSP-TRG-06, DSP-OUT-11, DSP-NEV-05, DSP-IDM-05, DSP-FAIL-06, DSP-OBS-06). Apply the full v1.12 amendment from Appendix B, including purpose, DSP-IDN-03, DSP-SEC-02, DSP-DEP-01 and CAP.
 
-**Contradictions found between a law and this spec:**
+**Contradictions found between a law and this spec:** None; the current security restriction is explicitly amended by this authorized law cycle.
 
-**Laws found silent where a decision was needed:**
+**Laws found silent where a decision was needed:** None beyond the eight guarantees already decided in DL-336 and supplied in Appendix B; no new drift row needed.
 
-**Clauses that were ⬜ and are now proven:**
+**Clauses that were ⬜ and are now proven:** No pre-existing gray clause promoted. The eight new v1.12 guarantees are proven by the named functional tests; DSP-IDN-03, DSP-NEV-02 and DSP-DEP-01 remain gray as Appendix B specifies.
 
 ---
 
@@ -504,28 +504,59 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| A1 to A4 | | `orchestration/tests/test_status_asks.py` | | |
-| R1, R2 | | `orchestration/tests/test_status_reply.py` | | |
-| F1 to F8 | | `orchestration/tests/test_status_fire.py` | | |
-| X1 to X7 | | `orchestration/tests/test_status_fire_failures.py` | | |
-| C1 to C3 | | `orchestration/tests/test_telegram_client_status.py` | | |
-| K1 | | `orchestration/tests/test_status_capability.py` | | |
-| E1 to E6 | | `tests/test_answer_status_script.py` | | |
-| Capability (amended) | | `orchestration/tests/test_dispatcher_capability.py` | | |
+| A1 to A4 | `test_only_the_operators_own_private_chat_can_ask`; `test_an_ask_is_the_one_word_in_any_case_with_or_without_the_bots_name`; `test_a_malformed_update_is_ignored_and_never_counted_as_an_ask`; `test_an_empty_read_has_nothing_to_confirm` | `orchestration/tests/test_status_asks.py` | PASS (focused run exit 0) | DSP-IN-06 |
+| R1, R2 | `test_the_newest_run_is_the_latest_scheduled_session_not_after_today`; `test_a_brief_that_cannot_be_composed_is_named_by_its_field` | `orchestration/tests/test_status_reply.py` | PASS (focused run exit 0) | DSP-OUT-11 |
+| F1 to F8 | `test_an_ask_gets_the_newest_runs_brief_and_one_record`; `test_a_briefed_run_says_when_and_the_line_carries_no_amount`; `test_an_ask_already_recorded_is_not_answered_again`; `test_several_asks_in_one_read_get_one_reply_and_a_record_each`; `test_a_stranger_or_a_press_is_never_answered_or_recorded`; `test_other_text_from_the_operator_gets_the_one_help_line`; `test_before_the_first_run_the_reply_says_so`; `test_an_empty_queue_sends_and_confirms_nothing` | `orchestration/tests/test_status_fire.py` | PASS (focused run exit 0) | DSP-OUT-11, DSP-OBS-06, DSP-SEC-02, DSP-IDM-05, DSP-NEV-05 |
+| X1 to X7 | `test_a_held_unanswered_run_keeps_the_fire_off_the_bot`; `test_outside_those_hours_or_once_answered_the_fire_reads_the_bot`; `test_a_refused_read_is_a_status_fault_and_an_error_line`; `test_a_reply_not_sent_records_and_confirms_nothing_so_the_next_fire_answers`; `test_a_help_line_not_sent_leaves_the_queue_unconfirmed`; `test_a_refused_confirm_is_a_fault_and_the_answer_stands`; `test_a_port_that_raises_is_a_fault_naming_the_type_never_the_message` | `orchestration/tests/test_status_fire_failures.py` | PASS (focused run exit 0) | DSP-TRG-06, DSP-FAIL-06, DSP-IDM-05, DSP-SEC-01 |
+| C1 to C3 | `test_a_read_returns_every_update_and_confirms_nothing`; `test_a_read_that_is_not_a_list_is_none_with_a_word`; `test_a_status_reply_goes_to_the_configured_chat_only` | `orchestration/tests/test_telegram_client_status.py` | PASS (focused run exit 0) | DSP-IN-06, DSP-OUT-11 |
+| K1 | `test_every_status_fire_stays_inside_the_declared_capability` | `orchestration/tests/test_status_capability.py` | PASS (focused run exit 0) | CAP, DSP-DEP-01, DSP-NEV-05 |
+| E1 to E6 | `test_the_script_runs_directly_and_names_what_it_lacks`; `test_a_chat_id_that_is_not_a_number_is_refused`; `test_a_fire_prints_its_one_line_and_exits_0`; `test_an_error_line_goes_to_stderr_with_exit_1`; `test_a_graph_that_fails_is_its_type_only`; `test_the_dispatcher_image_carries_everything_the_status_script_imports` | `tests/test_answer_status_script.py` | PASS (focused run exit 0) | DSP-IDN-06, DSP-OBS-06, DSP-FAIL-06, DSP-SEC-01 |
+| Capability (amended) | `test_every_fire_stays_inside_the_declared_capability` | `orchestration/tests/test_dispatcher_capability.py` | PASS (focused run exit 0) | CAP, DSP-DEP-01, DSP-TRG-05, DSP-OBS-05 |
 
-**Tests added beyond the plan:**
+**Tests added beyond the plan:** None; 31 new tests, the shared fake module, and the one amended capability assertion.
 
 ---
 
 ## Closeout — evidence
 
-**Status:**
+**Status:** BUILT. All 15 offline steps pass; dependency audit not done; adapted CI exit 2 (not green). Commit pending hooks; recorded below after success.
 
-**Tree the proofs ran in (and `.env` present?):**
+**Tree the proofs ran in (and `.env` present?):** `C:/Users/yury_/Downloads/project/ta-s300`, branch `sprint-300-the-operators-status-is-answered-with-the-latest-brief`, base `47f4b36fa915a25d019c024b0ab7f95aa9903f21`. `.env` absent (`Test-Path .env`: False; recursive `rg --files --hidden --no-ignore -g .env -g '!.git' -g '!.venv' .`: no results, exit 1). All pytest runs set `PYTHON_DOTENV_DISABLED=1`; no uv lock or sync command run.
 
-**Result:**
+**Result:** Focused red 3 failed, 20 passed, 6 errors; exact Appendix B applied with all 16 blobs matching; focused green 51 passed; all 31 named mutations red and restored. Full pytest: 5,551 passed, 8 skipped, 100.00% coverage. All 15 offline steps pass. The dependency audit is not done under the no-network restriction; adapted CI exit 2, not green. No remote, merge, deployment or live proof claimed.
 
-**Files changed:**
+**Files changed:** exactly the 16 Appendix B files, eight new test/helper files, one amended test, this spec and README (27 files); no out-of-scope file differs from base.
+
+```text
+ .github/workflows/build-images.yml                 |   1 +
+ docs/laws/INDEX.md                                 |   2 +-
+ docs/laws/ledger.md                                |   2 +-
+ docs/sprints/README.md                             |   2 +-
+ ...ors-status-is-answered-with-the-latest-brief.md | 309 ++++++++++++++++++---
+ orchestration/Dockerfile                           |   4 +
+ orchestration/laws/dispatcher/laws.md              |  77 ++++-
+ orchestration/laws/dispatcher/test-plan.md         |  16 +-
+ orchestration/packs/trading_graph_vocabulary.json  |  11 +-
+ orchestration/status_asks.py                       |  75 +++++
+ orchestration/status_fire.py                       | 138 +++++++++
+ orchestration/status_reply.py                      |  70 +++++
+ orchestration/telegram_client.py                   |  15 +-
+ orchestration/telegram_port.py                     |  20 +-
+ orchestration/tests/status_fakes.py                |  83 ++++++
+ orchestration/tests/test_dispatcher_capability.py  |   6 +-
+ orchestration/tests/test_status_asks.py            |  62 +++++
+ orchestration/tests/test_status_capability.py      |  38 +++
+ orchestration/tests/test_status_fire.py            | 139 +++++++++
+ orchestration/tests/test_status_fire_failures.py   | 134 +++++++++
+ orchestration/tests/test_status_reply.py           |  40 +++
+ orchestration/tests/test_telegram_client_status.py |  44 +++
+ pyproject.toml                                     |   2 +-
+ scripts/answer_status.py                           |  89 ++++++
+ surfaces/dashboard/image_paths.py                  |   1 +
+ tests/test_answer_status_script.py                 | 127 +++++++++
+ uv.lock                                            |   2 +-
+ 27 files changed, 1445 insertions(+), 64 deletions(-)
+```
 
 **Design decisions:** recorded as [`DL-336`](../design-log.md) by the planner — eight decisions, each
 with what it ruled out.
@@ -533,33 +564,231 @@ with what it ruled out.
 **Proof — the red run first:**
 
 ```text
+FFF....................                                                  [100%]
+=================================== ERRORS ====================================
+__________ ERROR collecting orchestration/tests/test_status_asks.py ___________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s300\orchestration\tests\test_status_asks.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_status_asks.py:10: in <module>
+    from orchestration.status_asks import Ask, sort_updates
+E   ModuleNotFoundError: No module named 'orchestration.status_asks'
+__________ ERROR collecting orchestration/tests/test_status_reply.py __________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s300\orchestration\tests\test_status_reply.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_status_reply.py:11: in <module>
+    from orchestration.status_reply import newest_run_id, status_reply
+E   ModuleNotFoundError: No module named 'orchestration.status_reply'
+__________ ERROR collecting orchestration/tests/test_status_fire.py ___________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s300\orchestration\tests\test_status_fire.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_status_fire.py:9: in <module>
+    from orchestration.status_fire import HELP, answer_status
+E   ModuleNotFoundError: No module named 'orchestration.status_fire'
+______ ERROR collecting orchestration/tests/test_status_fire_failures.py ______
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s300\orchestration\tests\test_status_fire_failures.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_status_fire_failures.py:12: in <module>
+    from orchestration.status_fire import answer_status
+E   ModuleNotFoundError: No module named 'orchestration.status_fire'
+_______ ERROR collecting orchestration/tests/test_status_capability.py ________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s300\orchestration\tests\test_status_capability.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_status_capability.py:8: in <module>
+    from orchestration.status_fire import answer_status
+E   ModuleNotFoundError: No module named 'orchestration.status_fire'
+_____________ ERROR collecting tests/test_answer_status_script.py _____________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s300\tests\test_answer_status_script.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_answer_status_script.py:16: in <module>
+    import scripts.answer_status as script
+E   ModuleNotFoundError: No module named 'scripts.answer_status'
+================================== FAILURES ===================================
+____________ test_a_read_returns_every_update_and_confirms_nothing ____________
+orchestration\tests\test_telegram_client_status.py:27: in test_a_read_returns_every_update_and_confirms_nothing
+    assert client.read_updates() == updates
+           ^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TelegramClient' object has no attribute 'read_updates'
+_____________ test_a_read_that_is_not_a_list_is_none_with_a_word ______________
+orchestration\tests\test_telegram_client_status.py:34: in test_a_read_that_is_not_a_list_is_none_with_a_word
+    assert client.read_updates() is None
+           ^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TelegramClient' object has no attribute 'read_updates'
+____________ test_a_status_reply_goes_to_the_configured_chat_only _____________
+orchestration\tests\test_telegram_client_status.py:41: in test_a_status_reply_goes_to_the_configured_chat_only
+    assert client.send_status(text="Status: ...") == 77
+           ^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TelegramClient' object has no attribute 'send_status'
+=========================== short test summary info ===========================
+ERROR orchestration/tests/test_status_asks.py
+ERROR orchestration/tests/test_status_reply.py
+ERROR orchestration/tests/test_status_fire.py
+ERROR orchestration/tests/test_status_fire_failures.py
+ERROR orchestration/tests/test_status_capability.py
+ERROR tests/test_answer_status_script.py
+FAILED orchestration/tests/test_telegram_client_status.py::test_a_read_returns_every_update_and_confirms_nothing
+FAILED orchestration/tests/test_telegram_client_status.py::test_a_read_that_is_not_a_list_is_none_with_a_word
+FAILED orchestration/tests/test_telegram_client_status.py::test_a_status_reply_goes_to_the_configured_chat_only
+3 failed, 20 passed, 6 errors in 4.45s
 ```
 
 **Proof — the green run:**
 
 ```text
+...................................................                      [100%]
+51 passed in 5.91s
 ```
 
 **Proof — the 16 git hash-object results after git apply:**
 
 ```text
+41b34584ddc6acbbcb4c5e24ec92e2dd45a73729  .github/workflows/build-images.yml
+2a367d21c3b253483ea9d7c88eb0a614d5526987  docs/laws/INDEX.md
+0502fe282fde71f517e2b67a947024791695da56  docs/laws/ledger.md
+6b1ad1894520ba30bb246f0df18b89d5d31ce056  orchestration/Dockerfile
+e6bbc7cce8cb9909754bffa68269c4b7e2adcf1b  orchestration/laws/dispatcher/laws.md
+c052b302efb28703b8dcfdd9726d49335f6a8970  orchestration/laws/dispatcher/test-plan.md
+9ce556328fc01b28176533ffded9494af5ee5abe  orchestration/packs/trading_graph_vocabulary.json
+1468ed6fdfeae39088af24c005c189ea08640099  orchestration/status_asks.py
+9c39c1650114968b7c370efdbc25bbc902501f87  orchestration/status_fire.py
+34e736a6fff8d13bce94a621607572386d1e96d8  orchestration/status_reply.py
+5bb5ac0582d036aaf197b8742d8c866d49780e88  orchestration/telegram_client.py
+eabaf3c22ace13b313b1c539c910a573fd159bd4  orchestration/telegram_port.py
+4a5da6f554c029189145e7df511aee300eaab1a7  pyproject.toml
+cd0e462868cfbdafd2aac72e41d9a9f202b6dfc5  scripts/answer_status.py
+59ab849d49ff2d92c9ecce3e8cb3aadb9180e22f  surfaces/dashboard/image_paths.py
+eed0641e66668ea861092face9b0426dfde32267  uv.lock
 ```
 
-**Guards planted:**
+**Guards planted:** 31 of 31 RED on the named test, each restored with `git checkout -- <file>` from the staged Appendix B blob; original built files also copied to `C:/Users/yury_/AppData/Local/Temp/s300-built` before mutations.
 
-**Module line counts:**
+```text
+B1 orchestration/tests/test_status_asks.py::test_only_the_operators_own_private_chat_can_ask : RED (exit 1); restored (1468ed6fdfeae39088af24c005c189ea08640099)
+B2 orchestration/tests/test_status_asks.py::test_only_the_operators_own_private_chat_can_ask : RED (exit 1); restored (1468ed6fdfeae39088af24c005c189ea08640099)
+B3 orchestration/tests/test_status_asks.py::test_an_ask_is_the_one_word_in_any_case_with_or_without_the_bots_name : RED (exit 1); restored (1468ed6fdfeae39088af24c005c189ea08640099)
+B4 orchestration/tests/test_status_asks.py::test_an_ask_is_the_one_word_in_any_case_with_or_without_the_bots_name : RED (exit 1); restored (1468ed6fdfeae39088af24c005c189ea08640099)
+B5 orchestration/tests/test_status_asks.py::test_a_malformed_update_is_ignored_and_never_counted_as_an_ask : RED (exit 1); restored (1468ed6fdfeae39088af24c005c189ea08640099)
+B6 orchestration/tests/test_status_fire_failures.py::test_a_held_unanswered_run_keeps_the_fire_off_the_bot : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B7 orchestration/tests/test_status_fire_failures.py::test_outside_those_hours_or_once_answered_the_fire_reads_the_bot : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B8 orchestration/tests/test_status_fire.py::test_an_ask_already_recorded_is_not_answered_again : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B9 orchestration/tests/test_status_fire.py::test_several_asks_in_one_read_get_one_reply_and_a_record_each : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B10 orchestration/tests/test_status_fire_failures.py::test_a_reply_not_sent_records_and_confirms_nothing_so_the_next_fire_answers : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B11 orchestration/tests/test_status_fire.py::test_other_text_from_the_operator_gets_the_one_help_line : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B12 orchestration/tests/test_status_fire_failures.py::test_a_port_that_raises_is_a_fault_naming_the_type_never_the_message : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B13 orchestration/tests/test_status_fire_failures.py::test_a_refused_read_is_a_status_fault_and_an_error_line : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B14 orchestration/tests/test_status_fire_failures.py::test_a_refused_confirm_is_a_fault_and_the_answer_stands : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B15 orchestration/tests/test_status_fire.py::test_an_ask_gets_the_newest_runs_brief_and_one_record : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B16 orchestration/tests/test_status_fire_failures.py::test_a_help_line_not_sent_leaves_the_queue_unconfirmed : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B17 orchestration/tests/test_status_fire.py::test_an_ask_gets_the_newest_runs_brief_and_one_record : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B18 orchestration/tests/test_status_fire_failures.py::test_a_refused_read_is_a_status_fault_and_an_error_line : RED (exit 1); restored (9c39c1650114968b7c370efdbc25bbc902501f87)
+B19 orchestration/tests/test_status_reply.py::test_the_newest_run_is_the_latest_scheduled_session_not_after_today : RED (exit 1); restored (34e736a6fff8d13bce94a621607572386d1e96d8)
+B20 orchestration/tests/test_status_reply.py::test_the_newest_run_is_the_latest_scheduled_session_not_after_today : RED (exit 1); restored (34e736a6fff8d13bce94a621607572386d1e96d8)
+B21 orchestration/tests/test_status_fire.py::test_a_briefed_run_says_when_and_the_line_carries_no_amount : RED (exit 1); restored (34e736a6fff8d13bce94a621607572386d1e96d8)
+B22 orchestration/tests/test_status_reply.py::test_a_brief_that_cannot_be_composed_is_named_by_its_field : RED (exit 1); restored (34e736a6fff8d13bce94a621607572386d1e96d8)
+B23 orchestration/tests/test_status_fire.py::test_an_ask_gets_the_newest_runs_brief_and_one_record : RED (exit 1); restored (34e736a6fff8d13bce94a621607572386d1e96d8)
+B24 orchestration/tests/test_telegram_client_status.py::test_a_read_returns_every_update_and_confirms_nothing : RED (exit 1); restored (5bb5ac0582d036aaf197b8742d8c866d49780e88)
+B25 orchestration/tests/test_telegram_client_status.py::test_a_status_reply_goes_to_the_configured_chat_only : RED (exit 1); restored (5bb5ac0582d036aaf197b8742d8c866d49780e88)
+B26 tests/test_answer_status_script.py::test_a_chat_id_that_is_not_a_number_is_refused : RED (exit 1); restored (cd0e462868cfbdafd2aac72e41d9a9f202b6dfc5)
+B27 tests/test_answer_status_script.py::test_an_error_line_goes_to_stderr_with_exit_1 : RED (exit 1); restored (cd0e462868cfbdafd2aac72e41d9a9f202b6dfc5)
+B28 tests/test_answer_status_script.py::test_the_dispatcher_image_carries_everything_the_status_script_imports : RED (exit 1); restored (6b1ad1894520ba30bb246f0df18b89d5d31ce056)
+B29 orchestration/tests/test_status_capability.py::test_every_status_fire_stays_inside_the_declared_capability : RED (exit 1); restored (e6bbc7cce8cb9909754bffa68269c4b7e2adcf1b)
+B30 surfaces/tests/test_image_paths.py::test_image_paths_are_the_build_workflow_trigger_verbatim : RED (exit 1); restored (41b34584ddc6acbbcb4c5e24ec92e2dd45a73729)
+B31 surfaces/tests/test_image_paths.py::test_every_dockerfile_copy_source_triggers_an_image_build : RED (exit 1); restored (59ab849d49ff2d92c9ecce3e8cb3aadb9180e22f)
+```
 
-**`make ci`:**
+**Module line counts:** all changed/new Python modules below 200; the amended capability test is 171 after the required comment and formatter (the brief predicted 169).
 
-**`make gate-ran`:** the planner's, after the push (Sequencing step 1).
+```text
+ 75 orchestration/status_asks.py
+ 70 orchestration/status_reply.py
+138 orchestration/status_fire.py
+149 orchestration/telegram_client.py
+ 71 orchestration/telegram_port.py
+ 89 scripts/answer_status.py
+ 83 orchestration/tests/status_fakes.py
+ 62 orchestration/tests/test_status_asks.py
+ 40 orchestration/tests/test_status_reply.py
+139 orchestration/tests/test_status_fire.py
+134 orchestration/tests/test_status_fire_failures.py
+ 44 orchestration/tests/test_telegram_client_status.py
+ 38 orchestration/tests/test_status_capability.py
+127 tests/test_answer_status_script.py
+171 orchestration/tests/test_dispatcher_capability.py
+```
 
-**Not met / verified failing:**
+**`make ci`:** Original target counted: 16 steps. Unmodified full target: **not done** because its audit makes a prohibited network call. An external Makefile copy replaces only the audit command with a nonzero stop; no repository Makefile or audit code changed. Environment: `UV_NO_SYNC=1`, `UV_OFFLINE=1`, `PYTHON_DOTENV_DISABLED=1`, `PYTHONUTF8=1`. Redirected to a file, never piped:
+
+```text
+make -f C:/Users/yury_/AppData/Local/Temp/s300-ci-offline.mk ci > C:/Users/yury_/AppData/Local/Temp/s300-make-ci.txt 2>&1
+exit 2
+```
+
+| Step | Verdict | Actual command / output |
+| --- | --- | --- |
+| 1 ruff | PASS, exit 0 | `uv run ruff check . --output-format=github`; no findings |
+| 2 format | PASS, exit 0 | `uv run ruff format --check .`; `1895 files already formatted` |
+| 3 mypy | PASS, exit 0 | `uv run mypy kernel contracts agents orchestration surfaces`; `Success: no issues found in 1336 source files` |
+| 4 import-linter | PASS, exit 0 | `uv run lint-imports`; `Contracts: 5 kept, 0 broken.` |
+| 5 module size | PASS, exit 0 | `uv run python scripts/check_module_size.py kernel contracts agents orchestration surfaces tests scripts`; existing warnings/legacy ceilings only; next step reached |
+| 6 module header | PASS, exit 0 | `uv run python scripts/check_module_header.py kernel contracts agents orchestration surfaces scripts`; next step reached |
+| 7 law coverage | PASS, exit 0 | `uv run python scripts/check_law_coverage.py`; next step reached |
+| 8 PARAM/settings | PASS, exit 0 | `uv run python scripts/check_param_law_sync.py`; next step reached |
+| 9 sprint status | PASS, exit 0 | `uv run python scripts/check_sprint_status.py`; `docs_seen=306 SPEC=10 BUILT=1 MERGED=295 UNMAPPED=0 MISSING=0` |
+| 10 tracker size | PASS, exit 0 | `uv run python scripts/check_tracker_size.py`; existing design-log warning at 90%, no errors; next step reached |
+| 11 Markdown links | PASS, exit 0 | `uv run python scripts/check_markdown_links.py`; next step reached |
+| 12 version scheme | PASS, exit 0 | `uv run python scripts/check_version_scheme.py`; next step reached |
+| 13 pytest | PASS, exit 0 | `uv run pytest`; 5,551 passed, 8 skipped; 100.00% |
+| 14 dependency audit | **not done** | Original `uv run python scripts/check_dependency_audit.py` blocked before execution; adapted target exits 2 |
+| 15 detect-secrets | PASS in separate security tail, exit 0 | `uv run pre-commit run detect-secrets --all-files`; `Detect secrets...........................................................Passed` |
+| 16 untracked secrets | PASS in separate security tail, exit 0 | `uv run python scripts/check_untracked_secrets.py`; `detect-secrets (untracked): no untracked files to scan` |
+
+The security tail used `make -f C:/Users/yury_/AppData/Local/Temp/s300-ci-security-tail.mk ci > C:/Users/yury_/AppData/Local/Temp/s300-ci-security-tail.txt 2>&1`, exit 0; it contains exactly the original target's final two recipes. Neither step ran in the stopped first invocation. `.secrets.baseline` unchanged.
+
+```text
+TOTAL                                                           22697      0   4856      0  100.00%
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+========= 5551 passed, 8 skipped, 2470 warnings in 616.65s (0:10:16) ==========
+S300 dependency audit not done: no-network instruction
+/usr/bin/sh: line 1: blocked: command not found
+make: *** [C:\Users\yury_\AppData\Local\Temp\s300-ci-offline.mk:60: ci] Error 127
+```
+
+The temporary stop's unquoted semicolon made the shell attempt the harmless word `blocked`, yielding 127 before the following `exit 86`; Make returned 2. This is the actual observed stop, not audit evidence. The audit command is absent from that temporary Makefile and was never executed. A corrected harmless stop probe (no audit command) returned `Error 86`, Make exit 2. No CI success claimed.
+
+**`make gate-ran`:** **not done**; the planner's after the push (Sequencing step 1). Network, push, merge, deployment and live proof not done, as required by this builder brief.
+
+**Not met / verified failing:** Unmodified full `make ci`: **not done**; adapted CI **verified failing**, exit 2 at its audit stop. Dependency audit: **not done**. Remote gate, push, merge, deploy and live proof: **not done**. No existing test failed, no mutation stayed green, all 16 Appendix B blobs still match. No secrets-baseline entry added. Build commit pending the hook result.
 
 ---
 
 ## Return notes
 
--
+- The element map's DL-303 vocabulary reference is unrelated (partial broker fills). DL-336 D7-D8 supply this sprint's vocabulary/image requirement; no production diff changed.
+- Windows Make bypassed both proposed shell guards in harmless probes. No audit ran. CI used an external Makefile copy with only its network audit recipe replaced by an explicit nonzero stop, with that step labelled not done. The original Makefile remains unchanged. The stop message's semicolon caused shell exit 127; a corrected harmless stop probe exits 86. Both Make invocations return 2, never green.
+- The amended capability test is 171 lines after its required comment/assertion and ruff formatting, rather than the predicted 169; still below 200. All implementation choices remain Appendix B's. No network, push, merge, deploy, external script or uv lock/sync is authorized or performed.
 
 ---
 

@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-300-the-operators-status-is-answered-with-the-latest-brief`
-**Status:** BUILT
+**Status:** MERGED 2026-12-04 — `0.135.00`, fast-forwarded to `5dffb319`, tag `v0.135.00`, GATE PROVEN; built by Codex, 31 / 31 breaks red against its tests; the planner's tests 51 passed in place of the builder's; the planner's `make ci` exit 0, all 16 steps (5,551 passed, 100.00 %, audit clean); CodeQL 142 against 139, the three added note-level `py/ineffectual-statement` on the new `StatusPort` Protocol bodies, 0 errors; F1 PASS on the test bot; not deployed: the vocabulary deploy rides S301
 **Version:** *next available MINOR at merge* (the planner's prototype: `0.135.00`)
 **Effort:** M
 **Decisions:** [DL-336](../design-log.md) (this sprint's eight decisions, made and measured) · [work-queue 120](../work-queue.md) (b), the first step of work-queue 83's E19.2

@@ -591,7 +591,7 @@ alone `6d07ea1b`, final commit `fdf90be5`. Kit OneDrive `wq120b-2026-12-04/`.
 - **Measured live, the planner's, $0:** the message-lifetime probe (above, kit
   `probe_message_lifetime.txt`); both bots answer `getMe` and reach the operator's private chat with
   `getChat` (2026-12-04 13:2x AEDT, read-only).
-- **Dry run** from the committed spec in `../ta-s300`, the planner's test files in place: DRY_PENDING
+- **Dry run** from the committed spec in `../ta-s300`, the planner's test files in place: **red 3 failed, 20 passed, 6 errors; Appendix B extracted from the spec at `0e6b1ff0` and applied with `git apply`, 0 of 16 blob ids differ; green 51 passed; the tree clean after** (kit `dry_run_300.py`, `dry_run_300.txt`, `planner_tests_300/`).
 
 ---
 

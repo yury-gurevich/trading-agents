@@ -16,10 +16,11 @@ healthy-idle from broken.
    ```bash
    az containerapp list -g trading-agents --query "[].{n:name, img:properties.template.containers[0].image}" -o table
    az containerapp job show -n dispatcher-cron -g trading-agents --query "properties.template.containers[0].image" -o tsv
+   az containerapp job show -n status-cron -g trading-agents --query "properties.template.containers[0].image" -o tsv
    gh run list --workflow build-images.yml --limit 5
    ```
 
-   **Expect 16 apps + the job.** The roster is `master` plus the 15 keys of `$AGENTS` in
+   **Expect 16 apps + two jobs** (`dispatcher-cron`, and `status-cron` since S301). The roster is `master` plus the 15 keys of `$AGENTS` in
    `infra/deploy-agents.ps1` — 17 deploy targets built from 15 images (the deliberator runs
    three apps from one image). A short count is a missing app, not an idle one.
 
@@ -30,7 +31,9 @@ healthy-idle from broken.
    Treat `unverified` as missing evidence, not as current and not as an outage.
 
 2. **Job cadence:** `az containerapp job execution list -g trading-agents -n dispatcher-cron -o table`
-   — one `Succeeded` per trading day at 22:30 UTC.
+   — one `Succeeded` per trading day at 22:30 UTC. `status-cron`: one execution every five
+   minutes (`:02`, `:07`, …), each `Succeeded`; a `Failed` one is a status `Fault` in the graph
+   with its word, and the container sensor tells it at the next nightly fire.
 
 3. **Scale windows:** replicas must be 0 outside the wake window and 1 inside: weekdays, 22:30–23:30 UTC, the master from 22:00 (DL-294 amendment 1). Outside the
    window, `az containerapp replica list` returning empty is **healthy**, not down.

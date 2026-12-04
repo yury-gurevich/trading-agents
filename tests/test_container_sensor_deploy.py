@@ -44,7 +44,10 @@ def test_a30_sensor_identity_role_and_workspace_are_exact() -> None:
         for word in ("secret", "password", "client-id", "management.azure.com")
     )
     assert '--set-env-vars "$SENSOR_ENV=$($ws.customerId)"' in sensor
-    assert '$vocabOk = ($state -eq "Succeeded") -and (Set-JobVocabulary)' in sensor
+    assert (
+        '$vocabOk = ($state -eq "Succeeded") -and (Set-JobVocabulary $DISPATCHER_JOB)'
+        in sensor
+    )
     assert "if (-not $ws) { Bot; return $false }" in sensor
     assert "if (-not $principal) { Bot; return $false }" in sensor
     assert 'return ($held -eq "1") -and $vocabOk' in sensor

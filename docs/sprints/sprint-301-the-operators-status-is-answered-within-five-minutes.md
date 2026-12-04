@@ -336,15 +336,17 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| The status job in the deploy script | | | |
-| The env guard, the vocabulary and flip steps, `down`, the action | | | |
-| The docs that count jobs | | | |
+| The status job in the deploy script | Dispatcher laws v1.12 and test-plan, whole; conventions, whole; drift register, whole; DL-337 | DSP-TRG-06, DSP-TRG-07, DSP-SEC-01, DSP-SEC-04 | No; apply the prescribed v1.13 amendment, keeping the listening dispatcher untouched. |
+| The env guard, the vocabulary and flip steps, `down`, the action | Same whole law files and DL-337, read before this record | DSP-DEP-01, DSP-DEP-02, DSP-SEC-04; sensor DSP-TRG-04 and DSP-SEC-03 unchanged | No; use function-local assertions and preserve dispatcher calls except the vocabulary argument. |
+| The docs that count jobs | No agent law required; Appendix B and DL-337 read | Documentation only | No; apply the exact diff. |
 
 **Law-cycle question — does this sprint change `contracts/` or add a new guarantee?**
 
-**Contradictions found between a law and this spec:**
+Yes: DSP-TRG-07, DSP-SEC-04 and DSP-DEP-02 add three guarantees; no contracts change. Appendix B supplies the full v1.13 law cycle. Record written before test or production changes, base `836790773ee896a3b462ee9f3d786540979f518f`, requested branch and tree confirmed, no `.env`.
 
-**Laws found silent where a decision was needed:**
+**Contradictions found between a law and this spec:** None found.
+
+**Laws found silent where a decision was needed:** None beyond the three guarantees already decided in DL-337 and supplied in Appendix B.
 
 **Clauses that were ⬜ and are now proven:**
 

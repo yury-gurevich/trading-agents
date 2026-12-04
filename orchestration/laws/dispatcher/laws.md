@@ -1,6 +1,6 @@
 # `Dispatcher` — Laws
 
-**Prefix:** `DSP` · **status:** LOCKED v1.12 · **Owner:** Yury Gurevich
+**Prefix:** `DSP` · **status:** LOCKED v1.13 · **Owner:** Yury Gurevich
 
 > Decide whether the scheduled daily graph-pull run is placed, skipped, held, or placed in degraded posture,
 > brief the operator once on each run it placed, tell the operator when a container of the
@@ -106,6 +106,11 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   date is held with no effective answer and the time is 22:00 to 23:59 UTC, the hours a dispatcher
   fire can listen (`DSP-TRG-05`): a second reader of the bot ends one of the two with 409, and a
   status read confirms past a press. Such a fire prints that it skipped.
+- **DSP-TRG-07** — Status fires are the Container Apps job `status-cron` on the dispatcher's image,
+  running `python scripts/answer_status.py` on the cron `2-59/5 * * * *` UTC, the deploy script's
+  `$STATUS_CRON`: every five minutes, all day, two minutes off the dispatcher's ten-minute ticks (the
+  operator, 2026-12-04, DL-337). One replica a fire, no retry, and at most 240 seconds, so a fire has
+  ended before the next one starts and two status fires never read the bot at once.
 
 ## Outputs (`OUT`)
 
@@ -286,6 +291,10 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   32 or more token characters and amounts masked, and cut to 160 characters. A printed line, a fault
   and a read record name a failure by its error type and a status word, never a reply body, a query or
   a token. Only a replica name that matches the platform's naming rule is put into a query.
+- **DSP-SEC-04** — The status job holds the dispatcher's graph credential and the operator's bot and
+  nothing else: no Service Bus connection, no managed identity, no workspace id (DL-337). It
+  connects as the dispatcher's Postgres role, so the role flip that moves the dispatcher job's
+  credential moves the status job's in the same step.
 
 ## Dependencies (`DEP`)
 
@@ -298,6 +307,12 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   verdict. The sensor depends on the job's managed-identity endpoint and the log
   workspace's query API. The status reader depends on the graph store, the UTC clock and the
   operator's bot through the injected port.
+- **DSP-DEP-02** — Every deploy path that makes or changes the dispatcher job keeps the status job
+  (`infra/deploy-agents.ps1`, DL-337): a full `up` creates or updates it after the dispatcher job,
+  reading its state back from the job; `vocabulary` sets its graph vocabulary and fails if that
+  fails; `postgres-flip` sets its credential; the env guard refuses an `up` that would drop a key set
+  on it by hand, and reads a target that does not exist yet as holding no keys; `down` deletes it.
+  The action `status-job` creates or updates it alone, without a full `up`.
 
 ## Observability & audit (`OBS`)
 
@@ -460,3 +475,7 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   `DSP-TRG-06`, `DSP-OUT-11`, `DSP-NEV-05`, `DSP-IDM-05`, `DSP-FAIL-06` and `DSP-OBS-06`; the
   purpose line, `DSP-IDN-03`'s scope sentence, `DSP-SEC-02`, `DSP-DEP-01` and `CAP`
   (`StatusRequest`; `read_updates`, `send_status`) amended. 51 / 54 → 59 / 62.
+- v1.13 — S301 (DL-337, work-queue 120 (b)): the status reader's job. Measured 2026-12-04: Azure
+  accepts the cron `2-59/5 * * * *` (a probe job, read back and deleted); `dispatcher-cron` cost
+  A$0.17 in November for about 250 fires of 0.5 vCPU and 1 GiB. New `DSP-TRG-07`, `DSP-SEC-04` and
+  `DSP-DEP-02`. 59 / 62 → 62 / 65.

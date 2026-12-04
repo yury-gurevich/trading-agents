@@ -117,7 +117,7 @@ preserve env vars, secrets, and KEDA scale rules — verified then.
    apps you do retag all report `Succeeded`. Reconcile the inventory against the pairs below and
    **add any app that is missing** before running step 4.
 
-4. **Retag every app + the job** (image-only update):
+4. **Retag every app + both jobs** (image-only update):
 
    ```bash
    # app name : image suffix — portfolio-manager maps to portfolio_manager,
@@ -132,9 +132,15 @@ preserve env vars, secrets, and KEDA scale rules — verified then.
        --image "ghcr.io/yury-gurevich/trading-agents-${pair##*:}:<tag>" \
        --query properties.provisioningState -o tsv
    done
-   az containerapp job update -n dispatcher-cron -g trading-agents \
-     --image "ghcr.io/yury-gurevich/trading-agents-dispatcher:<tag>"
+   for job in dispatcher-cron status-cron; do
+     az containerapp job update -n "$job" -g trading-agents \
+       --image "ghcr.io/yury-gurevich/trading-agents-dispatcher:<tag>" \
+       --query properties.provisioningState -o tsv
+   done
    ```
+
+   Both jobs run the dispatcher's image; `status-cron` answers the operator's `/status`
+   (DL-337). An image-only update keeps its command, cron and timeout.
 
    Every update must return `Succeeded`.
 
@@ -146,6 +152,7 @@ preserve env vars, secrets, and KEDA scale rules — verified then.
    az containerapp list -g trading-agents --query "[].properties.provisioningState" -o tsv | sort | uniq -c
    az containerapp list -g trading-agents --query "[].{name:name,min:properties.template.scale.minReplicas,rules:length(properties.template.scale.rules)}" -o tsv
    az containerapp job show -n dispatcher-cron -g trading-agents --query "{image:properties.template.containers[0].image,cron:properties.configuration.scheduleTriggerConfig.cronExpression}" -o tsv
+   az containerapp job show -n status-cron -g trading-agents --query "{image:properties.template.containers[0].image,cron:properties.configuration.scheduleTriggerConfig.cronExpression,args:properties.template.containers[0].args}" -o tsv
    ```
 
    Check the KEDA rules across **all** apps, not one sampled app — an image-only update is

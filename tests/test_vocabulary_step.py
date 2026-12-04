@@ -49,7 +49,7 @@ def test_the_step_sets_every_app_and_the_job_and_reads_each_back() -> None:
     assert "containerapp" not in body
     assert body.index("Set-AppVocabulary") < body.index("Set-JobVocabulary")
     assert "Get-AppState $name" in _function("Set-AppVocabulary")
-    assert "Get-JobState $DISPATCHER_JOB" in _function("Set-JobVocabulary")
+    assert "Get-JobState $job" in _function("Set-JobVocabulary")
 
 
 def test_the_agent_list_holds_the_fifteen_agent_apps() -> None:

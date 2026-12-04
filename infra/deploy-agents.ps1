@@ -2,7 +2,8 @@
 #
 #   pwsh infra/deploy-agents.ps1 preflight   # just the readiness checks
 #   pwsh infra/deploy-agents.ps1 up -Tag s103 # preflight → schema → master → 15 agents + cron job
-#   pwsh infra/deploy-agents.ps1 down         # delete apps + dispatcher job
+#   pwsh infra/deploy-agents.ps1 down         # delete apps + both jobs
+#   pwsh infra/deploy-agents.ps1 status-job -Tag s301 # the /status job alone (DL-337)
 #   pwsh infra/deploy-agents.ps1 sensor       # the job's identity + workspace read (DL-301)
 #
 # Operator tunables and the dispatcher cron come from the pack
@@ -15,7 +16,7 @@
 # POSTGRES_DSN is the schema/admin DSN; fleet roles use per-target DSNs.
 
 param(
-  [ValidateSet('preflight', 'up', 'postgres-flip', 'servicebus-flip', 'sensor', 'llm-candidates', 'vocabulary', 'down')]
+  [ValidateSet('preflight', 'up', 'postgres-flip', 'servicebus-flip', 'sensor', 'llm-candidates', 'vocabulary', 'status-job', 'down')]
   [string]$Action = 'preflight',
   [string]$Tag = 'latest',
   # DL-294 amendment 1: one readiness check, at the wake, before the 22:30 UTC dispatch.
@@ -41,6 +42,13 @@ $ENV_NAME = "trading-agents-env"
 $REGISTRY = "ghcr.io"
 $OWNER = "yury-gurevich"
 $DISPATCHER_JOB = "dispatcher-cron"
+# DL-337: the operator's /status, answered on the dispatcher's image. A fire ends
+# well before the next tick, so two never read the bot at once.
+# Every five minutes, all day, two off the dispatcher's ticks (the operator). Not in the
+# tunables pack: a pack edit marks every replayed session before it unclean (DL-337).
+$STATUS_JOB = "status-cron"
+$STATUS_CRON = "2-59/5 * * * *"
+$STATUS_TIMEOUT_SECONDS = 240
 $POSTGRES_APP_SECRET = "postgres-dsn" # pragma: allowlist secret
 $SERVICEBUS_APP_SECRET = "servicebus-connection-string" # pragma: allowlist secret
 $SERVICEBUS_BUNDLE_SECRET = "servicebus-connection-strings" # pragma: allowlist secret
@@ -501,7 +509,8 @@ function Assert-EnvPreserved($name, [string[]]$liveNames, [string[]]$plannedName
   # GRAPH_VOCABULARY_B64 is set by its own narrow call after create (DL-85), so
   # it is planned even though it never appears in the create line.
   $planned = @($plannedNames) + @("GRAPH_VOCABULARY_B64")
-  $dropped = @($liveNames | Where-Object { $planned -notcontains $_ -and $DropEnv -notcontains $_ })
+  # A target not yet created reads as no names; piped, that $null is one item (DL-337).
+  $dropped = @($liveNames | Where-Object { $_ -and $planned -notcontains $_ -and $DropEnv -notcontains $_ })
   $label = "$name env preserved"
   if ($dropped.Count -gt 0) {
     $label = "$name would DROP: $($dropped -join ', ') — add to the tunables pack, or pass -DropEnv"
@@ -523,6 +532,8 @@ function Assert-FleetEnvPreserved {
   $dispatcherPlanned = @("POSTGRES_DSN", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", $SENSOR_ENV) +
   @((Get-ServiceBusConfig "dispatcher").envVars | ForEach-Object { ($_ -split "=", 2)[0] })
   $ok = (Assert-EnvPreserved $DISPATCHER_JOB (Get-LiveJobEnvNames $DISPATCHER_JOB) $dispatcherPlanned) -and $ok
+  $statusPlanned = @("POSTGRES_DSN", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
+  $ok = (Assert-EnvPreserved $STATUS_JOB (Get-LiveJobEnvNames $STATUS_JOB) $statusPlanned) -and $ok
   Bot
   return $ok
 }
@@ -559,7 +570,7 @@ function Deploy-DispatcherJob($ghcr, $graph, $serviceBus) {
       --replica-timeout 1800 --replica-retry-limit 0 --parallelism 1 `
       --replica-completion-count 1 --set-env-vars $envv `
       --query properties.provisioningState -o tsv 2>$null
-    $vocabOk = ($state -eq "Succeeded") -and (Set-JobVocabulary)
+    $vocabOk = ($state -eq "Succeeded") -and (Set-JobVocabulary $DISPATCHER_JOB)
     Check ($secretOk -and $state -eq "Succeeded" -and $vocabOk) "$DISPATCHER_JOB updated ($cron UTC)"
   }
   else {
@@ -571,10 +582,60 @@ function Deploy-DispatcherJob($ghcr, $graph, $serviceBus) {
       --replica-retry-limit 0 --parallelism 1 --replica-completion-count 1 `
       --cpu 0.5 --memory 1.0Gi --secrets $secrets --env-vars $envv `
       --query properties.provisioningState -o tsv 2>$null
-    $vocabOk = ($state -eq "Succeeded") -and (Set-JobVocabulary)
+    $vocabOk = ($state -eq "Succeeded") -and (Set-JobVocabulary $DISPATCHER_JOB)
     Check ($state -eq "Succeeded" -and $vocabOk) "$DISPATCHER_JOB created ($cron UTC)"
   }
   Bot
+}
+
+function Deploy-StatusJob($ghcr, $graph) {
+  # DL-337: one status fire every five minutes, all day. The graph and the bot only:
+  # no Service Bus, no sensor identity. Command and timeout are set on create and on
+  # every update, so a job left on the dispatcher's command is put right.
+  Top "DEPLOY STATUS JOB"
+  $cron = $STATUS_CRON
+  $telegram = Get-TelegramConfig
+  $envv = @($graph.envVars) + @($telegram.envVars)
+  $secrets = @($graph.secrets) + @($telegram.secrets)
+  $image = "$REGISTRY/$OWNER/trading-agents-dispatcher:$Tag"
+  $run = @(
+    "--cron-expression", $cron, "--image", $image,
+    "--replica-timeout", "$STATUS_TIMEOUT_SECONDS", "--replica-retry-limit", "0",
+    "--parallelism", "1", "--replica-completion-count", "1",
+    "--command", "python", "--args", "scripts/answer_status.py",
+    "--query", "properties.provisioningState", "-o", "tsv"
+  )
+  $exists = az containerapp job show --name $STATUS_JOB --resource-group $RG `
+    --subscription $SUB --query name -o tsv 2>$null
+  if ($exists) {
+    $secretOk = $null -ne (Invoke-Az (@(
+          "containerapp", "job", "secret", "set", "--name", $STATUS_JOB,
+          "--resource-group", $RG, "--subscription", $SUB, "--secrets"
+        ) + $secrets + @("--query", "[0].name", "-o", "tsv")))
+    $state = Invoke-Az (@(
+        "containerapp", "job", "update", "--name", $STATUS_JOB, "--resource-group", $RG,
+        "--subscription", $SUB, "--set-env-vars"
+      ) + $envv + $run)
+    $verb = "updated"
+  }
+  else {
+    $secretOk = $true
+    $state = Invoke-Az (@(
+        "containerapp", "job", "create", "--name", $STATUS_JOB, "--resource-group", $RG,
+        "--environment", $ENV_NAME, "--subscription", $SUB, "--trigger-type", "Schedule",
+        "--registry-server", $REGISTRY, "--registry-username", $ghcr.username,
+        "--registry-password", $ghcr.pat, "--cpu", "0.5", "--memory", "1.0Gi",
+        "--secrets"
+      ) + $secrets + @("--env-vars") + $envv + $run)
+    $verb = "created"
+  }
+  # The state comes from the resource, not from the deploying call's stream (row Q).
+  $jobOk = ($null -ne $state) -and ((Get-JobState $STATUS_JOB) -eq "Succeeded")
+  $vocabOk = $jobOk -and (Set-JobVocabulary $STATUS_JOB)
+  $ok = $secretOk -and $jobOk -and $vocabOk
+  Check $ok "$STATUS_JOB $verb ($cron UTC)"
+  Bot
+  return $ok
 }
 
 # ── Preflight ─────────────────────────────────────────────────────────────────
@@ -723,15 +784,15 @@ function Set-AppVocabulary($name) {
   return (Get-AppState $name) -eq "Succeeded"
 }
 
-function Set-JobVocabulary {
+function Set-JobVocabulary([string]$job) {
   $state = Invoke-Az @(
-    "containerapp", "job", "update", "--name", $DISPATCHER_JOB,
+    "containerapp", "job", "update", "--name", $job,
     "--resource-group", $RG, "--subscription", $SUB,
     "--set-env-vars", (Get-VocabularyEnv),
     "--query", "properties.provisioningState", "-o", "tsv"
   )
   if ($null -eq $state) { return $false }
-  return (Get-JobState $DISPATCHER_JOB) -eq "Succeeded"
+  return (Get-JobState $job) -eq "Succeeded"
 }
 
 function Enable-ContainerSensor {
@@ -763,7 +824,7 @@ function Enable-ContainerSensor {
     --subscription $SUB --set-env-vars "$SENSOR_ENV=$($ws.customerId)" `
     --query properties.provisioningState -o tsv 2>$null
   Check ($state -eq "Succeeded") "$SENSOR_ENV set on $DISPATCHER_JOB"
-  $vocabOk = ($state -eq "Succeeded") -and (Set-JobVocabulary)
+  $vocabOk = ($state -eq "Succeeded") -and (Set-JobVocabulary $DISPATCHER_JOB)
   Check $vocabOk "graph vocabulary on $DISPATCHER_JOB"
   Bot
   return ($held -eq "1") -and $vocabOk
@@ -781,10 +842,12 @@ function Enable-Vocabulary {
     Check $appOk "graph vocabulary on $name"
     $ok = $ok -and $appOk
   }
-  $jobOk = Set-JobVocabulary
+  $jobOk = Set-JobVocabulary $DISPATCHER_JOB
   Check $jobOk "graph vocabulary on $DISPATCHER_JOB"
+  $statusOk = Set-JobVocabulary $STATUS_JOB
+  Check $statusOk "graph vocabulary on $STATUS_JOB"
   Bot
-  return $ok -and $jobOk
+  return $ok -and $jobOk -and $statusOk
 }
 
 function Enable-LlmCandidates {
@@ -907,6 +970,7 @@ function Up {
   }
   Bot
   Deploy-DispatcherJob $ghcr (Get-GraphConfig "dispatcher") (Get-ServiceBusConfig "dispatcher")
+  Deploy-StatusJob $ghcr (Get-GraphConfig "dispatcher") | Out-Null
   # A full `up` keeps the sensor's identity, role and workspace id (DL-301).
   Enable-ContainerSensor | Out-Null
 
@@ -916,7 +980,7 @@ function Up {
     Write-Host "The fleet may be partially updated. Re-run after fixing, or roll back to the previous tag." -ForegroundColor Red
     exit 1
   }
-  Write-Host "`nFleet deployed with cron scale windows and dispatcher job. Watch:  pwsh infra/status.ps1 -Watch" -ForegroundColor Green
+  Write-Host "`nFleet deployed with cron scale windows and both jobs. Watch:  pwsh infra/status.ps1 -Watch" -ForegroundColor Green
 }
 
 function Set-AppPostgresDsn($name) {
@@ -943,6 +1007,19 @@ function Set-DispatcherPostgresDsn {
   return $secretOk -and $state -eq "Succeeded"
 }
 
+function Set-StatusPostgresDsn {
+  # DL-337: the status job connects as the dispatcher's role, so it flips with it.
+  $graph = Get-GraphConfig "dispatcher"
+  az containerapp job secret set --name $STATUS_JOB --resource-group $RG `
+    --subscription $SUB --secrets $graph.secrets -o none 2>$null | Out-Null
+  $secretOk = $LASTEXITCODE -eq 0
+  $state = az containerapp job update --name $STATUS_JOB --resource-group $RG `
+    --subscription $SUB --set-env-vars $graph.envVars `
+    --query properties.provisioningState -o tsv 2>$null
+  Check ($secretOk -and $state -eq "Succeeded") "$STATUS_JOB POSTGRES_DSN secretref"
+  return $secretOk -and $state -eq "Succeeded"
+}
+
 function Flip-PostgresRoles {
   Top "POSTGRES ROLE FLIP"
   Load-DotEnv
@@ -952,6 +1029,7 @@ function Flip-PostgresRoles {
     $ok = (Set-AppPostgresDsn $name) -and $ok
   }
   $ok = (Set-DispatcherPostgresDsn) -and $ok
+  $ok = (Set-StatusPostgresDsn) -and $ok
   Bot
   if (-not $ok) { throw "Postgres role flip failed" }
 }
@@ -1018,6 +1096,9 @@ function Down {
   az containerapp job delete --name $DISPATCHER_JOB --resource-group $RG `
     --subscription $SUB --yes 2>$null | Out-Null
   Check $true "deleted $DISPATCHER_JOB job"
+  az containerapp job delete --name $STATUS_JOB --resource-group $RG `
+    --subscription $SUB --yes 2>$null | Out-Null
+  Check $true "deleted $STATUS_JOB job"
   $all = @("master") + @($AGENTS.Keys)
   foreach ($name in $all) {
     az containerapp delete --name $name --resource-group $RG --subscription $SUB --yes 2>$null | Out-Null
@@ -1037,5 +1118,11 @@ switch ($Action) {
   'sensor' { if (-not (Enable-ContainerSensor)) { throw "container sensor not enabled" } }
   'llm-candidates' { if (-not (Enable-LlmCandidates)) { throw "LLM candidates not enabled" } }
   'vocabulary' { if (-not (Enable-Vocabulary)) { throw "graph vocabulary not set" } }
+  'status-job' {
+    Load-DotEnv
+    if (-not (Deploy-StatusJob (Load-Json "ghcr.local.json") (Get-GraphConfig "dispatcher"))) {
+      throw "status job not deployed"
+    }
+  }
   'down' { Down }
 }

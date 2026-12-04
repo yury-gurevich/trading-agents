@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-296-a-held-run-hears-the-operators-press-at-once`
-**Status:** MERGED 2026-11-29 — `0.133.01`, fast-forwarded to `c0664c1f`, tag `v0.133.01`, GATE PROVEN; F1 PASS 2026-12-03 (the drill 2 of 2, faults 0); deployed 2026-12-03 (the vocabulary, then the dispatcher job alone on `s298`); F2 owed
+**Status:** MERGED 2026-11-29 — `0.133.01`, fast-forwarded to `c0664c1f`, tag `v0.133.01`, GATE PROVEN; F1 PASS 2026-12-03 (the drill 2 of 2, faults 0); deployed 2026-12-03 (the vocabulary, then the dispatcher job alone on `s298`); F2 PASS 2026-12-04 (`sched-2026-12-03`)
 **Version:** *next available PATCH at merge* (the prototype measured `0.133.01`)
 **Effort:** M
 **Decisions:** [DL-332](../design-log.md) (this sprint's nine decisions, made and measured) · [DL-331](../design-log.md) (the constraint it fixes, measured live) · [work-queue 146](../work-queue.md)
@@ -815,7 +815,9 @@ skipped operator`, RunRequest 0, faults 0. The test bot's `getWebhookInfo`: 0 pe
 (kit `wq120-2026-11-28/f1_296_drill.txt`, `f1_296_webhookinfo.txt`). Work-queue 120 (a) closed.
 
 **Deployed 2026-12-03:** S298's vocabulary on all 17 targets, then the dispatcher job alone retagged to
-`s298` at 05:35 UTC (images from `v0.134.00`, carrying S297 and S298 too). **Owed:** F2, a normal night.
+`s298` at 05:35 UTC (images from `v0.134.00`, carrying S297 and S298 too). **F2 PASS 2026-12-04** on `sched-2026-12-03`: 12 of 12 fires
+`Succeeded` in 37 to 62 s, ACCEPTANCE PASS, 0 `telegram` Faults since the retag (kit
+`wq120-2026-11-28/f2_296_*_2026-12-03.*`). Work-queue 146 closed.
 
 ---
 

@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-298-every-dispatcher-fire-leaves-a-record`
-**Status:** MERGED 2026-12-03 — `0.134.00`, fast-forwarded to `db3570ef`, tag `v0.134.00`, GATE PROVEN; F1 PASS; deployed 2026-12-03 (the vocabulary, then the dispatcher job alone on `s298`); F2 owed
+**Status:** MERGED 2026-12-03 — `0.134.00`, fast-forwarded to `db3570ef`, tag `v0.134.00`, GATE PROVEN; F1 PASS; deployed 2026-12-03 (the vocabulary, then the dispatcher job alone on `s298`); F2 PASS 2026-12-04 (`sched-2026-12-03`)
 **Version:** `0.134.00`
 **Effort:** M
 **Decisions:** [DL-334](../design-log.md) (this sprint's eight decisions, made and measured) · [work-queue 131](../work-queue.md)
@@ -1597,4 +1597,6 @@ The byte-exact replacements are the planner's `s298_breaks.py`.
 all 17 targets (05:33 UTC); images built from `v0.134.00` at `s298` (run `47043481372`, 15 of 15); the
 `dispatcher-cron` job alone retagged to `s298` (05:35 UTC), `Succeeded`, equal to its snapshot but for
 the image. The apps stay on `s291`; no `DeployRecord` (a whole-fleet record would be false). Kit
-`wq131fire-2026-12-02/`. **Owed:** F2, the first weekday night: twelve `DispatchFire` records = twelve lines.
+`wq131fire-2026-12-02/`. **F2 PASS 2026-12-04** on `sched-2026-12-03`: 12 `DispatchFire` records whose actions match the job's 12
+lines one for one (3 skipped, 1 placed, 8 already-placed), 0 failures, 0 stderr (kit
+`wq131fire-2026-12-02/f2_298_2026-12-03.txt`). Work-queue 131's leftover closed; (a) stays open.

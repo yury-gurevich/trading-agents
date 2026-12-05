@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-302-the-fleet-sleeps-once-the-nights-run-is-done`
-**Status:** SPEC — ready for Codex
+**Status:** BUILT — local proof; dependency audit and remote/live proof not done
 **Version:** `0.135.00` → **`0.136.00`** (feat: new package behaviour on the dispatcher's image)
 **Effort:** M
 **Decisions:** [DL-338](../design-log.md) (nine decisions, each with what it ruled out) · [DL-294](../design-log.md) (the idea: *"wind the fleet down when the run completes"*) · work-queue 131 (a)
@@ -253,12 +253,12 @@ The F tests run the real entrypoint through the existing `tests/dispatch_fire_fa
 
 ## Success factors
 
-- [ ] Appendix B's 16 files carry its blob ids.
-- [ ] 31 new tests and one amended, red on the unchanged code (5 collection errors), green after (71 passed).
-- [ ] Each of the 28 breaks of Appendix C planted, seen red on its named test, restored.
-- [ ] Law dispatcher v1.14, its test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
-- [ ] No Python module outside Appendix B changed; no existing test changed but V1.
-- [ ] The Law reading record filled before the first change.
+- [x] Appendix B's 16 files carry its blob ids.
+- [x] 31 new tests and one amended, red on the unchanged code (5 collection errors), green after (71 passed).
+- [x] Each of the 28 breaks of Appendix C planted, seen red on its named test, restored.
+- [x] Law dispatcher v1.14, its test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
+- [x] No Python module outside Appendix B changed; no existing test changed but V1.
+- [x] The Law reading record filled before the first change.
 - [ ] `make ci` exit 0, 100.00 % coverage, redirected to a file.
 
 ---
@@ -428,7 +428,9 @@ None found in the law reading; the v1.14 changes are the prescribed deliberate a
 
 None unresolved: DL-338 and Appendix B settle this sprint's seven new guarantees.
 
-**Clauses that were ⬜ and are now proven:**
+**Clauses that were ⬜ and are now proven:** Seven newly declared clauses are proven:
+DSP-IDN-07, DSP-TRG-08, DSP-NEV-06, DSP-FAIL-07, DSP-SEC-05, DSP-DEP-03, DSP-OBS-07.
+The three pre-existing gray dispatcher clauses remain gray; rollups are 69 / 72.
 
 ---
 
@@ -436,27 +438,97 @@ None unresolved: DL-338 and Appendix B settle this sprint's seven new guarantees
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| A1 | `test_status_reads_the_apps_running_status_as_the_jobs_identity` | `tests/test_fleet_arm.py` | passed | DSP-SEC-05 |
+| A2 | `test_stop_and_start_post_to_the_app_and_a_202_is_done` | `tests/test_fleet_arm.py` | passed | DSP-SEC-05 |
+| A3 | `test_a_409_to_stop_or_start_is_busy_not_a_failure` | `tests/test_fleet_arm.py` | passed | DSP-FAIL-07 |
+| A4 | `test_a_status_that_fails_is_one_word` | `tests/test_fleet_arm.py` | passed | DSP-FAIL-07, DSP-SEC-05 |
+| A5 | `test_a_refused_stop_is_its_status_code` | `tests/test_fleet_arm.py` | passed | DSP-FAIL-07 |
+| A6 | `test_no_identity_and_no_call` | `tests/test_fleet_arm.py` | passed | DSP-SEC-05 |
+| A7 | `test_a_name_outside_the_platforms_rule_is_never_put_in_a_url` | `tests/test_fleet_arm.py` | passed | DSP-SEC-05 |
+| A8 | `test_a_scope_that_is_not_one_resource_group_is_refused` | `tests/test_fleet_arm.py` | passed | DSP-SEC-05 |
+| S1 | `test_a_fire_stops_only_inside_the_window_once_the_day_is_done` | `tests/test_fleet_sleep.py` | passed | DSP-TRG-08, DSP-NEV-06 |
+| S2 | `test_a_stop_reads_each_app_and_stops_the_master_last` | `tests/test_fleet_sleep.py` | passed | DSP-TRG-08 |
+| S3 | `test_a_start_starts_the_master_first_and_leaves_running_apps_alone` | `tests/test_fleet_sleep.py` | passed | DSP-TRG-08, DSP-NEV-06 |
+| S4 | `test_an_app_in_between_or_busy_is_left_for_the_next_fire` | `tests/test_fleet_sleep.py` | passed | DSP-FAIL-07 |
+| S5 | `test_a_failure_on_one_app_does_not_stop_the_others_and_the_first_word_stays` | `tests/test_fleet_sleep.py` | passed | DSP-FAIL-07 |
+| S6 | `test_each_fire_prints_one_fleet_line` | `tests/test_fleet_sleep.py` | passed | DSP-OBS-07 |
+| G1 | `test_the_step_is_off_and_calls_nothing_unless_set_up_for_its_own_day` | `tests/test_fleet_sleep_guard.py` | passed | DSP-TRG-08 |
+| G2 | `test_a_finished_run_stops_the_fleet_inside_the_window` | `tests/test_fleet_sleep_guard.py` | passed | DSP-TRG-08 |
+| G3 | `test_a_run_without_its_snapshot_never_stops_the_fleet` | `tests/test_fleet_sleep_guard.py` | passed | DSP-NEV-06 |
+| G4 | `test_a_day_with_no_session_stops_the_fleet_without_a_run` | `tests/test_fleet_sleep_guard.py` | passed | DSP-TRG-08 |
+| G5 | `test_after_the_window_the_stopped_fleet_is_started_again` | `tests/test_fleet_sleep_guard.py` | passed | DSP-TRG-08 |
+| G6 | `test_a_graph_that_cannot_be_built_never_stops_the_fleet` | `tests/test_fleet_sleep_guard.py` | passed | DSP-NEV-06, DSP-FAIL-07 |
+| G7 | `test_a_failed_call_is_one_fault_naming_its_word_and_the_graph_is_closed` | `tests/test_fleet_sleep_guard.py` | passed | DSP-FAIL-07 |
+| G8 | `test_a_port_that_cannot_be_built_fails_every_app_into_one_fault` | `tests/test_fleet_sleep_guard.py` | passed | DSP-FAIL-07 |
+| G9 | `test_the_default_port_is_the_jobs_identity_and_sends_nothing_without_it` | `tests/test_fleet_sleep_guard.py` | passed | DSP-SEC-05 |
+| G10 | `test_a_graph_that_refuses_the_fault_leaves_the_result_standing` | `tests/test_fleet_sleep_guard.py` | passed | DSP-FAIL-07 |
+| F1 | `test_the_fire_after_the_snapshot_stops_the_fleet_and_records_it` | `tests/test_fleet_sleep_fire.py` | passed | DSP-IDN-07, DSP-TRG-08, DSP-OBS-07 |
+| F2 | `test_a_failed_start_is_an_error_line_and_the_fire_still_exits_0` | `tests/test_fleet_sleep_fire.py` | passed | DSP-FAIL-07 |
+| F3 | `test_a_fire_with_no_fleet_set_up_prints_and_records_nothing_of_it` | `tests/test_fleet_sleep_fire.py` | passed | DSP-TRG-08 |
+| F4 | `test_the_window_is_the_deploy_scripts_defaults` | `tests/test_fleet_sleep_fire.py` | passed | DSP-TRG-08 |
+| F5 | `test_the_role_holds_read_start_and_stop_on_the_resource_group_only` | `tests/test_fleet_sleep_fire.py` | passed | DSP-SEC-05 |
+| F6 | `test_up_keeps_the_sleep_and_the_action_deploys_it_alone` | `tests/test_fleet_sleep_fire.py` | passed | DSP-DEP-03 |
+| F7 | `test_the_image_carries_the_three_modules_and_the_graph_the_record` | `tests/test_fleet_sleep_fire.py` | passed | DSP-OBS-07 |
+| V1 | `test_the_pack_vocabulary_declares_exactly_what_a_record_can_hold` | `orchestration/tests/test_dispatch_fire.py` | passed | DSP-OBS-05, DSP-OBS-07 |
 
-**Tests added beyond the plan:**
+**Tests added beyond the plan:** None. 31 new named tests, 67 parametrized cases; V1 amended.
 
 ---
 
 ## Closeout — evidence
 
-**Status:**
+**Status:** BUILT
 
-**Committed BUILT handback SHA:**
+**Committed BUILT handback SHA:** RECORDED_AFTER_COMMIT
 
-**Tree the proofs ran in (and `.env` present?):**
+This identifies the evidence-bearing BUILT commit. A following documentation-only
+commit records its SHA; production and tests are unchanged from the proof baseline.
 
-**Result:**
+**Tree the proofs ran in (and `.env` present?):** C:/Users/yury_/Downloads/project/ta-s302;
+requested sprint branch, `.env` absent; PYTHON_DOTENV_DISABLED=1, UV_NO_SYNC=1 and UV_OFFLINE=1.
 
-**Files changed:**
+**Result:** Built locally: all 16 production blobs match Appendix B; 71 focused cases
+passed; 28 / 28 named breaks went red and were restored; full pytest 5,628 passed,
+8 skipped, 100.00 % coverage. `make ci` is verified failing (exit 2): dependency audit
+not done under the no-network instruction. Remote and live proof not done.
+
+**Files changed:** Exactly the authorized 24 files: Appendix B's 16, the five new
+test files and amended V1 file, this spec and docs/sprints/README.md.
+
+`git diff --stat 0d56e1c81f6609d4731866d27ae5f6fe596e4539`:
+
+```text
+ .claude/skills/check-fleet/SKILL.md                |   7 +
+ docs/deployment.md                                 |  16 +-
+ docs/laws/INDEX.md                                 |   2 +-
+ docs/laws/ledger.md                                |   2 +-
+ docs/sprints/README.md                             |   2 +-
+ ...the-fleet-sleeps-once-the-nights-run-is-done.md | 368 +++++++++++++++++++--
+ infra/deploy-agents.ps1                            |  65 +++-
+ orchestration/Dockerfile                           |   3 +
+ orchestration/dispatch_fire.py                     |  20 +-
+ orchestration/fleet_arm.py                         | 148 +++++++++
+ orchestration/fleet_sleep.py                       |  80 +++++
+ orchestration/fleet_sleep_guard.py                 | 124 +++++++
+ orchestration/laws/dispatcher/laws.md              |  85 ++++-
+ orchestration/laws/dispatcher/test-plan.md         |  11 +-
+ orchestration/packs/trading_graph_vocabulary.json  |   5 +
+ orchestration/tests/test_dispatch_fire.py          |   9 +-
+ pyproject.toml                                     |   2 +-
+ scripts/dispatch_scheduled_run.py                  |  18 +-
+ tests/fleet_sleep_fakes.py                         | 108 ++++++
+ tests/test_fleet_arm.py                            | 119 +++++++
+ tests/test_fleet_sleep.py                          | 103 ++++++
+ tests/test_fleet_sleep_fire.py                     | 172 ++++++++++
+ tests/test_fleet_sleep_guard.py                    | 188 +++++++++++
+ uv.lock                                            |   2 +-
+ 24 files changed, 1609 insertions(+), 50 deletions(-)
+```
 
 **Design decisions:** recorded as [DL-338](../design-log.md) by the planner.
 
-**Law-first evidence:**
+**Law-first evidence:** Law reading record preceded every code change; clean base
+`0d56e1c81f6609d4731866d27ae5f6fe596e4539`. Yes: seven new guarantees, no contracts change.
 
 **Proof — the red run first:**
 
@@ -555,15 +627,165 @@ db09ffdd36e8df368f870f55751dea4647b73407  scripts/dispatch_scheduled_run.py
 
 **Proof — the 28 breaks:**
 
+Committed baseline `8fe405b7fe64779758cb2bf90b6ad0988f8390b7`; each mutation ran alone and
+was restored with `git checkout -- <file>` before the next.
+
+```text
+B1: tests/test_fleet_sleep.py::test_a_fire_stops_only_inside_the_window_once_the_day_is_done — red (exit 1), restored
+B2: tests/test_fleet_sleep_fire.py::test_the_window_is_the_deploy_scripts_defaults — red (exit 1), restored
+B3: tests/test_fleet_sleep_guard.py::test_a_run_without_its_snapshot_never_stops_the_fleet — red (exit 1), restored
+B4: tests/test_fleet_sleep.py::test_a_stop_reads_each_app_and_stops_the_master_last — red (exit 1), restored
+B5: tests/test_fleet_sleep.py::test_a_start_starts_the_master_first_and_leaves_running_apps_alone — red (exit 1), restored
+B6: tests/test_fleet_sleep.py::test_an_app_in_between_or_busy_is_left_for_the_next_fire — red (exit 1), restored
+B7: tests/test_fleet_sleep.py::test_a_failure_on_one_app_does_not_stop_the_others_and_the_first_word_stays — red (exit 1), restored
+B8: tests/test_fleet_sleep_fire.py::test_a_failed_start_is_an_error_line_and_the_fire_still_exits_0 — red (exit 1), restored
+B9: tests/test_fleet_sleep_guard.py::test_the_step_is_off_and_calls_nothing_unless_set_up_for_its_own_day — red (exit 1), restored
+B10: tests/test_fleet_sleep_guard.py::test_the_step_is_off_and_calls_nothing_unless_set_up_for_its_own_day — red (exit 1), restored
+B11: tests/test_fleet_sleep_guard.py::test_the_step_is_off_and_calls_nothing_unless_set_up_for_its_own_day — red (exit 1), restored
+B12: tests/test_fleet_sleep_guard.py::test_a_day_with_no_session_stops_the_fleet_without_a_run — red (exit 1), restored
+B13: tests/test_fleet_sleep_guard.py::test_a_run_without_its_snapshot_never_stops_the_fleet — red (exit 1), restored
+B14: tests/test_fleet_sleep_guard.py::test_a_graph_that_cannot_be_built_never_stops_the_fleet — red (exit 1), restored
+B15: tests/test_fleet_sleep_guard.py::test_a_failed_call_is_one_fault_naming_its_word_and_the_graph_is_closed — red (exit 1), restored
+B16: tests/test_fleet_sleep_guard.py::test_a_failed_call_is_one_fault_naming_its_word_and_the_graph_is_closed — red (exit 1), restored
+B17: tests/test_fleet_arm.py::test_a_status_that_fails_is_one_word — red (exit 1), restored
+B18: tests/test_fleet_arm.py::test_a_name_outside_the_platforms_rule_is_never_put_in_a_url — red (exit 1), restored
+B19: tests/test_fleet_arm.py::test_status_reads_the_apps_running_status_as_the_jobs_identity — red (exit 1), restored
+B20: tests/test_fleet_arm.py::test_status_reads_the_apps_running_status_as_the_jobs_identity — red (exit 1), restored
+B21: tests/test_fleet_sleep_fire.py::test_the_fire_after_the_snapshot_stops_the_fleet_and_records_it — red (exit 1), restored
+B22: tests/test_fleet_sleep_fire.py::test_the_fire_after_the_snapshot_stops_the_fleet_and_records_it — red (exit 1), restored
+B23: tests/test_fleet_sleep_fire.py::test_the_role_holds_read_start_and_stop_on_the_resource_group_only — red (exit 1), restored
+B24: tests/test_fleet_sleep_fire.py::test_the_role_holds_read_start_and_stop_on_the_resource_group_only — red (exit 1), restored
+B25: tests/test_fleet_sleep_fire.py::test_up_keeps_the_sleep_and_the_action_deploys_it_alone — red (exit 1), restored
+B26: tests/test_fleet_sleep_fire.py::test_up_keeps_the_sleep_and_the_action_deploys_it_alone — red (exit 1), restored
+B27: tests/test_fleet_sleep_fire.py::test_the_image_carries_the_three_modules_and_the_graph_the_record — red (exit 1), restored
+B28: tests/test_fleet_sleep_fire.py::test_the_image_carries_the_three_modules_and_the_graph_the_record — red (exit 1), restored
+```
+
+Test file stored-line counts after the required Ruff format:
+
+```text
+119  tests/test_fleet_arm.py
+103  tests/test_fleet_sleep.py
+188  tests/test_fleet_sleep_guard.py
+172  tests/test_fleet_sleep_fire.py
+108  tests/fleet_sleep_fakes.py
+146  orchestration/tests/test_dispatch_fire.py
+```
+
 **Proof — `make ci`:**
 
-**Not met / verified failing:**
+Redirected directly, no pipe: `make ci > C:/Users/yury_/Downloads/project/s302-evidence/make-ci.txt 2>&1`.
+Exit code **2** (stored in `s302-evidence/make-ci.exit.txt`, beside the log).
+PYTHON_DOTENV_DISABLED=1, UV_NO_SYNC=1, UV_OFFLINE=1, PYTHONUTF8=1;
+PYTHONPATH points to the external proof-only guard in `s302-evidence/guard`.
+The source/test proof baseline is `8fe405b7fe64779758cb2bf90b6ad0988f8390b7`;
+only this spec and the README row changed afterward.
+
+| Step | Verdict | Evidence from the redirected run |
+| --- | --- | --- |
+| 1 Ruff | passed | No findings; Make advanced to format. |
+| 2 Format | passed | `1904 files already formatted` |
+| 3 mypy | passed | `Success: no issues found in 1339 source files` |
+| 4 Import boundaries | passed | `Contracts: 5 kept, 0 broken.` |
+| 5 Module size | passed | No hard block; new test warnings at 172 and 188 lines. |
+| 6 Module headers | passed | Silent exit 0; Make advanced to law coverage. |
+| 7 Law coverage | passed | Silent exit 0; Make advanced to PARAM sync. |
+| 8 PARAM/settings sync | passed | Two existing portfolio-manager envelope warnings; Make advanced. |
+| 9 Sprint status | passed | `docs_seen=308 SPEC=10 BUILT=1 MERGED=297 UNMAPPED=0 MISSING=0` |
+| 10 Tracker size | passed | Existing design-log warning at 93 %; no block. |
+| 11 Markdown links | passed | Silent exit 0; Make advanced to version check. |
+| 12 Version scheme | passed | Silent exit 0; Make advanced to pytest. |
+| 13 pytest | passed | 5,628 passed, 8 skipped; 100.00 % coverage. |
+| 14 Dependency audit | not done | Guard stopped Python before the audit launched, exit 86; Make exit 2. |
+| 15 Detect-secrets | not done in Make; passed separately | Separate hook output below. |
+| 16 Untracked secrets | not done in Make; passed separately | Separate checker output below. |
+
+Selected raw lines from the file, in execution order (warnings, test progress and
+coverage rows for unchanged modules omitted):
+
+```text
+uv run ruff check . --output-format=github
+uv run ruff format --check .
+1904 files already formatted
+uv run mypy kernel contracts agents orchestration surfaces
+Success: no issues found in 1339 source files
+uv run lint-imports
+Contracts: 5 kept, 0 broken.
+uv run python scripts/check_module_size.py kernel contracts agents orchestration surfaces tests scripts
+[WARN] tests/test_fleet_sleep_fire.py: 172 lines (warn 150, hard block 200)
+[WARN] tests/test_fleet_sleep_guard.py: 188 lines (warn 150, hard block 200)
+uv run python scripts/check_module_header.py kernel contracts agents orchestration surfaces scripts
+uv run python scripts/check_law_coverage.py
+uv run python scripts/check_param_law_sync.py
+[WARN] portfolio_manager.max_position_pct declared_default=0.10 envelope=(0.01, 0.05) source=FCA COLL 5.2 — UCITS investment powers and limits
+[WARN] portfolio_manager.max_positions declared_default=10 envelope=(30.0, 60.0) source=Evans and Archer, forty years later
+uv run python scripts/check_sprint_status.py
+docs_seen=308 SPEC=10 BUILT=1 MERGED=297 UNMAPPED=0 MISSING=0
+uv run python scripts/check_tracker_size.py
+[WARN] docs/design-log.md: 478,341 of 512,000 bytes (93 %)
+uv run python scripts/check_markdown_links.py
+uv run python scripts/check_version_scheme.py
+uv run pytest
+orchestration\fleet_arm.py                                         82      0     18      0  100.00%
+orchestration\fleet_sleep.py                                       41      0      6      0  100.00%
+orchestration\fleet_sleep_guard.py                                 58      0      8      0  100.00%
+TOTAL                                                           22886      0   4892      0  100.00%
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+========= 5628 passed, 8 skipped, 2470 warnings in 531.08s (0:08:51) ==========
+uv run python scripts/check_dependency_audit.py
+not done: dependency audit blocked before launch (Sprint 302 forbids network)
+make: *** [Makefile:60: ci] Error 86
+```
+
+Steps 15 and 16 run separately after Make stopped, each exit 0:
+`uv run --no-sync pre-commit run detect-secrets --all-files` and
+`uv run --no-sync python scripts/check_untracked_secrets.py`.
+
+```text
+Detect secrets...........................................................Passed
+detect-secrets (untracked): no untracked files to scan
+```
+
+Harmless probes through the same Make/uv/Python execution path, before CI:
+
+```text
+uv run python C:/Users/yury_/Downloads/project/s302-evidence/probe/check_dependency_audit.py
+not done: dependency audit blocked before launch (Sprint 302 forbids network)
+make: *** [C:/Users/yury_/Downloads/project/s302-evidence/probe/Makefile:2: guard-audit] Error 86
+```
+
+The second probe emitted `socket.connect` as an audit event only (no connection)
+and raised `OSError: Sprint 302 external Python network blocked`, Make exit 2.
+The guard proves those Python paths; it is not a claim of OS-wide isolation of
+arbitrary non-Python subprocesses. All invoked tools used local installed/cached inputs.
+
+**Not met / verified failing:** `make ci` verified failing, exit 2. Dependency
+audit not done; its network use is forbidden. Steps 15 and 16 not done within Make,
+but both passed separately. The eight prerequisite-dependent tests were skipped.
+Push, remote gates / `make gate-ran`, CodeQL comparison, merge, tag, deployment,
+planner stand-in F1 and live F2 are not done; they belong to the planner's sequence.
 
 ---
 
 ## Return notes
 
--
+- Appendix B was extracted to `C:/Users/yury_/Downloads/project/s302-evidence/appendix-b.patch`
+  and applied with `git apply`; every blob matched on apply and after all restores.
+- Actual base is `0d56e1c81f6609d4731866d27ae5f6fe596e4539`; the prototype's older base
+  is context only. No path, count or command in the spec needed correction.
+- Builder test line counts differ from the prototype estimates: 119, 103, 188,
+  172, 108 and 146 in the order of the six-file count block above. Every file is below 200.
+- Ruff format ran before the baseline commit to satisfy its hook, then again at step 6;
+  the latter reported `6 files left unchanged`. Only V1 and its required imports changed
+  in the existing test file; an AST comparison verified the other test bodies unchanged.
+- During new-test development, corrected the fake's graph call to `add_edge`, parsed the
+  deploy defaults as cron expressions, retained the dispatch line's reason and marked
+  the synthetic run already briefed. All 71 focused cases then passed; no existing test failed.
+- The audit guard, probes, mutation runner and all logs are outside the repository in
+  `s302-evidence`. No `uv lock`, `uv sync`, Azure command, deploy script, push or remote
+  API call ran. No extra `noqa`, design-log entry, contracts edit or tracker edit was made.
+- Carry forward the network-dependent audit and the planner's remote, stand-in and live
+  proof sequence. The full CI result remains failing until the audit is actually run.
 
 ---
 

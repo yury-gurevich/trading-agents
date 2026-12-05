@@ -12,6 +12,32 @@ and is marked CLOSED here.
 
 **Older entries are in [design-log-archive/](design-log-archive/INDEX.md)** (tracker trim, [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM): this file keeps the newest forty entries and every older entry that the work queue or STATE links.
 
+## DL-339 - two OpenSSL QUIC CVEs in the DHI base are accepted for two weeks, not answered by changing the base image - status: DECIDED (planner, delegated, 2026-12-05); the operator, 2026-12-05: *"deploy"* (S302), then *"change base image if you need to"*
+
+**Found.** The S302 image build, on the merge push (run 47484460280) and on the deploy's
+`image_tag=s302` (run 47491599608), fails 15 of 15 at the Trivy step: `dhi.io/python:3.13`
+ships OpenSSL `3.5.9-1~deb13u1+dhi2`, and CVE-2026-107494 (unbounded QUIC frame) and
+CVE-2026-124709 (memory leak in QUIC), both HIGH, are fixed in `3.5.10-1~deb13u1`. S301's build
+on 2026-12-04 was green, so the advisories are new; nothing S302 changed is in either finding.
+
+**Decided.** Both IDs go into `.trivyignore` with `exp:2026-12-19`: on that date Trivy stops
+ignoring them, and the gate is red again unless DHI has rebuilt on 3.5.10, at which point the
+lines are deleted. The bug is in OpenSSL's QUIC stack only; no image serves or dials QUIC
+(Python 3.13's `ssl` module exposes no QUIC, and nothing in `uv.lock` speaks HTTP/3), so the
+vulnerable code is unreachable from the fleet. Every other HIGH/CRITICAL finding still fails the
+build.
+
+**Ruled out.**
+
+- *Back to `python:3.13-slim` with `apt-get upgrade`:* R005 left it because its gate was red
+  with about 22 HIGH/CRITICAL findings, most never fixable by us; 15 Dockerfiles and the image
+  test (`tests/test_served_agent_images.py`, DHI required) would move for two unreachable DoS bugs.
+- *DHI's Alpine variant:* musl breaks the manylinux wheels (R005).
+- *Copying a patched libssl into the DHI runtime:* the package database would still say 3.5.9,
+  so the scan would read one thing while the image held another.
+- *Waiting for DHI:* S302's F2 needs the deploy before Monday 2026-12-07 22:00 UTC, and DHI's
+  rebuild date is not ours to know.
+
 ## DL-338 - the fleet sleeps once the night's run is done: the dispatcher's fires stop its apps after the run's `Snapshot` and start them again from 23:30 UTC - status: MEASURED and DECIDED (planner, delegated, 2026-12-05); the operator's idea in DL-294 (*"wind the fleet down when the run completes"*), asked for as a spec 2026-12-05 (*"write the 131 (a) spec"*); specced as [S302](sprints/sprint-302-the-fleet-sleeps-once-the-nights-run-is-done.md); work-queue 131 (a)
 
 **Why.** DL-294 cut the wake window to one hour for its cost and ruled out winding the fleet down when the run completes only because it needs code: a stopped app ignores its next window ([DL-219](design-log-archive/INDEX.md)), so something must start it again. Work-queue 131 (a) is that code.

@@ -1,3 +1,11 @@
 # Accepted Trivy findings only.
 # Add CVE IDs here only with a sprint/design-log evidence link, scope, owner,
 # and review/expiry date. Sprint 129 starts with no accepted findings.
+
+# DL-339 (2026-12-05, owner: planner): OpenSSL 3.5.9 in dhi.io/python:3.13 (libssl3t64,
+# openssl, openssl-provider-legacy; fixed in 3.5.10-1~deb13u1, not yet in DHI). Both are
+# denial of service in OpenSSL's QUIC stack; no image serves or dials QUIC (Python 3.13's
+# ssl has no QUIC, no HTTP/3 client in uv.lock). Scope: these two IDs only. Expires
+# 2026-12-19, when the gate turns red again unless DHI has shipped 3.5.10: then delete these lines.
+CVE-2026-107494 exp:2026-12-19
+CVE-2026-124709 exp:2026-12-19

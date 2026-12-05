@@ -5,6 +5,7 @@
 #   pwsh infra/deploy-agents.ps1 down         # delete apps + both jobs
 #   pwsh infra/deploy-agents.ps1 status-job -Tag s301 # the /status job alone (DL-337)
 #   pwsh infra/deploy-agents.ps1 sensor       # the job's identity + workspace read (DL-301)
+#   pwsh infra/deploy-agents.ps1 fleet-sleep  # the job stops and starts the apps (DL-338)
 #
 # Operator tunables and the dispatcher cron come from the pack
 # (orchestration/packs/trading_tunables.json), never from live cluster state: a
@@ -16,7 +17,7 @@
 # POSTGRES_DSN is the schema/admin DSN; fleet roles use per-target DSNs.
 
 param(
-  [ValidateSet('preflight', 'up', 'postgres-flip', 'servicebus-flip', 'sensor', 'llm-candidates', 'vocabulary', 'status-job', 'down')]
+  [ValidateSet('preflight', 'up', 'postgres-flip', 'servicebus-flip', 'sensor', 'fleet-sleep', 'llm-candidates', 'vocabulary', 'status-job', 'down')]
   [string]$Action = 'preflight',
   [string]$Tag = 'latest',
   # DL-294 amendment 1: one readiness check, at the wake, before the 22:30 UTC dispatch.
@@ -56,6 +57,16 @@ $SERVICEBUS_BUNDLE_SECRET = "servicebus-connection-strings" # pragma: allowlist 
 $LOG_WORKSPACE = "trading-agents-logs"
 $SENSOR_ROLE = "Log Analytics Reader"
 $SENSOR_ENV = "LOG_ANALYTICS_WORKSPACE_ID"
+# DL-338: the dispatcher job stops the apps once the night's run is done and starts
+# them after the window. Its identity holds this one custom role on this group.
+$SLEEP_ROLE = "trading-agents-fleet-sleep"
+$SLEEP_ACTIONS = @(
+  "Microsoft.App/containerApps/read",
+  "Microsoft.App/containerApps/start/action",
+  "Microsoft.App/containerApps/stop/action"
+)
+$SLEEP_SCOPE_ENV = "FLEET_SLEEP_SCOPE"
+$SLEEP_APPS_ENV = "FLEET_SLEEP_APPS"
 # Container App name → GHCR image suffix (app names can't contain underscores).
 $AGENTS = [ordered]@{
   scanner = "scanner"; analyst = "analyst"; "portfolio-manager" = "portfolio_manager"
@@ -530,6 +541,7 @@ function Assert-FleetEnvPreserved {
     $ok = (Assert-EnvPreserved $name (Get-LiveEnvNames $name) $planned) -and $ok
   }
   $dispatcherPlanned = @("POSTGRES_DSN", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID", $SENSOR_ENV) +
+  @($SLEEP_SCOPE_ENV, $SLEEP_APPS_ENV) +
   @((Get-ServiceBusConfig "dispatcher").envVars | ForEach-Object { ($_ -split "=", 2)[0] })
   $ok = (Assert-EnvPreserved $DISPATCHER_JOB (Get-LiveJobEnvNames $DISPATCHER_JOB) $dispatcherPlanned) -and $ok
   $statusPlanned = @("POSTGRES_DSN", "TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID")
@@ -973,6 +985,8 @@ function Up {
   Deploy-StatusJob $ghcr (Get-GraphConfig "dispatcher") | Out-Null
   # A full `up` keeps the sensor's identity, role and workspace id (DL-301).
   Enable-ContainerSensor | Out-Null
+  # ...and the fleet's sleep, on the identity the sensor step assigned (DL-338).
+  Enable-FleetSleep | Out-Null
 
   if ($script:Failures.Count -gt 0) {
     Write-Host "`nDeploy FAILED for $($script:Failures.Count) target(s):" -ForegroundColor Red
@@ -1091,6 +1105,54 @@ function Flip-ServiceBusSas {
   if (-not $ok) { throw "Service Bus SAS flip failed" }
 }
 
+function Get-SleepRoleActions($scope) {
+  $raw = az role definition list --name $SLEEP_ROLE --custom-role-only true --scope $scope `
+    --subscription $SUB --query "[0].permissions[0].actions[]" -o tsv 2>$null
+  return @($raw -split "`r?`n" | Where-Object { $_ } | Sort-Object)
+}
+
+function Enable-FleetSleep {
+  # DL-338: the dispatcher job stops the fleet's apps once the night's run is done and
+  # starts them again after the window, as its system-assigned identity (DL-301), which
+  # holds one custom role on this resource group: read, start and stop of container
+  # apps, nothing else. Nothing is stored for it. Idempotent and read back.
+  Top "FLEET SLEEP"
+  $scope = "/subscriptions/$SUB/resourceGroups/$RG"
+  $principal = az containerapp job identity assign --name $DISPATCHER_JOB --resource-group $RG `
+    --subscription $SUB --system-assigned --query principalId -o tsv 2>$null
+  Check ([bool]$principal) "$DISPATCHER_JOB system-assigned identity"
+  if (-not $principal) { Bot; return $false }
+  if (@(Get-SleepRoleActions $scope).Count -eq 0) {
+    # A file, not an inline JSON argument: cmd.exe mangles quotes passed to az.cmd.
+    $file = New-TemporaryFile
+    @{ Name = $SLEEP_ROLE; IsCustom = $true; Actions = $SLEEP_ACTIONS; NotActions = @()
+      Description = "Read, start and stop the fleet's container apps (DL-338)."
+      AssignableScopes = @($scope) } | ConvertTo-Json | Set-Content -Path $file.FullName
+    az role definition create --role-definition $file.FullName --subscription $SUB `
+      -o none 2>$null | Out-Null
+    Remove-Item $file.FullName -ErrorAction SilentlyContinue
+  }
+  $actions = @(Get-SleepRoleActions $scope)
+  $roleOk = ($actions -join ",") -eq (($SLEEP_ACTIONS | Sort-Object) -join ",")
+  Check $roleOk "${SLEEP_ROLE}: read, start and stop of container apps only"
+  $held = @(az role assignment list --assignee $principal --role $SLEEP_ROLE --scope $scope `
+    --subscription $SUB --query "[].id" -o tsv 2>$null).Count
+  if ($roleOk -and $held -ne "1") {
+    az role assignment create --assignee-object-id $principal --assignee-principal-type ServicePrincipal `
+      --role $SLEEP_ROLE --scope $scope --subscription $SUB -o none 2>$null | Out-Null
+    $held = @(az role assignment list --assignee $principal --role $SLEEP_ROLE --scope $scope `
+      --subscription $SUB --query "[].id" -o tsv 2>$null).Count
+  }
+  Check ($held -eq "1") "$SLEEP_ROLE on $RG only"
+  $apps = (@("master") + @($AGENTS.Keys)) -join ","
+  $state = az containerapp job update --name $DISPATCHER_JOB --resource-group $RG `
+    --subscription $SUB --set-env-vars "$SLEEP_SCOPE_ENV=$scope" "$SLEEP_APPS_ENV=$apps" `
+    --query properties.provisioningState -o tsv 2>$null
+  Check ($state -eq "Succeeded") "$SLEEP_APPS_ENV set on $DISPATCHER_JOB"
+  Bot
+  return $roleOk -and ($held -eq "1") -and ($state -eq "Succeeded")
+}
+
 function Down {
   Top "TEARDOWN"
   az containerapp job delete --name $DISPATCHER_JOB --resource-group $RG `
@@ -1116,6 +1178,7 @@ switch ($Action) {
   'postgres-flip' { Flip-PostgresRoles }
   'servicebus-flip' { Flip-ServiceBusSas }
   'sensor' { if (-not (Enable-ContainerSensor)) { throw "container sensor not enabled" } }
+  'fleet-sleep' { if (-not (Enable-FleetSleep)) { throw "fleet sleep not enabled" } }
   'llm-candidates' { if (-not (Enable-LlmCandidates)) { throw "LLM candidates not enabled" } }
   'vocabulary' { if (-not (Enable-Vocabulary)) { throw "graph vocabulary not set" } }
   'status-job' {

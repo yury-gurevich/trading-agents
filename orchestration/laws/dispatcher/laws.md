@@ -1,11 +1,12 @@
 # `Dispatcher` — Laws
 
-**Prefix:** `DSP` · **status:** LOCKED v1.13 · **Owner:** Yury Gurevich
+**Prefix:** `DSP` · **status:** LOCKED v1.14 · **Owner:** Yury Gurevich
 
 > Decide whether the scheduled daily graph-pull run is placed, skipped, held, or placed in degraded posture,
 > brief the operator once on each run it placed, tell the operator when a container of the
-> fleet fails to start, crashes or is killed, and why, leave a record of what each fire did, and
-> answer the operator's `/status` with the newest scheduled run's brief.
+> fleet fails to start, crashes or is killed, and why, stop the fleet once the night's run is
+> done and start it again after its window, leave a record of what each fire did, and answer the
+> operator's `/status` with the newest scheduled run's brief.
 
 Each clause below has a stable ID (`DSP-CAT-NN`). IDs are append-only (conventions §2). A clause is
 green only when a functional test cites its ID (conventions §3). Tests + status live in
@@ -25,8 +26,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   book governs `scheduled_dispatch*.py`, readiness gating, hold answers, notices, the daily brief
   (`orchestration/daily_brief*.py`, `DSP-IDN-04`), the container sensor
   (`orchestration/container_*.py`, `DSP-IDN-05`), each fire's record
-  (`orchestration/dispatch_fire.py`, `DSP-OBS-05`) and the status reader
-  (`orchestration/status_*.py`, `scripts/answer_status.py`, `DSP-IDN-06`). *(DRIFT-077.)*
+  (`orchestration/dispatch_fire.py`, `DSP-OBS-05`), the fleet's sleep (`orchestration/fleet_*.py`,
+  `DSP-IDN-07`) and the status reader (`orchestration/status_*.py`, `scripts/answer_status.py`,
+  `DSP-IDN-06`). *(DRIFT-077.)*
 - **DSP-IDN-04** — The scheduled dispatcher sends one daily brief per scheduled run it placed
   (`orchestration/daily_brief*.py`): a plain-text report to the operator of what the run did. It
   reports and never decides: no brief changes a placement, a hold, a notice, or any fact another
@@ -40,6 +42,11 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   ask with the newest scheduled run's brief as it reads at that moment. It reports and never
   decides: no reply changes a placement, a hold, an answer, a notice, or any fact another
   component owns. What starts its fires is outside this version.
+- **DSP-IDN-07** — The scheduled dispatcher puts the fleet to sleep (`orchestration/fleet_*.py`,
+  DL-338): once the night's run is done it stops the fleet's container apps, and after the
+  window it starts them again, so no app idles from the run's end to the window's end and none
+  is left stopped into the day. It decides nothing about a run: no stop or start changes a
+  placement, a hold, a notice, the brief, the sensor or any fact another component owns.
 
 ## Inputs (`IN`)
 
@@ -111,6 +118,18 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   `$STATUS_CRON`: every five minutes, all day, two minutes off the dispatcher's ten-minute ticks (the
   operator, 2026-12-04, DL-337). One replica a fire, no retry, and at most 240 seconds, so a fire has
   ended before the next one starts and two status fires never read the bot at once.
+- **DSP-TRG-08** — Every fire whose `as_of` is its own UTC date, which did not listen
+  (`DSP-TRG-05`), and whose job holds `FLEET_SLEEP_SCOPE`, `FLEET_SLEEP_APPS` and `POSTGRES_DSN`,
+  runs the fleet's sleep once, after its dispatch and before its record (`DSP-OBS-05`); any other
+  fire makes no call and its output is unchanged. The day is done when it is not a session, or
+  when its run's chain reaches its `Snapshot`. A fire whose ten-minute tick is from 22:00 to
+  before 23:30 UTC (`WINDOW_START`, `WINDOW_END`: the deploy script's `$MasterScaleStart` and
+  `$ScaleEnd`) on a done day stops each listed app whose running status is `Running`, the master
+  last; every other fire starts each one whose status is `Stopped`, the master first. A stopped app
+  ignores its wake window (DL-219), so the 23:30 fire and those after it start the night's
+  stopped apps again; a start outside the window gives an app one replica for about six minutes
+  (measured 2026-12-05). An app in any other status, or one that answers 409, is left for the
+  next fire.
 
 ## Outputs (`OUT`)
 
@@ -197,6 +216,11 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 - **DSP-NEV-05** — The status reader never answers, records or prints anything of an ignored
   update, never records a hold answer or acts on a press, never prints or stores an update's
   text, and writes only `StatusRequest` and `Fault`.
+- **DSP-NEV-06** — The fleet's sleep never stops an app before the day's run has its `Snapshot`
+  on a session day, never stops one at a tick outside 22:00 to before 23:30 UTC, never stops or
+  starts an app its job's list does not name, and never changes an app's image, configuration,
+  scale rules or replicas: it reads the running status and calls stop or start, nothing else.
+  A day it cannot read (no graph, a calendar that fails) is not done.
 
 ## State & effects (`STA`)
 
@@ -270,6 +294,16 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   leaves the reply and its record standing. A missing `POSTGRES_DSN`, `TELEGRAM_BOT_TOKEN` or
   `TELEGRAM_CHAT_ID`, or a chat id that is not a number, is one error line and exit 1 before any
   call; a graph that fails is named by its type.
+- **DSP-FAIL-07** — The fleet's sleep fails only into its counts, its line and one `Fault`. Every
+  listed app is tried whatever another did. A status read refused with any code, a stop or start
+  refused with any code but 409, a transport failure, a reply of the wrong shape, a missing
+  identity or token, or an app name or scope outside the platform's rule counts the app failed and
+  keeps the first failure's word (the status code, `transport`, `shape`, `no-identity`,
+  `no-token`, `app-name`, `scope`, or an exception's type); a 409 to a stop or start, or an app
+  between states, is busy, not failed. A fire with a failure writes one `Fault` (capability
+  `fleet_sleep`) naming the verb, the count and the word, never a URL, a body or a token, and
+  prints its line on stderr. The fire's placement, its other lines, its exit code, its record and
+  the sensor after it are unchanged.
 
 ## Type alignment (`TYP`)
 
@@ -286,7 +320,8 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   port (DL-230, DL-336). The job's printed output and
   every fault carry no amount: a brief's fault names its step and an error type, never a value.
 - **DSP-SEC-03** — The sensor reads as the job's system-assigned managed identity, which holds the role
-  Log Analytics Reader on the one log workspace and nothing else; no credential for it is stored
+  Log Analytics Reader on the one log workspace and, for the fleet's sleep, the one role of
+  `DSP-SEC-05`, and nothing else; no credential for it is stored
   anywhere. A console line leaves only with credentials in a URL, named secrets, bearer tokens, runs of
   32 or more token characters and amounts masked, and cut to 160 characters. A printed line, a fault
   and a read record name a failure by its error type and a status word, never a reply body, a query or
@@ -295,6 +330,12 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   nothing else: no Service Bus connection, no managed identity, no workspace id (DL-337). It
   connects as the dispatcher's Postgres role, so the role flip that moves the dispatcher job's
   credential moves the status job's in the same step.
+- **DSP-SEC-05** — The fleet's sleep calls Azure Resource Manager as the dispatcher job's
+  system-assigned identity, which holds the custom role `trading-agents-fleet-sleep` on the fleet's
+  resource group: `Microsoft.App/containerApps/read`, `.../start/action` and `.../stop/action`, and
+  no other action. No credential is stored. It makes three calls only, a GET of one app, and a POST
+  to its `stop` or `start`, at API version `2024-03-01`; an app name is put into a URL only when it
+  matches the platform's naming rule, and the scope only when it is one resource group in full.
 
 ## Dependencies (`DEP`)
 
@@ -305,14 +346,21 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   master's `AgentInstance` records of the last 24 hours, the active `Position` lots and the
   forecaster's held `BarrierForecast` claims for the run's session, and the pack's acceptance
   verdict. The sensor depends on the job's managed-identity endpoint and the log
-  workspace's query API. The status reader depends on the graph store, the UTC clock and the
-  operator's bot through the injected port.
+  workspace's query API. The fleet's sleep depends on the job's managed-identity endpoint, Azure
+  Resource Manager and the run's chain to its `Snapshot`. The status reader depends on the graph
+  store, the UTC clock and the operator's bot through the injected port.
 - **DSP-DEP-02** — Every deploy path that makes or changes the dispatcher job keeps the status job
   (`infra/deploy-agents.ps1`, DL-337): a full `up` creates or updates it after the dispatcher job,
   reading its state back from the job; `vocabulary` sets its graph vocabulary and fails if that
   fails; `postgres-flip` sets its credential; the env guard refuses an `up` that would drop a key set
   on it by hand, and reads a target that does not exist yet as holding no keys; `down` deletes it.
   The action `status-job` creates or updates it alone, without a full `up`.
+- **DSP-DEP-03** — Every full `up` keeps the fleet's sleep after the sensor step (DL-338): it
+  assigns the job its identity, creates the role with exactly its three actions when it is
+  absent, reads the role back and assigns it on the resource group only when the actions are
+  exactly those, and sets `FLEET_SLEEP_SCOPE` (the group) and `FLEET_SLEEP_APPS` (the master and
+  every app of `$AGENTS`) on the job; the env guard plans both names. The action `fleet-sleep` does
+  this alone and fails when any read-back does.
 
 ## Observability & audit (`OBS`)
 
@@ -336,7 +384,8 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   `already-placed`, `skipped` or `held`, as its line says, or `failed` for a fire that ended with
   exit code 1), the reason its line prints (for `failed`, `calendar-window-exceeded` or the
   exception's type, never its message), the failure count and the exit code; a fire that listened
-  adds how long, what came of it and, when an answer was acted on, the action it led to. A fire
+  adds how long, what came of it and, when an answer was acted on, the action it led to; a fire
+  whose fleet's sleep made calls adds what `DSP-OBS-07` names. A fire
   with no `POSTGRES_DSN` records nothing. The record holds words and counts, never an amount
   (`DSP-SEC-02`).
 - **DSP-OBS-06** — Each status fire prints one line: that it skipped (`DSP-TRG-06`); or `status
@@ -344,6 +393,12 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   updates; or an error line. A `StatusRequest` holds the update id, the message's own Unix time,
   when it was answered, the run id (empty before the first run), the outcome (`answered`,
   `no-run` or `compose-failed`) and the reply's message id; never the asker's text.
+- **DSP-OBS-07** — A fire whose fleet's sleep made calls prints one line after its dispatch's:
+  `fleet stop: ` or `fleet start: `, then how many apps it stopped or started, how many were
+  already so, busy and failed; a fire with a failure prints it as `error ` and the line, closed by
+  the first failure's word in brackets. Its `DispatchFire` adds `fleet_action`, `fleet_changed`,
+  `fleet_busy`, `fleet_failed` and, after a failure, `fleet_error`. A fire that made no call prints
+  and records nothing of the fleet.
 
 ## Performance envelope (`PERF`)
 
@@ -378,6 +433,10 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   "log_workspace": {
     "operations": ["query"],
     "access": "managed identity; Log Analytics Reader on one workspace"
+  },
+  "container_apps": {
+    "operations": ["read_running_status", "stop", "start"],
+    "access": "managed identity; trading-agents-fleet-sleep on the fleet's resource group"
   },
   "calendar": {
     "operations": ["read_session_status"],
@@ -479,3 +538,11 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   accepts the cron `2-59/5 * * * *` (a probe job, read back and deleted); `dispatcher-cron` cost
   A$0.17 in November for about 250 fires of 0.5 vCPU and 1 GiB. New `DSP-TRG-07`, `DSP-SEC-04` and
   `DSP-DEP-02`. 59 / 62 → 62 / 65.
+- v1.14 — S302 (DL-338, work-queue 131 (a)): the fleet sleeps once the night's run is done.
+  Measured 2026-12-05: the run's last write lands 22:40 to 22:48 UTC and the apps scale in at
+  about 23:34, so 16 apps idle about 44 minutes a night, about two thirds of the A$14.73 the apps
+  cost from 2026-11-04 to 12-04; on two probe apps a stop and a start answer 202, a call during
+  another answers 409, and a start outside the window gives one replica for about six minutes.
+  New `DSP-IDN-07`, `DSP-TRG-08`, `DSP-NEV-06`, `DSP-FAIL-07`, `DSP-SEC-05`, `DSP-DEP-03` and
+  `DSP-OBS-07`; the purpose line, `DSP-IDN-03`'s scope sentence, `DSP-SEC-03`, `DSP-DEP-01`,
+  `DSP-OBS-05` and `CAP` (`container_apps`) amended. 62 / 65 → 69 / 72.

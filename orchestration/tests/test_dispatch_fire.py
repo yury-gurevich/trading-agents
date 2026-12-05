@@ -8,6 +8,7 @@ External I/O: reads committed vocabulary only; injected graph writes.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -25,6 +26,7 @@ from orchestration.dispatch_fire import (
     record_from_env,
     record_safely,
 )
+from orchestration.fleet_sleep import FleetSleep
 from orchestration.hold_listener import Listened
 from orchestration.scheduled_dispatch import ScheduledDispatchResult
 
@@ -107,9 +109,12 @@ def test_a_graph_that_cannot_be_built_or_refuses_everything_leaves_one_line(
 
 
 def test_the_pack_vocabulary_declares_exactly_what_a_record_can_hold() -> None:
-    """DSP-OBS-05: the vocabulary admits every field of a listened held fire."""
+    """DSP-OBS-05 / DSP-OBS-07: admit every listened and fleet result field."""
     declared = json.loads(VOCABULARY.read_text(encoding="utf-8"))
-    fire = fire_of(START, DAY, HELD, HEARD)
+    fire = replace(
+        fire_of(START, DAY, HELD, HEARD),
+        fleet=FleetSleep("stop", 15, failed=1, error="500"),
+    )
     props = fire_props(fire, END)
     assert "DispatchFire" in declared["labels"]
     assert set(declared["properties"]["DispatchFire"]) == set(props)

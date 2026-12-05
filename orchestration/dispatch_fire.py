@@ -1,11 +1,12 @@
 """One graph record of each dispatcher fire: what it did and why.
 
 Agent: orchestration
-Role: DSP-OBS-05 / DSP-FAIL-05 (DL-334): after a fire's dispatch and any listening,
-      write one DispatchFire node saying what the fire did, as its printed lines say
-      it, so a night's fires can be read from the graph, not only from the job's
-      console. A record that cannot be written becomes a Fault and one error line; it
-      never changes the fire's lines, its exit code or the sensor after it.
+Role: DSP-OBS-05 / DSP-FAIL-05 (DL-334): after a fire's dispatch, any listening and
+      the fleet's sleep (DSP-OBS-07, DL-338), write one DispatchFire node saying what
+      the fire did, as its printed lines say it, so a night's fires can be read from
+      the graph, not only from the job's console. A record that cannot be written
+      becomes a Fault and one error line; it never changes the fire's lines, its exit
+      code or the sensor after it.
 External I/O: process environment; builds the graph through an injected factory;
     writes one DispatchFire node, or a Fault; returns the line to print on a failure.
 """
@@ -29,6 +30,7 @@ if TYPE_CHECKING:
     from datetime import date, datetime
 
     from kernel import GraphStore
+    from orchestration.fleet_sleep import FleetSleep
     from orchestration.hold_listener import Listened
     from orchestration.scheduled_dispatch import ScheduledDispatchResult
 
@@ -52,6 +54,7 @@ class Fire:
     status: int = 0
     failures: int = 0
     listened: Listened | None = None
+    fleet: FleetSleep | None = None
 
 
 def fire_of(
@@ -104,6 +107,13 @@ def fire_props(fire: Fire, ended_at: datetime) -> dict[str, object]:
         props["listen_outcome"] = fire.listened.outcome
         if fire.listened.result is not None:
             props["listen_action"] = fire.listened.result.action
+    if fire.fleet is not None:  # only a fire that called the fleet (DSP-OBS-07)
+        props["fleet_action"] = fire.fleet.action
+        props["fleet_changed"] = fire.fleet.changed
+        props["fleet_busy"] = fire.fleet.busy
+        props["fleet_failed"] = fire.fleet.failed
+        if fire.fleet.error:
+            props["fleet_error"] = fire.fleet.error
     return props
 
 

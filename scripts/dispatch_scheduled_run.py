@@ -3,7 +3,8 @@
 Agent: tooling
 Role: load environment, require PostgreSQL, and place or skip today's RunRequest; while
       the run is held, stay on the operator's bot until shortly before the next fire
-      (DSP-TRG-05); then record what the fire did (DSP-OBS-05).
+      (DSP-TRG-05); stop or start the fleet (DSP-TRG-08); then record what the fire
+      did (DSP-OBS-05).
 External I/O: environment, PostgreSQL graph, stdout/stderr.
 
 Run it:
@@ -16,6 +17,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -32,6 +34,8 @@ from orchestration.dispatch_fire import (  # noqa: E402
     fire_of,
     record_from_env,
 )
+from orchestration.fleet_sleep import OFF  # noqa: E402
+from orchestration.fleet_sleep_guard import sleep_from_env  # noqa: E402
 from orchestration.hold_listener import listen_while_held  # noqa: E402
 from orchestration.scheduled_dispatch import (  # noqa: E402
     CalendarWindowExceededError,
@@ -45,9 +49,13 @@ from orchestration.telegram_client import TelegramClient  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run one dispatch, record it (DSP-OBS-05), then the sensor (DSP-TRG-04)."""
+    """Dispatch, sleep the fleet (DSP-TRG-08), record (DSP-OBS-05), then sense."""
     status, fire = _dispatch(argv)
     if fire is not None:
+        fleet = sleep_from_env(fire, graph_factory=_live_graph)
+        if fleet.action != OFF:
+            _print(fleet.line())
+            fire = replace(fire, fleet=fleet)
         failed = record_from_env(fire, ended_at=_now(), graph_factory=_live_graph)
         if failed:
             print(failed, file=sys.stderr)
@@ -55,8 +63,12 @@ def main(argv: list[str] | None = None) -> int:
         now=datetime.now(tz=UTC), graph_factory=_live_graph, port_factory=_telegram
     )
     if line:
-        print(line, file=sys.stderr if line.startswith("error") else sys.stdout)
+        _print(line)
     return status
+
+
+def _print(line: str) -> None:
+    print(line, file=sys.stderr if line.startswith("error") else sys.stdout)
 
 
 def _dispatch(argv: list[str] | None) -> tuple[int, Fire | None]:

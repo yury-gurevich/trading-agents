@@ -403,13 +403,30 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| | | | |
+| ARM calls | dispatcher laws.md v1.13 and test-plan.md, whole; docs/laws/conventions.md and drift-register.md, whole | DSP-SEC-05, DSP-FAIL-07 (Appendix B) | No; validate names and scope, keep failures to one word. |
+| Sleep and guard | Same books; DL-338 D1-D9 and named residue | DSP-IDN-07, DSP-TRG-08, DSP-NEV-06, DSP-FAIL-07; DSP-TRG-05 | No; Snapshot decides done, unreadable means awake, listening fires are off. |
+| Fire, image and vocabulary | Same books and DL-338 | DSP-OBS-05, DSP-OBS-07, DSP-FAIL-05 | No; sleep follows dispatch and precedes record; sensor and outcome stand. |
+| Deploy, role and env guard | Same books and DL-338 | DSP-SEC-03, DSP-SEC-05, DSP-DEP-01, DSP-DEP-03 | No; exact three actions, group scope, sensor before sleep. |
+| Law cycle, docs and version | Same books, conventions sections 2-4 and 7, DL-338 D9 | Seven new clauses; amended purpose, scope, SEC, DEP, OBS and CAP | No; apply the authorized Appendix B amendment verbatim. |
+
+Recorded before any code change, in C:/Users/yury_/Downloads/project/ta-s302 on
+`sprint-302-the-fleet-sleeps-once-the-nights-run-is-done`, clean base
+`0d56e1c81f6609d4731866d27ae5f6fe596e4539`; `.env` absent.
 
 **Law-cycle question — does this sprint change `contracts/` or add a new guarantee?**
 
+Yes: seven new guarantees, DSP-IDN-07, DSP-TRG-08, DSP-NEV-06, DSP-FAIL-07,
+DSP-SEC-05, DSP-DEP-03 and DSP-OBS-07, authorized in Appendix B as v1.14.
+No contracts change. The existing sensor-only prohibition remains sensor-only;
+Appendix B explicitly amends the identity role envelope for the separate sleep step.
+
 **Contradictions found between a law and this spec:**
 
+None found in the law reading; the v1.14 changes are the prescribed deliberate amendment.
+
 **Laws found silent where a decision was needed:**
+
+None unresolved: DL-338 and Appendix B settle this sprint's seven new guarantees.
 
 **Clauses that were ⬜ and are now proven:**
 
@@ -443,9 +460,98 @@ An incomplete handback is returned, not repaired (DL-48).
 
 **Proof — the red run first:**
 
+Required command, PYTHON_DOTENV_DISABLED=1; exit 2, unchanged production:
+
+```text
+
+=================================== ERRORS ====================================
+__________________ ERROR collecting tests/test_fleet_arm.py ___________________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s302\tests\test_fleet_arm.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fleet_arm.py:13: in <module>
+    from orchestration.fleet_arm import ArmFleet, FleetCallError
+E   ModuleNotFoundError: No module named 'orchestration.fleet_arm'
+_________________ ERROR collecting tests/test_fleet_sleep.py __________________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s302\tests\test_fleet_sleep.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fleet_sleep.py:12: in <module>
+    from orchestration.fleet_sleep import FleetSleep, sleep_fleet, wanted
+E   ModuleNotFoundError: No module named 'orchestration.fleet_sleep'
+______________ ERROR collecting tests/test_fleet_sleep_guard.py _______________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s302\tests\test_fleet_sleep_guard.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fleet_sleep_guard.py:13: in <module>
+    from orchestration import fleet_sleep_guard as guard
+E   ImportError: cannot import name 'fleet_sleep_guard' from 'orchestration' (C:\Users\yury_\Downloads\project\ta-s302\orchestration\__init__.py)
+_______________ ERROR collecting tests/test_fleet_sleep_fire.py _______________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s302\tests\test_fleet_sleep_fire.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_fleet_sleep_fire.py:13: in <module>
+    from orchestration import fleet_sleep_guard as guard
+E   ImportError: cannot import name 'fleet_sleep_guard' from 'orchestration' (C:\Users\yury_\Downloads\project\ta-s302\orchestration\__init__.py)
+_________ ERROR collecting orchestration/tests/test_dispatch_fire.py __________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s302\orchestration\tests\test_dispatch_fire.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_dispatch_fire.py:30: in <module>
+    from orchestration.fleet_sleep import FleetSleep
+E   ModuleNotFoundError: No module named 'orchestration.fleet_sleep'
+=========================== short test summary info ===========================
+ERROR tests/test_fleet_arm.py
+ERROR tests/test_fleet_sleep.py
+ERROR tests/test_fleet_sleep_guard.py
+ERROR tests/test_fleet_sleep_fire.py
+ERROR orchestration/tests/test_dispatch_fire.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 5 errors during collection !!!!!!!!!!!!!!!!!!!
+5 errors in 2.46s
+```
+
 **Proof — Appendix B's blob ids:**
 
+```text
+c75a19108d9f12b7f7f9839fb76b6506d7a6ed6a  .claude/skills/check-fleet/SKILL.md
+aace517d1d3d820620330787a744b9e603d15ed8  docs/deployment.md
+5e2ecef0abfe9c5a0ad431f859027e12e57910b0  docs/laws/INDEX.md
+6abad822bf628479546451ae1d72bf4c11e4d02d  docs/laws/ledger.md
+a31b98b6b92d4a9afdb9e42bc1f751f4f84cfa72  infra/deploy-agents.ps1
+773056b274f563fa805f47a375d17d04a81d8707  orchestration/Dockerfile
+61f8277cc8d4f8ef64feae0c926322ec91ba1aa4  orchestration/dispatch_fire.py
+1af10733a2fae3eeb2b186ca7b4645f70ac3a263  orchestration/fleet_arm.py
+4c3a65be2fcd1e7c775512538c1b9d1a74d02045  orchestration/fleet_sleep.py
+b61f11bd56a6375e7a8e6d3d8043ba8f439f33b1  orchestration/fleet_sleep_guard.py
+9db0aacc5f6eeea2825f0fc36d29d3ef84b4ca87  orchestration/laws/dispatcher/laws.md
+72ccf22731966e572518bbc78f378f663172b30a  orchestration/laws/dispatcher/test-plan.md
+43c8eb61da6f831e244b100b30d89629e3976f19  orchestration/packs/trading_graph_vocabulary.json
+50e209c101d44ddd3776feed93a6077eef40f3b7  pyproject.toml
+db09ffdd36e8df368f870f55751dea4647b73407  scripts/dispatch_scheduled_run.py
+548c39ba384baa820da67f04aa7ad120c7d1f6d2  uv.lock
+```
+
 **Proof — green:**
+
+```text
+.......................................................................  [100%]
+71 passed in 2.34s
+```
 
 **Proof — the 28 breaks:**
 

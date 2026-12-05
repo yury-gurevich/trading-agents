@@ -268,9 +268,19 @@ foreach ($id in (az containerapp list -g trading-agents --query "[].id" -o tsv))
 }
 ```
 
-To bring the pods down after a run **but keep the schedule**, do step 2 only, then start the apps
-again **after** the window closes (23:30 UTC). A stopped app ignores its wake window, so it sleeps
-through the next run until it is started. Starting it inside an open window wakes it straight back up.
+To bring the pods down after a run **but keep the schedule**, do nothing: since S302 the
+dispatcher does it every weekday night ([DL-338](design-log.md)). The first fire after the run's
+`Snapshot`, from 22:00 to before 23:30 UTC, stops every app the job lists (the master last), and the
+fires from 23:30 start them again (the master first), because a stopped app ignores its wake window
+and would sleep through the next run. A start outside the window gives each app one replica for about
+six minutes; starting one inside an open window wakes it straight back up. The job does this as its
+own identity, which holds the custom role `trading-agents-fleet-sleep` (read, start and stop of
+container apps) on the resource group; `deploy-agents.ps1 fleet-sleep` sets it up, and every full
+`up` keeps it. To turn it off until the next full `up`, remove `FLEET_SLEEP_APPS` from
+`dispatcher-cron` (`az containerapp job update ... --remove-env-vars FLEET_SLEEP_APPS`): a fire
+without it calls nothing; `up` sets it again. 🪤 **A pause
+still needs step 1 first:** while the dispatcher is on its schedule, its next fire starts every
+stopped app again.
 
 To resume, start every app, then put the dispatcher back on its schedule:
 

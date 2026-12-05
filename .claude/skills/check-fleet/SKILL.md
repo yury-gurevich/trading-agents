@@ -37,6 +37,13 @@ healthy-idle from broken.
 
 3. **Scale windows:** replicas must be 0 outside the wake window and 1 inside: weekdays, 22:30–23:30 UTC, the master from 22:00 (DL-294 amendment 1). Outside the
    window, `az containerapp replica list` returning empty is **healthy**, not down.
+   Since S302 (DL-338) the dispatcher's fires **stop** every app once the night's run has its
+   `Snapshot` (usually the 22:50 fire) and **start** them again from the 23:30 fire: an app whose
+   `properties.runningStatus` is `Stopped` between those fires is the fleet's sleep, and each fire's
+   `DispatchFire` says what it did (`fleet_action`, `fleet_changed`, `fleet_failed`). An app still
+   `Stopped` after the 23:50 fire, or a `fleet_sleep` `Fault`, **is** a finding: a stopped app
+   ignores its wake window and would sleep through the next run (DL-219). A start outside the window
+   gives each app one replica for about six minutes before it scales in; that is expected.
 
 4. **Activation registry (graph):** `AgentInstance` + `CapabilityGrant` nodes exist per agent
    type; recent `Escalation` nodes mean a credential failed its live activation test (DL-36).

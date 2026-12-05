@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-302-the-fleet-sleeps-once-the-nights-run-is-done`
-**Status:** BUILT — local proof; dependency audit and remote/live proof not done
+**Status:** MERGED 2026-12-05 — `0.136.00`, fast-forwarded to `8dceb445`, tag `v0.136.00`, GATE PROVEN; built by Codex (`8fe405b7`, closeout `8dceb445`), 28 / 28 breaks red against its tests; the planner's tests 71 passed in place of the builder's; 16 of 16 production blobs equal the prototype's; the planner's `make ci` exit 0, all 16 steps (5,628 passed, 100.00 %, audit clean: the builder's sandbox had blocked it); CodeQL 144 against 142, the two added note-level `py/ineffectual-statement` on the new `FleetPort` Protocol bodies, 0 errors; F1 PASS (the stand-in deploy run on merged `main` prints what the prototype's printed, line for line but the temp file's name and the role JSON's key order, which an unordered hashtable varies run to run on the same tree); not deployed: the deploy waits for the operator's word
 **Version:** `0.135.00` → **`0.136.00`** (feat: new package behaviour on the dispatcher's image)
 **Effort:** M
 **Decisions:** [DL-338](../design-log.md) (nine decisions, each with what it ruled out) · [DL-294](../design-log.md) (the idea: *"wind the fleet down when the run completes"*) · work-queue 131 (a)
@@ -477,7 +477,7 @@ The three pre-existing gray dispatcher clauses remain gray; rollups are 69 / 72.
 
 ## Closeout — evidence
 
-**Status:** BUILT
+**Status:** BUILT (the builder's); MERGED 2026-12-05 by the planner, see the header and *Planner's verification* below
 
 **Committed BUILT handback SHA:** `252160c77b9ce708022aa1491a758195e426668e`
 
@@ -1840,3 +1840,16 @@ Each break replaces the first text with the second in the file named, once (⏎ 
 | B26 | `infra/deploy-agents.ps1` | `  @($SLEEP_SCOPE_ENV, $SLEEP_APPS_ENV) +` | nothing | F6 |
 | B27 | `orchestration/Dockerfile` | `COPY orchestration/fleet_arm.py orchestration/fleet_arm.py` | nothing | F7 |
 | B28 | `orchestration/packs/trading_graph_vocabulary.json` | `      "fleet_error",` | nothing | F7 |
+
+## Planner's verification — 2026-12-05
+
+Kit OneDrive `wq131a-2026-12-05/s302/`.
+
+- **Blobs:** each of the 16 production files on `8dceb445` equals `proto-s302` `4a88232a`; only the six test files and two docs differ.
+- **Breaks:** `s302_breaks.py` against the builder's tests: 28 of 28 red, the tree clean after (`s302_breaks_8dceb445.txt`).
+- **The planner's tests in place:** 71 passed on the builder's code (`planner_tests_8dceb445.txt`).
+- **`make ci`:** exit 0, all 16 steps; 5,628 passed, 8 skipped, 100.00 %; the dependency audit clean but the one accepted advisory (`make_ci_8dceb445.txt`).
+- **Gate:** `make gate-ran` from `../ta-s302`: GATE PROVEN for `8dceb445a727eb73e7f7923a92e7213566a77afe` (CI, CodeQL, Security Findings, attempt 1).
+- **CodeQL:** 144 open on the branch against 142; the two added are note-level `py/ineffectual-statement` on `orchestration/fleet_arm.py` lines 46 and 50, the `...` bodies of the `FleetPort` Protocol (the class S300 accepted); 0 errors (`codeql_open_sprint302.txt`, now the baseline).
+- **F1:** `standin_s302.ps1` on merged `main`: the same lines as the prototype's run but the temp file's name and the order of the role JSON's keys; two runs on the same merged tree give two orders (the role is an unordered `@{}`), and Azure reads the keys by name (`f1_302_8dceb445.txt`). PASS.
+- **Not done:** the deploy (the operator's word: images `s302`, `vocabulary`, `fleet-sleep`, then the dispatcher job alone to `s302`) and F2 (a weekday night).

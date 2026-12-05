@@ -479,7 +479,7 @@ The three pre-existing gray dispatcher clauses remain gray; rollups are 69 / 72.
 
 **Status:** BUILT
 
-**Committed BUILT handback SHA:** RECORDED_AFTER_COMMIT
+**Committed BUILT handback SHA:** `252160c77b9ce708022aa1491a758195e426668e`
 
 This identifies the evidence-bearing BUILT commit. A following documentation-only
 commit records its SHA; production and tests are unchanged from the proof baseline.

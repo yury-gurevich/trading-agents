@@ -19,6 +19,7 @@ buy.
 | File | Read it for |
 | --- | --- |
 | [debate-pipeline-prototype.md](debate-pipeline-prototype.md) | The document as received, with its formatting repaired and its content unchanged |
+| [stock-screening-committee.md](stock-screening-committee.md) | **2026-12-06:** the operator's second example, a DSPy 3 committee (bull, bear, risk, judge) with `Refine`, `ReAct` and walk-forward GEPA, as received, and where each part belongs here (work-queue 110, 97 d, 75) |
 
 ## Each part, adapted
 
@@ -39,6 +40,11 @@ buy.
 The order of work is in [DL-264](../../design-log.md), amendments 5 and 6. The first step,
 [S254](../../sprints/sprint-254-each-debater-turn-is-run-by-dspy-and-the-prompt-does-not-change.md),
 puts DSPy in the deliberator's process and changes no prompt. Nothing else is built.
+
+**2026-12-06, a second example.** The operator filed a DSPy 3 committee *"for the time when we get on
+with DSPy tuning/adopting"*: [stock-screening-committee.md](stock-screening-committee.md). Its typed
+`Literal` outputs, cited evidence ids, `Refine` reward and walk-forward GEPA metric map onto DL-264 steps 3,
+4 and 7 and work-queue 97 (d); its fetching `ReAct` agent and its ranking do not fit the live debate.
 
 **Consuming decisions:** DL-264 · [DL-266](../../design-log.md) ·
 [ADR-0029](../../decisions/0029-a-revise-is-a-finding-an-overturn-is-a-block.md) ·

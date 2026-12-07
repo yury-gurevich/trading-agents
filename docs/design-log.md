@@ -44,6 +44,8 @@ and is marked CLOSED here.
 
 **Found first:** the prototype's gate was red only at the dependency audit, 30 filelock advisories published 2026-12-04 that turned `main` red as well. They were fixed before this spec by `fix: filelock 4.3.3` (`3d9cac30`, `0.136.01`, GATE PROVEN, tag `v0.136.01`). The fix moves one package, and uv 0.13.13 (installed 2026-12-06 with the operator's leave, *"update uv if you wish"*) writes the lock byte for byte as the hand edit, so the old uv's re-resolving trap no longer applies on this machine.
 
+**Amendment 1, 2026-12-07 — deployed; S291's F2 reads on (the operator: *"go ahead, deploy"*).** Asked with D9's cost stated and the planner's recommendation to deploy: S303 leaves the ratio line and the judge's instructions as they were, so S291's four F2 criteria stay readable on `s303` packets, and a debated order comes about one night in eight, so holding S303 for four more would cost weeks. Ruled out: holding the deploy until S291's F2 completes. Consequence, as D9 says: a ruling that moves on `s303` cannot be assigned to S291 or to this. The retag also carries S292's return record, so the fidelity count restarts at the first `sched-` run on `s303`.
+
 ## DL-339 - two OpenSSL QUIC CVEs in the DHI base are accepted for two weeks, not answered by changing the base image - status: DECIDED (planner, delegated, 2026-12-05); the operator, 2026-12-05: *"deploy"* (S302), then *"change base image if you need to"*
 
 **Found.** The S302 image build, on the merge push (run 47484460280) and on the deploy's

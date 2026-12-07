@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-303-the-debate-packet-states-the-book-the-batch-and-the-tickers-past-trades`
-**Status:** BUILT — local proof complete except dependency audit (network forbidden)
+**Status:** MERGED 2026-12-07 — `0.137.00`, fast-forwarded to `3278513a`, tag `v0.137.00`, GATE PROVEN; built by Codex (`33f32449`, closeout `3278513a`), 23 / 23 breaks red against its tests; the planner's tests 21 passed in place of the builder's; 10 of 10 production blobs equal the prototype's; the planner's `make ci` exit 0, all 16 steps (5,636 passed, 100.00 %, audit clean: the builder's sandbox had blocked it); CodeQL 147 against 144, the three added warning-level `py/implicit-string-concatenation-in-list` in the builder's `tests/test_veto_context_batch.py` (expected strings split on purpose), 0 errors; F1 PASS (EMR and ACN re-rendered from the live graph on merged `main` equal the prototype's byte for byte); not deployed: the deploy is the operator's word (it changes the judge's packet during S291's F2)
 **Version:** `0.136.01` → **`0.137.00`** (feat: the deliberator's evidence packet gains seven lines)
 **Effort:** S
 **Decisions:** [DL-340](../design-log.md) (nine decisions, each with what it ruled out) · [DL-250](../design-log.md) amendments 3 and 4 (*"Whatever can be calculated about a trade should be given to deliberators. ALL OF IT"*) · DL-264 amendment 7 · work-queue 98
@@ -431,7 +431,7 @@ None. Nine new tests, the shared fixtures module, and only V1/V2 amended.
 
 **Status:**
 
-BUILT, 2026-12-07. Dependency audit not done; the overall `make ci` is verified failing (exit 2 at the blocked audit).
+BUILT, 2026-12-07 (the builder's); MERGED 2026-12-07 by the planner, see the header and *Planner's verification* below. In the builder's run: dependency audit not done; the overall `make ci` is verified failing (exit 2 at the blocked audit).
 
 **Committed BUILT handback SHA:**
 
@@ -1329,3 +1329,17 @@ Each break replaces the first text with the second in the file named, once (⏎ 
 | B21 | `agents/deliberator/context.py` | `*fill_lines(graph, intent.ticker, pm_node.props.get("created_at")),` | `*fill_lines(graph, intent.ticker, "9999"),` | K4 |
 | B22 | `agents/deliberator/context.py` | `_PORTFOLIO_BATCH_BOUNDARY, ⏎         SOURCE_VALUE_BOUNDARY,` | `SOURCE_VALUE_BOUNDARY,` | V1 |
 | B23 | `agents/deliberator/prompt_recipe.py` | `PROMPT_MODULES = ( ⏎     context, ⏎     context_arithmetic, ⏎     context_batch, ⏎     context_book,` | `PROMPT_MODULES = ( ⏎     context, ⏎     context_arithmetic, ⏎     context_batch,` | R1 |
+
+## Planner's verification — 2026-12-07
+
+Kit OneDrive `wq98-2026-12-06/handback/`.
+
+- **Blobs:** each of the 10 production files on `3278513a` equals `proto-s303` `cb9b562b`; only the five test files and two docs differ.
+- **Breaks:** `s303_breaks.py` against the builder's tests: 23 of 23 red, each on its named test, the tree clean after (`breaks_builder_tests_3278513a.txt`).
+- **The planner's tests in place:** the prototype's five test files in place of the builder's, run with `tests/test_prompt_recipe.py`: 21 passed on the builder's code; the builder's files restored after (`planner_tests_in_place_3278513a.txt`).
+- **`make ci`:** exit 0, all 16 steps; 5,636 passed, 9 skipped (the worktree's venv has no SciPy: the builder's skip), 100.00 %; the dependency audit clean but the one accepted advisory; detect-secrets and the untracked scan passed (`make_ci_3278513a.txt`).
+- **Gate:** `make gate-ran` from `../ta-s303`: GATE PROVEN for `3278513a7ea625d9c080f805d37b210e22e756c0` (CI, CodeQL, Security Findings, attempt 1).
+- **CodeQL:** 147 open on the branch against 144, read after both analyses had uploaded; the three added are warning-level `py/implicit-string-concatenation-in-list` (alerts 320 to 322) in the builder's `tests/test_veto_context_batch.py`, expected strings split across lines on purpose (the class S285 accepted); 0 errors, none gone (`codeql_open_sprint303.txt`, now the baseline).
+- **F1:** kit `render_live.py` from the main checkout on merged `main`, the live graph read-only, no LLM call: `pm-run-cdc789377e744df0ad35d6a954257885` EMR 10,199 → 12,981 characters and `pm-run-1c42e5cf8a7344a6892efb4d1b590a0b` ACN 11,291 → 13,924, each output byte-identical to the prototype's (`render_emr_cb9b562b.txt`, `render_acn_cb9b562b.txt`); in each the one stored line removed is the old boundary line. PASS (`f1_render_emr_3278513a.txt`, `f1_render_acn_3278513a.txt`).
+- **`main`:** fast-forwarded `c7e61c14` → `3278513a`, tag `v0.137.00`; the main checkout's venv needed no change (`uv sync --inexact --locked --all-extras --dry-run`: no changes).
+- **Not done:** the deploy (images from merged `main`, an image-only retag, on the operator's word: it changes the judge's packet during S291's F2, which stands at 1 of 5) and F2 (the first debated order after it).

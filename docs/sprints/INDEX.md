@@ -70,7 +70,7 @@ Only sprints that are not merged are listed here. A merged sprint's record is it
 | [sprint-300](sprint-300-the-operators-status-is-answered-with-the-latest-brief.md) | The operator's `/status` from the phone is answered with the newest run's brief (work-queue 120 (b), DL-336); the job that fires it is S301 | MERGED 2026-12-04 as `0.135.00` (`5dffb319`, GATE PROVEN), F1 PASS; S301 is the job that fires it |
 | [sprint-301](sprint-301-the-operators-status-is-answered-within-five-minutes.md) | The operator's `/status` is answered within five minutes, all day: the job `status-cron` (work-queue 120 (b), DL-337) | MERGED 2026-12-04 (`449916b5`, GATE PROVEN, no bump), F1 PASS; DEPLOYED 2026-12-04, F2 (a) PASS |
 | [sprint-302](sprint-302-the-fleet-sleeps-once-the-nights-run-is-done.md) | The fleet sleeps once the night's run is done, and is started again after its window (work-queue 131 (a), DL-338) | MERGED 2026-12-05 (`8dceb445`, GATE PROVEN, `0.136.00`), F1 PASS; DEPLOYED 2026-12-05 (the job on `s302`); F2 owed 2026-12-07 22:50 UTC |
-| [sprint-303](sprint-303-the-debate-packet-states-the-book-the-batch-and-the-tickers-past-trades.md) | The debate packet states the book, the batch and the ticker's past trades (work-queue 98, DL-340) | Nothing; Codex builds it in `../ta-s303` |
+| [sprint-303](sprint-303-the-debate-packet-states-the-book-the-batch-and-the-tickers-past-trades.md) | The debate packet states the book, the batch and the ticker's past trades (work-queue 98, DL-340) | MERGED 2026-12-07 (`3278513a`, GATE PROVEN, `0.137.00`), F1 PASS; the deploy is the operator's word (it moves S291's F2) |
 
 ---
 

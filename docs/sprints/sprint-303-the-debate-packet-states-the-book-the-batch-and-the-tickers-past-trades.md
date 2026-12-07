@@ -435,7 +435,7 @@ BUILT, 2026-12-07. Dependency audit not done; the overall `make ci` is verified 
 
 **Committed BUILT handback SHA:**
 
-Pending the BUILT handback commit; recorded by the subsequent evidence-only commit.
+`57355b88feeda37be72011165c76ff0122d828af`. All commit hooks passed. This subsequent documentation-only commit records that SHA; production and tests are unchanged from proof baseline `33f32449`.
 
 **Tree the proofs ran in (and `.env` present?):**
 

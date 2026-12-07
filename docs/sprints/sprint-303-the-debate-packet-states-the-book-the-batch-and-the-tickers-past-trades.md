@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-303-the-debate-packet-states-the-book-the-batch-and-the-tickers-past-trades`
-**Status:** SPEC — ready for Codex
+**Status:** BUILT — local proof complete except dependency audit (network forbidden)
 **Version:** `0.136.01` → **`0.137.00`** (feat: the deliberator's evidence packet gains seven lines)
 **Effort:** S
 **Decisions:** [DL-340](../design-log.md) (nine decisions, each with what it ruled out) · [DL-250](../design-log.md) amendments 3 and 4 (*"Whatever can be calculated about a trade should be given to deliberators. ALL OF IT"*) · DL-264 amendment 7 · work-queue 98
@@ -229,13 +229,13 @@ at=PM_AT)`, S255's full lineage with the PM run stamped; `snapshot(graph, run_id
 
 ## Success factors
 
-- [ ] Appendix B's 10 files carry its blob ids.
-- [ ] 9 new tests and two amended, red on the unchanged code (7 failed, 10 passed, 1 collection
+- [x] Appendix B's 10 files carry its blob ids.
+- [x] 9 new tests and two amended, red on the unchanged code (7 failed, 10 passed, 1 collection
   error), green after (21 passed).
-- [ ] Each of the 23 breaks of Appendix C planted, seen red on its named test, restored.
-- [ ] Law deliberator v1.20, its test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
-- [ ] No Python module outside Appendix B changed; no existing test changed but V1 and V2.
-- [ ] The Law reading record filled before the first change.
+- [x] Each of the 23 breaks of Appendix C planted, seen red on its named test, restored.
+- [x] Law deliberator v1.20, its test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
+- [x] No Python module outside Appendix B changed; no existing test changed but V1 and V2.
+- [x] The Law reading record filled before the first change.
 - [ ] `make ci` exit 0, 100.00 % coverage, redirected to a file.
 
 ---
@@ -264,8 +264,8 @@ under the block); do not grow them.
 ## Guardrails (every sprint)
 
 - No agent imports another agent; kernel imports nothing above it (`import-linter`).
-- Every module < 200 lines (warn at 150). 📌 `tests/test_veto_context_book.py` **165**,
-  `tests/test_veto_context_batch.py` **113**, `tests/veto_context_book_fixtures.py` **81**,
+- Every module < 200 lines (warn at 150). 📌 `tests/test_veto_context_book.py` **184**,
+  `tests/test_veto_context_batch.py` **142**, `tests/veto_context_book_fixtures.py` **95**,
   `tests/test_score_arithmetic.py` **76**, `tests/test_veto_context_value_labels.py` **64**.
 - Module docstring declares `Agent:` / `Role:` / `External I/O:`.
 - `make ci` **every step** green, **100.00 %**. **Never measure the gate through a pipe.**
@@ -400,7 +400,7 @@ The new packet guarantee is absent from v1.19; DL-340 D8 and Appendix B resolve 
 
 **Clauses that were ⬜ and are now proven:**
 
-Not done at this pre-code record. `DLIB-OUT-10` is new; `DLIB-DEP-01` remains ⬜.
+`DLIB-OUT-10` is new and now proven by K1–K5, T1–T4 and V1. `DLIB-DEP-01` remains ⬜; no previously gray clause was promoted. This line was updated at handback; the reading record preceded the first code change.
 
 ---
 
@@ -408,9 +408,22 @@ Not done at this pre-code record. `DLIB-OUT-10` is new; `DLIB-DEP-01` remains �
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| K1 | `test_the_runs_latest_book_is_rendered_with_every_holding` | `tests/test_veto_context_book.py` | PASS | `DLIB-OUT-10` |
+| K2 | `test_a_stale_account_states_its_reason_and_no_figures` | `tests/test_veto_context_book.py` | PASS | `DLIB-OUT-10` |
+| K3 | `test_a_missing_book_says_why` | `tests/test_veto_context_book.py` | PASS | `DLIB-OUT-10` |
+| K4 | `test_only_fills_recorded_as_filled_before_the_pm_run_are_rendered` | `tests/test_veto_context_book.py` | PASS | `DLIB-OUT-10` |
+| K5 | `test_fills_without_a_pm_time_are_unavailable` | `tests/test_veto_context_book.py` | PASS | `DLIB-OUT-10` |
+| T1 | `test_the_batch_lists_every_other_order_and_every_rejection` | `tests/test_veto_context_batch.py` | PASS | `DLIB-OUT-10` |
+| T2 | `test_order_facts_carry_the_contracts_own_meanings` | `tests/test_veto_context_batch.py` | PASS | `DLIB-OUT-10 / DLIB-NEV-09` |
+| T3 | `test_the_vix_status_and_earnings_horizon_are_stated` | `tests/test_veto_context_batch.py` | PASS | `DLIB-OUT-10` |
+| T4 | `test_the_block_sits_before_the_arithmetic_and_the_boundary_names_it` | `tests/test_veto_context_batch.py` | PASS | `DLIB-OUT-10 / DLIB-OUT-08` |
+| V1 | `test_old_and_missing_recommendations_keep_the_main_packet` | `tests/test_score_arithmetic.py` | PASS | DLIB-OUT-08 / DLIB-OUT-10 |
+| V2 | `test_full_context_names_available_value_units_and_boundaries` | `tests/test_veto_context_value_labels.py` | PASS | unchanged: no clause docstring in existing test |
+| R1 | `test_the_deliberator_declares_every_module_that_builds_its_prompt` | `tests/test_prompt_recipe.py` | PASS | unchanged: no clause citation in existing test docstring |
 
 **Tests added beyond the plan:**
+
+None. Nine new tests, the shared fixtures module, and only V1/V2 amended.
 
 ---
 
@@ -418,17 +431,70 @@ Not done at this pre-code record. `DLIB-OUT-10` is new; `DLIB-DEP-01` remains �
 
 **Status:**
 
+BUILT, 2026-12-07. Dependency audit not done; the overall `make ci` is verified failing (exit 2 at the blocked audit).
+
 **Committed BUILT handback SHA:**
+
+Pending the BUILT handback commit; recorded by the subsequent evidence-only commit.
 
 **Tree the proofs ran in (and `.env` present?):**
 
+```text
+Tree: C:\Users\yury_\Downloads\project\ta-s303; .env present: False
+Recursive filename search: rg --files --hidden --no-ignore -g .env -g !.git .
+No matches; exit 1.
+```
+
+The red/green runs, 23 mutations and full CI all ran here on the named sprint branch. Only synthetic in-memory graph inputs; no live graph read.
+
 **Result:**
 
+All ten production blobs match Appendix B. The prescribed red run is 7 failed, 10 passed, 1 error; green is 21 passed. All 23 breaks failed on the named test and were restored with `git checkout -- <file>` to baseline commit `33f32449`. CI steps 1–13 passed, including 5,636 tests and 100.00 % coverage; dependency audit not done. Steps 15–16 passed separately after the blocked audit. No complete green CI claim.
+
 **Files changed:**
+
+Against base `c7e61c1406a620c22a6e2d6d0c129b9eea19f14a`: exactly Appendix B's ten files, the five test files, this spec and `docs/sprints/README.md` (17 files).
+
+<!-- s303-stat-start -->
+
+```text
+ agents/deliberator/context.py                                                                  |  62 +++++++---
+ agents/deliberator/context_batch.py                                                            |  78 ++++++++++++
+ agents/deliberator/context_book.py                                                             | 152 +++++++++++++++++++++++
+ agents/deliberator/laws/laws.md                                                                |  24 +++-
+ agents/deliberator/laws/test-plan.md                                                           |   3 +-
+ agents/deliberator/prompt_recipe.py                                                            |   6 +-
+ docs/laws/INDEX.md                                                                             |   2 +-
+ docs/laws/ledger.md                                                                            |   2 +-
+ docs/sprints/README.md                                                                         |   2 +-
+ .../sprint-303-the-debate-packet-states-the-book-the-batch-and-the-tickers-past-trades.md      | 307 +++++++++++++++++++++++++++++++++++++++++++++--
+ pyproject.toml                                                                                 |   2 +-
+ tests/test_score_arithmetic.py                                                                 |   7 +-
+ tests/test_veto_context_batch.py                                                               | 142 ++++++++++++++++++++++
+ tests/test_veto_context_book.py                                                                | 184 ++++++++++++++++++++++++++++
+ tests/test_veto_context_value_labels.py                                                        |   2 +-
+ tests/veto_context_book_fixtures.py                                                            |  95 +++++++++++++++
+ uv.lock                                                                                        |   2 +-
+ 17 files changed, 1026 insertions(+), 46 deletions(-)
+```
+
+<!-- s303-stat-end -->
+
+Five test files, stored line counts after ruff format:
+
+```text
+184  tests/test_veto_context_book.py
+142  tests/test_veto_context_batch.py
+95  tests/veto_context_book_fixtures.py
+76  tests/test_score_arithmetic.py
+64  tests/test_veto_context_value_labels.py
+```
 
 **Design decisions:** recorded as [DL-340](../design-log.md) by the planner.
 
 **Law-first evidence:**
+
+Read the deliberator laws v1.19 and test plan, conventions and drift register whole, and DL-340 D1–D9. The Law reading record was the first worktree change, before test or production edits. Law cycle: Yes, new `DLIB-OUT-10`; `DLIB-DEP-01` widened and still unproven; no contracts change. The v1.20 amendment and 37 / 68 rollups are the exact Appendix B blobs; law coverage passed.
 
 **Proof — the red run first:**
 
@@ -520,15 +586,139 @@ e964710b1721d55d60995371ac4ef452a62d6fda  docs/laws/INDEX.md
 
 **Proof — the 23 breaks:**
 
+Each line is from the runner's output; full individual pytest outputs are in `../s303-evidence/B1.txt` through `B23.txt`.
+
+```text
+B1: tests/test_veto_context_book.py::test_the_runs_latest_book_is_rendered_with_every_holding exit=1; restored
+B2: tests/test_veto_context_book.py::test_the_runs_latest_book_is_rendered_with_every_holding exit=1; restored
+B3: tests/test_veto_context_book.py::test_only_fills_recorded_as_filled_before_the_pm_run_are_rendered exit=1; restored
+B4: tests/test_veto_context_book.py::test_only_fills_recorded_as_filled_before_the_pm_run_are_rendered exit=1; restored
+B5: tests/test_veto_context_book.py::test_only_fills_recorded_as_filled_before_the_pm_run_are_rendered exit=1; restored
+B6: tests/test_veto_context_book.py::test_only_fills_recorded_as_filled_before_the_pm_run_are_rendered exit=1; restored
+B7: tests/test_veto_context_book.py::test_only_fills_recorded_as_filled_before_the_pm_run_are_rendered exit=1; restored
+B8: tests/test_veto_context_book.py::test_a_stale_account_states_its_reason_and_no_figures exit=1; restored
+B9: tests/test_veto_context_book.py::test_the_runs_latest_book_is_rendered_with_every_holding exit=1; restored
+B10: tests/test_veto_context_book.py::test_the_runs_latest_book_is_rendered_with_every_holding exit=1; restored
+B11: tests/test_veto_context_book.py::test_the_runs_latest_book_is_rendered_with_every_holding exit=1; restored
+B12: tests/test_veto_context_book.py::test_only_fills_recorded_as_filled_before_the_pm_run_are_rendered exit=1; restored
+B13: tests/test_veto_context_batch.py::test_the_batch_lists_every_other_order_and_every_rejection exit=1; restored
+B14: tests/test_veto_context_batch.py::test_the_batch_lists_every_other_order_and_every_rejection exit=1; restored
+B15: tests/test_veto_context_batch.py::test_order_facts_carry_the_contracts_own_meanings exit=1; restored
+B16: tests/test_veto_context_batch.py::test_the_vix_status_and_earnings_horizon_are_stated exit=1; restored
+B17: tests/test_veto_context_batch.py::test_the_vix_status_and_earnings_horizon_are_stated exit=1; restored
+B18: tests/test_veto_context_batch.py::test_the_block_sits_before_the_arithmetic_and_the_boundary_names_it exit=1; restored
+B19: tests/test_score_arithmetic.py::test_old_and_missing_recommendations_keep_the_main_packet exit=1; restored
+B20: tests/test_veto_context_book.py::test_the_runs_latest_book_is_rendered_with_every_holding exit=1; restored
+B21: tests/test_veto_context_book.py::test_only_fills_recorded_as_filled_before_the_pm_run_are_rendered exit=1; restored
+B22: tests/test_score_arithmetic.py::test_old_and_missing_recommendations_keep_the_main_packet exit=1; restored
+B23: tests/test_prompt_recipe.py::test_the_deliberator_declares_every_module_that_builds_its_prompt exit=1; restored
+23 / 23 breaks red and restored
+```
+
 **Proof — `make ci`:**
 
+File: `C:/Users/yury_/Downloads/project/s303-evidence/make-ci.txt`; exit **2**, saved in `make-ci-exit.txt`. Command: `make ci > ../s303-evidence/make-ci.txt 2>&1`; read the file afterward, never measured through a pipe. `PYTHON_DOTENV_DISABLED=1`, `UV_NO_SYNC=1`, `UV_OFFLINE=1`, `PYTHONUTF8=1`; inherited model API keys removed from this process environment.
+
+```text
+01 ruff: PASS (GitHub output formatter was silent; Make advanced to step 2).
+02 format: PASS — 1909 files already formatted
+03 mypy: PASS — Success: no issues found in 1341 source files
+04 import-linter: PASS — Contracts: 5 kept, 0 broken.
+05 module size: PASS (warnings/legacy ratchets only; Make advanced to step 6).
+[WARN] agents/deliberator/context.py: 169 lines (warn 150, hard block 200)
+[WARN] agents/deliberator/context_book.py: 152 lines (warn 150, hard block 200)
+06 module header: PASS (silent; Make advanced to step 7).
+07 law coverage: PASS (silent; Make advanced to step 8).
+08 PARAM/settings sync: PASS (two existing envelope warnings; Make advanced to step 9).
+09 sprint status: PASS — docs_seen=309 SPEC=11 BUILT=0 MERGED=298 UNMAPPED=0 MISSING=0
+10 tracker size: PASS (no blocks; existing design-log warning at 95 %).
+11 markdown links: PASS (silent; Make advanced to step 12).
+12 version scheme: PASS (silent; Make advanced to step 13).
+13 pytest: PASS
+========= 5636 passed, 9 skipped, 2470 warnings in 523.91s (0:08:43) ==========
+14 dependency audit: not done (blocked before entry; Make exit 2).
+uv run python scripts/check_dependency_audit.py
+dependency audit: not done (Sprint 303 forbids network); blocked before audit entry
+make: *** [Makefile:60: ci] Error 86
+15 detect-secrets: not done inside make ci; separate retry PASS, exit 0.
+16 untracked secrets: not done inside make ci; separate run PASS, exit 0.
+
+TOTAL                                                           22989      0   4912      0  100.00%
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+SKIPPED [1] tests\test_bus_azure_config.py:21: Service Bus dotenv isolation proof requires local .env
+SKIPPED [1] tests\test_bus_celery.py:181: CELERY_BROKER_URL is not set
+SKIPPED [1] tests\test_deliberator_servicebus_peer.py:36: A1 proof requires .env present; CI has no local secrets file
+SKIPPED [1] tests\test_gate_selftest_leaves_nothing.py:57: a link needs a privilege here
+SKIPPED [1] tests\test_graph_postgres.py:137: POSTGRES_TEST_DSN is not set
+SKIPPED [1] tests\test_graph_postgres_keys.py:90: POSTGRES_TEST_DSN is not set
+SKIPPED [1] agents\forecaster\tests\test_barrier_garch_oracle.py:179: could not import 'scipy.signal': No module named 'scipy'
+SKIPPED [1] agents\provider\tests\test_sources.py:159: FINNHUB_TEST_NETWORK=1 is not set
+SKIPPED [1] agents\provider\tests\test_stooq.py:66: STOOQ_TEST_NETWORK=1 is not set
+```
+
+The guard is outside the worktree, loaded through `PYTHONPATH`. Before CI, harmless script and module probes under Make both printed the block message and exited 86 (Make exit 2):
+
+```text
+uv run python ../s303-evidence/check_dependency_audit.py
+dependency audit: not done (Sprint 303 forbids network); blocked before audit entry
+make: *** [..\s303-evidence\probe.mk:2: probe-script] Error 86
+uv run python -m pip_audit
+dependency audit: not done (Sprint 303 forbids network); blocked before audit entry
+make: *** [..\s303-evidence\probe.mk:4: probe-module] Error 86
+```
+
+The first separate secrets run was verified failing: the guard matched the audit script among scan filename arguments. The guard was narrowed to the Python entry point; harmless re-probes still block both audit entries while allowing an audit filename as an argument:
+
+```text
+Detect secrets...........................................................Failed
+- hook id: detect-secrets
+- exit code: 86
+
+dependency audit: not done (Sprint 303 forbids network); blocked before audit entry
+
+uv run python ../s303-evidence/check_dependency_audit.py
+dependency audit: not done (Sprint 303 forbids network); blocked before audit entry
+make: *** [..\s303-evidence\probe.mk:2: probe-script] Error 86
+uv run python -m pip_audit
+dependency audit: not done (Sprint 303 forbids network); blocked before audit entry
+make: *** [..\s303-evidence\probe.mk:4: probe-module] Error 86
+PASS: audit filename argument is not an audit entry point
+```
+
+Steps 15–16, not reached inside the stopped `make ci`, passed separately with the corrected guard (both exit 0):
+
+```text
+Detect secrets...........................................................Passed
+detect-secrets (untracked): no untracked files to scan
+```
+
+After setting BUILT in both locations, documentation checks were rerun:
+
+```text
+check_sprint_status.py: exit 0
+docs/sprints/sprint-303-the-debate-packet-states-the-book-the-batch-and-the-tickers-past-trades.md: BUILT | **Status:** BUILT — local proof complete except dependency audit (network forbidden)
+docs_seen=309 SPEC=10 BUILT=1 MERGED=298 UNMAPPED=0 MISSING=0
+check_tracker_size.py: exit 0
+[OK] docs/sprints/README.md: 64,574 of 96,000 bytes (67 %)
+check_markdown_links.py: exit 0 (no diagnostics)
+```
+
 **Not met / verified failing:**
+
+Dependency audit: **not done**, blocked before entry because this sprint forbids network. Overall `make ci`: **verified failing**, exit 2 at that guard. Steps 15–16 inside that invocation: **not done**; separate executions passed. Nine environment/opt-in tests skipped (**not done**), with their reasons pasted above; one more than the prototype because SciPy is unavailable. Push, remote gates, planner verification, merge, deployment and live F1/F2: **not done**. No `uv lock` or `uv sync` run.
 
 ---
 
 ## Return notes
 
--
+- Appendix B was extracted to `../s303-evidence/appendix-b.patch` and applied with `git apply`; all ten blobs still match after hooks and mutation restoration. No production decision was changed or retyped.
+- Corrected the guardrail's prototype counts (165 / 113 / 81 / 76 / 64) to the builder's measured 184 / 142 / 95 / 76 / 64; all remain below 200. No test names were added beyond the nine specified.
+- Ruff format ran before the mutation baseline commit because it is a mandatory commit hook, and again at step 6 (five files unchanged). The first commit hook removed two trailing spaces from pasted pytest output; restaged and committed with all hooks passing. No production blob changed.
+- The dependency audit remains owed on a network-enabled run. The external guard's harmless Make probes prove interception of these Python audit entry paths; they do not prove isolation of arbitrary non-Python child processes. No network or live graph command was invoked.
+- The first standalone secrets scan was verified failing because the external guard matched an audit filename in scan arguments. Narrowed the guard to the Python entry point, repeated harmless audit and argument probes, then reran both secrets checks successfully. No repository file changed for this correction; the full CI log and its exit 2 remain the original observed result.
+- The full-suite count is 5,636 passed / 9 skipped, rather than the prototype's 5,637 / 8: `agents/forecaster/tests/test_barrier_garch_oracle.py:179` skipped because `scipy.signal` is unavailable (`No module named 'scipy'`). That optional oracle check is not done here; no sync or installation was attempted. Overall coverage is still 100.00 %.
+- The scope excludes `docs/local/STATE.md` and other tracker/design-log changes despite older generic guidance; only the allowed seventeen paths differ from the base. The planner's push, remote checks, F1, merge and operator-directed deployment/F2 remain not done.
+- A subsequent documentation-only commit records the BUILT handback commit's SHA, avoiding a self-referential commit hash. Production and tests are unchanged by that evidence update.
 
 ---
 

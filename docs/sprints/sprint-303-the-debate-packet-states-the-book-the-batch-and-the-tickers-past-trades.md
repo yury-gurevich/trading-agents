@@ -381,15 +381,26 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| | | | |
+| Book and past fills | `agents/deliberator/laws/laws.md` v1.19, whole; `test-plan.md`, whole; `docs/laws/conventions.md`, whole; `docs/laws/drift-register.md`, whole; DL-340 D1–D9 | New `DLIB-OUT-10`; widened `DLIB-DEP-01`; `DLIB-NEV-08` | No: follow Appendix B exactly; use market-run identity and broker fill state/time. |
+| Batch, order facts and calendar | Same readings, completed before this record and before code | `DLIB-OUT-10`, `DLIB-NEV-09` | No: read meanings from `OrderIntent.model_fields` at render time. |
+| Packet integration and prompt recipe | Same readings | `DLIB-OUT-08`, `DLIB-OUT-10`, `DLIB-NEV-08/09/10`, `DLIB-OBS-07` | No: arithmetic stays last; both new modules enter the recipe. |
+| Law amendment and rollups | Same readings; `docs/laws/INDEX.md` | Conventions §§2–4, 7, 7a; `DLIB-OUT-10`, `DLIB-DEP-01` | No: apply the authorized v1.20 amendment and 37 / 68 rollups only. |
 
 **Law-cycle question — does this sprint change `contracts/` or add a new guarantee?**
 
+Yes: one new guarantee, `DLIB-OUT-10`, stated in full in Appendix B. `DLIB-DEP-01` names the two new reads and stays unproven. No contracts change.
+
 **Contradictions found between a law and this spec:**
+
+None found. The sprint explicitly authorizes its locked-law amendment and tests-first sequence.
 
 **Laws found silent where a decision was needed:**
 
+The new packet guarantee is absent from v1.19; DL-340 D8 and Appendix B resolve it with `DLIB-OUT-10`. No undecided silence or additional drift row.
+
 **Clauses that were ⬜ and are now proven:**
+
+Not done at this pre-code record. `DLIB-OUT-10` is new; `DLIB-DEP-01` remains ⬜.
 
 ---
 
@@ -421,9 +432,91 @@ An incomplete handback is returned, not repaired (DL-48).
 
 **Proof — the red run first:**
 
+Production unchanged from base `c7e61c1406a620c22a6e2d6d0c129b9eea19f14a`; prescribed command with `PYTHON_DOTENV_DISABLED=1`, `UV_NO_SYNC=1`, `UV_OFFLINE=1`; pytest exit 1.
+
+```text
+FFFFF..FF........                                                        [100%]
+=================================== ERRORS ====================================
+______________ ERROR collecting tests/test_veto_context_batch.py ______________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s303\tests\test_veto_context_batch.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_veto_context_batch.py:16: in <module>
+    from agents.deliberator.context_batch import batch_lines, calendar_lines, order_fact_lines
+E   ModuleNotFoundError: No module named 'agents.deliberator.context_batch'
+================================== FAILURES ===================================
+__________ test_the_runs_latest_book_is_rendered_with_every_holding ___________
+tests\test_veto_context_book.py:32: in test_the_runs_latest_book_is_rendered_with_every_holding
+    assert (
+E   AssertionError: assert 'Broker book recorded for run market at 2026-07-03T22:30:00+00:00: account_status=fresh; account_equity_usd=2000.00; account_cash_usd=1190.00; account_buying_power_usd=2380.00; holding_count=2; holdings_market_value_usd=810.00' in 'Run pm: PM-approved order under challenger-veto review.\nPortfolio/batch context: unavailable; this packet contains n...counterfactual_mode=scaled; applied_reward_risk_ratio=2.67; flat_reward_risk_ratio=2.67; scaled_reward_risk_ratio=2.67'
+____________ test_a_stale_account_states_its_reason_and_no_figures ____________
+tests\test_veto_context_book.py:60: in test_a_stale_account_states_its_reason_and_no_figures
+    assert "account_status=stale; account_stale_reason=broker_timeout; holding_count=1" in context
+E   AssertionError: assert 'account_status=stale; account_stale_reason=broker_timeout; holding_count=1' in 'Run pm: PM-approved order under challenger-veto review.\nPortfolio/batch context: unavailable; this packet contains n...counterfactual_mode=scaled; applied_reward_risk_ratio=2.67; flat_reward_risk_ratio=2.67; scaled_reward_risk_ratio=2.67'
+________________________ test_a_missing_book_says_why _________________________
+tests\test_veto_context_book.py:74: in test_a_missing_book_says_why
+    assert "Broker book: unavailable; no BrokerPositionSnapshot recorded for market." in context
+E   AssertionError: assert 'Broker book: unavailable; no BrokerPositionSnapshot recorded for market.' in 'Run pm: PM-approved order under challenger-veto review.\nPortfolio/batch context: unavailable; this packet contains n...counterfactual_mode=scaled; applied_reward_risk_ratio=2.67; flat_reward_risk_ratio=2.67; scaled_reward_risk_ratio=2.67'
+______ test_only_fills_recorded_as_filled_before_the_pm_run_are_rendered ______
+tests\test_veto_context_book.py:107: in test_only_fills_recorded_as_filled_before_the_pm_run_are_rendered
+    line = next(line for line in context.splitlines() if line.startswith("Past fills"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   StopIteration
+________________ test_fills_without_a_pm_time_are_unavailable _________________
+tests\test_veto_context_book.py:126: in test_fills_without_a_pm_time_are_unavailable
+    assert "Past fills in AAPL: unavailable; no created_at on the PM run." in context
+E   AssertionError: assert 'Past fills in AAPL: unavailable; no created_at on the PM run.' in 'Run pm: PM-approved order under challenger-veto review.\nPortfolio/batch context: unavailable; this packet contains n...counterfactual_mode=scaled; applied_reward_risk_ratio=2.67; flat_reward_risk_ratio=2.67; scaled_reward_risk_ratio=2.67'
+__________ test_old_and_missing_recommendations_keep_the_main_packet __________
+tests\test_score_arithmetic.py:75: in test_old_and_missing_recommendations_keep_the_main_packet
+    assert packet(old, context) == with_block(main["recommendation"])
+E   AssertionError: assert 'Run pm: PM-a...sk_ratio=2.67' == 'Run pm: PM-a...n the PM run.'
+E
+E     Skipping 71 identical leading characters in diff, use -v to show
+E     -  context: the broker book recorded for this run, the other orders of this PM run and this ticker's past fills are rendered below, before the score arithmetic; dual-class exposure is not rendered.
+E     +  context: unavailable; this packet contains no holdings, open positions, sibling orders, or dual-class exposure facts. Reviewers must not infer them beyond the explicit PM gate outcomes rendered below.
+E       Source-owned metric dictionaries: keys keep producer/vendor names; units/scope are unknown unless the key name...
+E
+E     ...Full output truncated (32 lines hidden), use '-vv' to show
+________ test_full_context_names_available_value_units_and_boundaries _________
+tests\test_veto_context_value_labels.py:58: in test_full_context_names_available_value_units_and_boundaries
+    assert "Portfolio/batch context: the broker book recorded for this run" in context
+E   AssertionError: assert 'Portfolio/batch context: the broker book recorded for this run' in 'Run pm: PM-approved order under challenger-veto review.\nPortfolio/batch context: unavailable; this packet contains n...counterfactual_mode=scaled; applied_reward_risk_ratio=2.67; flat_reward_risk_ratio=2.67; scaled_reward_risk_ratio=2.67'
+=========================== short test summary info ===========================
+ERROR tests/test_veto_context_batch.py
+FAILED tests/test_veto_context_book.py::test_the_runs_latest_book_is_rendered_with_every_holding
+FAILED tests/test_veto_context_book.py::test_a_stale_account_states_its_reason_and_no_figures
+FAILED tests/test_veto_context_book.py::test_a_missing_book_says_why - Assert...
+FAILED tests/test_veto_context_book.py::test_only_fills_recorded_as_filled_before_the_pm_run_are_rendered
+FAILED tests/test_veto_context_book.py::test_fills_without_a_pm_time_are_unavailable
+FAILED tests/test_score_arithmetic.py::test_old_and_missing_recommendations_keep_the_main_packet
+FAILED tests/test_veto_context_value_labels.py::test_full_context_names_available_value_units_and_boundaries
+7 failed, 10 passed, 1 error in 19.15s
+```
+
 **Proof — Appendix B's blob ids:**
 
+```text
+b509562de07a08657800cf251716d930da6af7a0  agents/deliberator/context.py
+d63ea2ba2df90c8690722f250e29f2a094359d40  agents/deliberator/context_batch.py
+e146337d22762753e05549d294611805e8395d90  agents/deliberator/context_book.py
+2d5d7d2b3386bab15f0fdec751fd9d1d2dd19542  agents/deliberator/laws/laws.md
+45e0ca1ecd42b4bb253f22b69fa46a0501f6efb7  agents/deliberator/laws/test-plan.md
+f74e8bf9bf1a51cf9df064761afe21657f589f51  agents/deliberator/prompt_recipe.py
+e964710b1721d55d60995371ac4ef452a62d6fda  docs/laws/INDEX.md
+28a9024e786e3eb9f007fbf8d11db8026343b574  docs/laws/ledger.md
+25ba2fbc5c50f0136c09cf883051b3f451db8690  pyproject.toml
+9723feaf4435e4d542ffb2405c7545bba09d761e  uv.lock
+```
+
 **Proof — green:**
+
+```text
+.....................                                                    [100%]
+21 passed in 3.35s
+```
 
 **Proof — the 23 breaks:**
 

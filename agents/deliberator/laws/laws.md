@@ -1,6 +1,6 @@
 # `Deliberator` -- Laws
 
-**Prefix:** `DLIB` · **status:** LOCKED v1.19 · **Owner:** Yury Gurevich
+**Prefix:** `DLIB` · **status:** LOCKED v1.20 · **Owner:** Yury Gurevich
 
 > Adversarially review PM-approved orders with a bounded proponent/opponent debate
 > and a manager verdict before execution, subtracting unsafe orders only when the
@@ -78,6 +78,16 @@ ADR-0020; declaring is not proving, so every clause starts gray.
   distinguishes this order: a design property true of every order cannot decide
   the ruling unless this order's own case relies on it. Its examples demonstrate
   each of `uphold`, `revise` and `overturn`.
++ **DLIB-OUT-10** -- Each debated order's evidence packet also states, each value
+  with its unit: the order's decision ATR and position identity, with the meanings
+  its contract gives them; the VIX reading's status and date, and the earnings
+  calendar's horizon with the ticker's date in it; the latest broker book recorded
+  for the run its market data belongs to (the account's figures when fresh, every
+  holding, and whether the ticker is held); every other order the PM run approved
+  and every ticker it rejected, by reason; and the ticker's fills the graph
+  recorded as filled before the PM run, with their realised P&L. These lines come
+  before the score arithmetic, and a fact that cannot be read is one line saying
+  why.
 
 ## Prohibitions (`NEV`)
 
@@ -179,8 +189,8 @@ ADR-0020; declaring is not proving, so every clause starts gray.
 
 ## Dependencies (`DEP`)
 
-+ **DLIB-DEP-01** -- `DEP-POSTGRES` for reading PM lineage and writing audit
-  graph nodes.
++ **DLIB-DEP-01** -- `DEP-POSTGRES` for reading PM lineage, the run's broker
+  book and the debated ticker's fills, and writing audit graph nodes.
 + **DLIB-DEP-02** -- `DEP-BUS` for manager-to-peer request/reply.
 + **DLIB-DEP-03** -- `DEP-LLM` for external model calls and fail-open behaviour.
 + **DLIB-DEP-04** -- `DEP-CONFIG` for role, round, model, and credential settings.
@@ -375,3 +385,11 @@ ADR-0020; declaring is not proving, so every clause starts gray.
   stops rendering the disclosure-only reward-to-risk ratio as a passed gate, which
   `DLIB-NEV-08` forbade and its test could not see (DRIFT-118). One clause added
   and proven: 35 / 66 -> 36 / 67.
++ v1.20 -- S303 / DL-340 (2026-12-06). Adds and proves `DLIB-OUT-10`: the packet
+  states the facts computed before the debate and withheld until now (work-queue
+  98, DL-250 amendments 3 and 4): the book, the batch, the ticker's past fills,
+  the order's ATR and position identity, the VIX reading's status and the earnings
+  horizon. The boundary line that said the packet holds none of them is replaced.
+  `DLIB-DEP-01`'s text names the two new reads (still unproven). The barrier
+  forecast stays out (work-queue 99). One clause added and proven: 36 / 67 ->
+  37 / 68.

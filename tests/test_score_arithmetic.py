@@ -61,8 +61,9 @@ def test_arithmetic_is_appended_without_changing_an_earlier_line() -> None:
 
 
 def test_old_and_missing_recommendations_keep_the_main_packet() -> None:
-    """DLIB-OUT-08: both pre-field packets equal frozen main output bytewise."""
+    """DLIB-OUT-08 / DLIB-OUT-10: frozen packets gain only the seven-line block."""
     from tests.score_arithmetic_support import MAIN_PACKETS, packet
+    from tests.veto_context_book_fixtures import with_block
     from tests.veto_context_fixtures import recs
     from tests.veto_context_provider_fixtures import regime
 
@@ -71,5 +72,5 @@ def test_old_and_missing_recommendations_keep_the_main_packet() -> None:
     context = RegimeContext.model_validate(regime())
     assert old.score_arithmetic is None
     assert context.vix_thresholds is None
-    assert packet(old, context) == main["recommendation"]
-    assert packet(None, context) == main["no_recommendation"]
+    assert packet(old, context) == with_block(main["recommendation"])
+    assert packet(None, context) == with_block(main["no_recommendation"])

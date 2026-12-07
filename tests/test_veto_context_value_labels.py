@@ -55,7 +55,7 @@ def test_full_context_names_available_value_units_and_boundaries() -> None:
     assert "Next earnings for AAPL: 2026-07-30" in context
     assert "News for AAPL: raises guidance | buyback expanded" in context
     assert "Regime: label=neutral; vix_index=14.2" in context
-    assert "Portfolio/batch context: unavailable" in context
+    assert "Portfolio/batch context: the broker book recorded for this run" in context
     assert (
         "confidence_floor gate: enforced_by=analyst; confidence_score=0.620 vs "
         "base_min_confidence_score=0.570 -> PASSED"

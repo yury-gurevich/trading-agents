@@ -10,6 +10,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from agents.deliberator.context_arithmetic import arithmetic_lines
+from agents.deliberator.context_batch import (
+    batch_lines,
+    calendar_lines,
+    order_fact_lines,
+)
+from agents.deliberator.context_book import book_lines, fill_lines
 from agents.deliberator.context_market import market_lines, regime_context
 from agents.deliberator.context_pm import (
     order_lines,
@@ -29,15 +35,20 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from contracts.portfolio_manager import OrderIntent, OrderIntentSet
+    from contracts.provider import RegimeContext
     from kernel import GraphStore, Node
+
+    _Lineage = tuple[
+        list[str], list[str], Node | None, MarketData | None, RegimeContext | None
+    ]
 
 _ANALYZED_EDGE = "ANALYZED_BY"
 _DERIVED_FROM = "DERIVED_FROM"
 _EVALUATED_EDGE = "EVALUATED_BY"
 _PORTFOLIO_BATCH_BOUNDARY = (
-    "Portfolio/batch context: unavailable; this packet contains no holdings, "
-    "open positions, sibling orders, or dual-class exposure facts. Reviewers must "
-    "not infer them beyond the explicit PM gate outcomes rendered below."
+    "Portfolio/batch context: the broker book recorded for this run, the other "
+    "orders of this PM run and this ticker's past fills are rendered below, before "
+    "the score arithmetic; dual-class exposure is not rendered."
 )
 
 
@@ -45,6 +56,26 @@ def build_veto_context(
     graph: GraphStore, pm_node: Node, order_set: OrderIntentSet, intent: OrderIntent
 ) -> str:
     """Render all available upstream evidence for one PM-approved order."""
+    lines, arithmetic, market_node, market, regime = _lineage_lines(
+        graph, pm_node, order_set, intent
+    )
+    run_id = None if market_node is None else str(market_node.props["run_id"])
+    return "\n".join(
+        (
+            *lines,
+            *order_fact_lines(intent),
+            *calendar_lines(market, regime, intent.ticker),
+            *book_lines(graph, run_id, intent.ticker),
+            *batch_lines(order_set, intent),
+            *fill_lines(graph, intent.ticker, pm_node.props.get("created_at")),
+            *arithmetic,
+        )
+    )
+
+
+def _lineage_lines(
+    graph: GraphStore, pm_node: Node, order_set: OrderIntentSet, intent: OrderIntent
+) -> _Lineage:
     lines = [
         f"Run {order_set.run_id}: PM-approved order under challenger-veto review.",
         _PORTFOLIO_BATCH_BOUNDARY,
@@ -56,38 +87,29 @@ def build_veto_context(
         graph.ancestors(pm_node, max_depth=1, edge_types={_EVALUATED_EDGE})
     )
     if analyst is None:
-        return "\n".join((*lines, "Lineage: no AnalystRun linked to this PMRun."))
+        lines.append("Lineage: no AnalystRun linked to this PMRun.")
+        return lines, [], None, None, None
     recs = RecommendationSet.model_validate(analyst.props["recommendation_set"])
     rec = _recommendation(recs, intent.ticker)
     lines.extend(_analyst_lines(recs, intent.ticker))
     scan = _first(graph.ancestors(analyst, max_depth=1, edge_types={_ANALYZED_EDGE}))
     if scan is None:
-        return "\n".join(
-            (
-                *lines,
-                "Lineage: no ScanRun linked to this AnalystRun.",
-                *arithmetic_lines(rec, None, intent.ticker),
-            )
-        )
+        lines.append("Lineage: no ScanRun linked to this AnalystRun.")
+        return lines, arithmetic_lines(rec, None, intent.ticker), None, None, None
     candidates = CandidateSet.model_validate(scan.props["candidate_set"])
     lines.extend(_scanner_lines(candidates, intent.ticker))
     market_node = _first(
         graph.descendants(scan, max_depth=1, edge_types={_DERIVED_FROM})
     )
     if market_node is None:
-        return "\n".join(
-            (
-                *lines,
-                "Lineage: no MarketData linked to this ScanRun.",
-                *arithmetic_lines(rec, None, intent.ticker),
-            )
-        )
+        lines.append("Lineage: no MarketData linked to this ScanRun.")
+        return lines, arithmetic_lines(rec, None, intent.ticker), None, None, None
     market = MarketData.model_validate(market_node.props["snapshot"])
     lines.extend(market_lines(market, intent.ticker))
     regime = regime_context(graph, market_node)
     lines.extend(regime_gate_lines(regime, rec, intent))
-    lines.extend(arithmetic_lines(rec, regime, intent.ticker))
-    return "\n".join(lines)
+    arithmetic = arithmetic_lines(rec, regime, intent.ticker)
+    return lines, arithmetic, market_node, market, regime
 
 
 def _analyst_lines(recs: RecommendationSet, ticker: str) -> list[str]:

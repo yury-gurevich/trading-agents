@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-305-the-debate-packet-states-what-every-source-owned-key-means`
-**Status:** SPEC — ready for Codex
+**Status:** BUILT — local proofs below; dependency audit not done (network forbidden)
 **Version:** `0.137.01` → **`0.138.00`** (feat: the deliberator's evidence packet gains the meaning of every source-owned key it shows)
 **Effort:** M
 **Decisions:** [DL-342](../design-log.md) (nine decisions, each with what it ruled out) · [DL-250](../design-log.md) amendment 2 (no debate role gets the internet; terms are defined in the prompt) · [DL-186](../design-log.md) (the traps in the names) · work-queue 97 (c)
@@ -255,13 +255,13 @@ Two support modules, no tests of their own:
 
 ## Success factors
 
-- [ ] Appendix B's 17 files carry its blob ids.
-- [ ] 19 new tests (N1 parametrized ten ways) and four amended, red on the unchanged code (3 failed,
+- [x] Appendix B's 17 files carry its blob ids.
+- [x] 19 new tests (N1 parametrized ten ways) and four amended, red on the unchanged code (3 failed,
   17 passed, 6 collection errors), green after (52 passed).
-- [ ] Each of the 13 breaks of Appendix C planted, seen red on its named tests, restored.
-- [ ] Law deliberator v1.21, its test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
-- [ ] No Python module outside Appendix B changed; no existing test changed but V1, T4, L1 and Q1.
-- [ ] The Law reading record filled before the first change.
+- [x] Each of the 13 breaks of Appendix C planted, seen red on its named tests, restored.
+- [x] Law deliberator v1.21, its test plan and both rollups as Appendix B gives; `check_law_coverage` passes.
+- [x] No Python module outside Appendix B changed; no existing test changed but V1, T4, L1 and Q1.
+- [x] The Law reading record filled before the first change.
 - [ ] `make ci` exit 0, 100.00 % coverage, redirected to a file.
 
 ---
@@ -436,7 +436,7 @@ None beyond the new guarantee explicitly settled by DL-342 and Appendix B.
 
 **Clauses that were ⬜ and are now proven:**
 
-Not done yet: DLIB-OUT-11 is to be added and proven; no promotion claimed at reading time.
+DLIB-OUT-11 added and proven by the focused suite and full pytest. DLIB-NEV-09 remains proven, widened with the source pins. No clause was promoted at reading time; this result was added at handback.
 
 ---
 
@@ -444,27 +444,102 @@ Not done yet: DLIB-OUT-11 is to be added and proven; no promotion claimed at rea
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| P1 | `test_every_owned_key_has_one_meaning_between_the_fills_and_the_arithmetic` | `tests/test_glossary_packet.py` | PASSED | DLIB-OUT-11 |
+| P2 | `test_the_maps_name_their_owner_and_every_owner_is_glossed` | `tests/test_glossary_packet.py` | PASSED | DLIB-OUT-11 / DLIB-NEV-09 |
+| P3 | `test_a_key_with_no_meaning_says_so_and_a_key_in_two_maps_is_defined_once` | `tests/test_glossary_packet.py` | PASSED | DLIB-OUT-11 |
+| P4 | `test_a_headline_cannot_add_a_key_and_no_map_means_no_glossary` | `tests/test_glossary_packet.py` | PASSED | DLIB-OUT-11 |
+| P5 | `test_the_keys_measured_live_are_exactly_the_keys_defined` | `tests/test_glossary_packet.py` | PASSED | DLIB-OUT-11 |
+| N1 | `test_every_stated_band_is_the_analysts_score` | `tests/test_glossary_pins_technical.py` | PASSED (10 parameter cases) | DLIB-NEV-09 / DLIB-OUT-11 |
+| N2 | `test_each_band_scores_the_raw_key_it_names` | `tests/test_glossary_pins_technical.py` | PASSED | DLIB-NEV-09 |
+| N3 | `test_the_scores_that_read_a_value_not_shown` | `tests/test_glossary_pins_technical.py` | PASSED | DLIB-NEV-09 |
+| N4 | `test_each_raw_value_is_the_named_indicator_in_its_stated_unit` | `tests/test_glossary_pins_technical.py` | PASSED | DLIB-NEV-09 |
+| U1 | `test_the_percent_point_and_range_claims_hold_on_known_series` | `tests/test_glossary_pins_units.py` | PASSED | DLIB-NEV-09 |
+| A1 | `test_the_fundamental_bands_are_the_analysts_table` | `tests/test_glossary_pins_analyst.py` | PASSED | DLIB-NEV-09 |
+| A2 | `test_each_finnhub_field_is_passed_through_and_read_in_order` | `tests/test_glossary_pins_analyst.py` | PASSED | DLIB-NEV-09 |
+| A3 | `test_the_pillars_are_zero_to_one_and_stated_by_the_arithmetic` | `tests/test_glossary_pins_analyst.py` | PASSED | DLIB-NEV-09 |
+| A4 | `test_sentiment_is_the_weighted_net_tone_over_one_hundred` | `tests/test_glossary_pins_analyst.py` | PASSED | DLIB-NEV-09 |
+| A5 | `test_the_counts_count_what_they_say` | `tests/test_glossary_pins_analyst.py` | PASSED | DLIB-NEV-09 |
+| A6 | `test_the_relative_strength_is_a_spread_in_percentage_points` | `tests/test_glossary_pins_analyst.py` | PASSED | DLIB-NEV-09 |
+| A7 | `test_the_excursion_is_a_floored_median_fraction` | `tests/test_glossary_pins_analyst.py` | PASSED | DLIB-NEV-09 |
+| S1 | `test_each_scanner_feature_is_what_the_glossary_says` | `tests/test_glossary_pins_scanner.py` | PASSED | DLIB-NEV-09 |
+| S2 | `test_every_meaning_the_glossary_states_has_a_pin` | `tests/test_glossary_pins_scanner.py` | PASSED | DLIB-NEV-09 / DLIB-OUT-11 |
+| V1 | `test_old_and_missing_recommendations_keep_the_main_packet` | `tests/test_score_arithmetic.py` | PASSED | DLIB-OUT-08 / DLIB-OUT-10 / DLIB-OUT-11 |
+| T4 | `test_the_block_sits_before_the_arithmetic_and_the_boundary_names_it` | `tests/test_veto_context_batch.py` | PASSED | DLIB-OUT-10 / DLIB-OUT-08 / DLIB-OUT-11 |
+| L1 | `test_full_context_names_available_value_units_and_boundaries` | `tests/test_veto_context_value_labels.py` | PASSED | Existing test; three prefix assertions amended as prescribed |
+| Q1 | `test_veto_context_renders_quant_signals_to_all_three_roles` | `orchestration/tests/test_veto_stage.py` | PASSED | DLIB-OUT-11 |
+| R1 | `test_the_deliberator_declares_every_module_that_builds_its_prompt` | `tests/test_prompt_recipe.py` | PASSED | DLIB-OBS-07 (existing recipe proof) |
 
-**Tests added beyond the plan:**
+**Tests added beyond the plan:** None; exactly 19 named new tests, N1 in ten cases.
 
 ---
 
 ## Closeout — evidence
 
-**Status:**
+**Status:** BUILT — full CI verified failing at the blocked audit, exit 2; no all-green claim.
 
-**Committed BUILT handback SHA:**
+**Committed BUILT handback SHA:** To be recorded by the following evidence commit. Implementation and mutation checkpoint: `7bc252cafc753c4fefb67c81f6dea0a1ab77f606`.
 
-**Tree the proofs ran in (and `.env` present?):**
+**Tree the proofs ran in (and `.env` present?):** `C:/Users/yury_/Downloads/project/ta-s305`, required sprint branch, base `35599e1f2027b87a715262f26afe985878b9fcc0`; `.env` absent before and after proofs. No live graph or external vendor called.
 
-**Result:**
+**Result:** Exact Appendix B applied, all 17 blob ids matched before and after mutations; 19 named new tests and four prescribed amendments; red 3 failed / 17 passed / 6 errors, then green 52 passed; all 13 breaks red on every named test and restored. Full pytest: 5,665 passed, 9 skipped, 100.00% coverage. `make ci` exit 2 at audit blocked before execution.
 
-**Files changed:**
+**Files changed:** 30 paths: Appendix B's 17, the eleven test/support files, this spec and README. No contracts or producer changes.
+
+`git diff --stat 35599e1f2027b87a715262f26afe985878b9fcc0` (measured before this output was pasted):
+
+```text
+ agents/deliberator/context.py                      |  23 +-
+ agents/deliberator/context_market.py               |   2 +-
+ agents/deliberator/context_values.py               |  24 +-
+ agents/deliberator/glossary.py                     |  60 +++++
+ agents/deliberator/glossary_analyst.py             | 104 ++++++++
+ agents/deliberator/glossary_bands.py               | 148 ++++++++++++
+ agents/deliberator/glossary_sources.py             |  46 ++++
+ agents/deliberator/glossary_technical.py           | 111 +++++++++
+ agents/deliberator/laws/laws.md                    |  16 +-
+ agents/deliberator/laws/test-plan.md               |   5 +-
+ agents/deliberator/prompt_recipe.py                |  21 +-
+ docs/laws/INDEX.md                                 |   2 +-
+ docs/laws/ledger.md                                |   2 +-
+ docs/sprints/README.md                             |   2 +-
+ ...ket-states-what-every-source-owned-key-means.md | 267 +++++++++++++++++++--
+ orchestration/tests/test_veto_stage.py             |   5 +-
+ pyproject.toml                                     |   2 +-
+ tests/fixtures/glossary_live_keys.json             |  86 +++++++
+ tests/glossary_probes.py                           | 116 +++++++++
+ tests/test_glossary_packet.py                      | 125 ++++++++++
+ tests/test_glossary_pins_analyst.py                | 190 +++++++++++++++
+ tests/test_glossary_pins_scanner.py                | 172 +++++++++++++
+ tests/test_glossary_pins_technical.py              | 180 ++++++++++++++
+ tests/test_glossary_pins_units.py                  |  86 +++++++
+ tests/test_prompt_recipe.py                        |  31 +--
+ tests/test_score_arithmetic.py                     |  11 +-
+ tests/test_veto_context_batch.py                   |  11 +-
+ tests/test_veto_context_value_labels.py            |  10 +-
+ tests/veto_context_glossary_fixtures.py            |  58 +++++
+ uv.lock                                            |   2 +-
+ 30 files changed, 1834 insertions(+), 84 deletions(-)
+```
+
+Line counts of the eleven test/support files after formatting:
+
+```text
+116 tests/glossary_probes.py
+125 tests/test_glossary_packet.py
+190 tests/test_glossary_pins_analyst.py
+172 tests/test_glossary_pins_scanner.py
+180 tests/test_glossary_pins_technical.py
+ 86 tests/test_glossary_pins_units.py
+ 58 tests/veto_context_glossary_fixtures.py
+ 81 tests/test_score_arithmetic.py
+149 tests/test_veto_context_batch.py
+ 60 tests/test_veto_context_value_labels.py
+194 orchestration/tests/test_veto_stage.py
+```
 
 **Design decisions:** recorded as [DL-342](../design-log.md) by the planner.
 
-**Law-first evidence:**
+**Law-first evidence:** Law reading record was the first edit, before tests or production changes. Yes: DLIB-OUT-11, no contracts change; Appendix B supplies v1.21 and 38 / 69. Pre-commit law coverage passed, as did the full gate's law-coverage step.
 
 **Proof — the red run first:**
 
@@ -606,15 +681,81 @@ Formatting prerequisite for the pre-commit hook was run before the mutation chec
 
 **Proof — the 13 breaks:**
 
+Checkpoint committed first. Each exact Appendix C replacement was planted alone; each named test has a JUnit failure in the external proof directory. Every file restored with `git checkout -- <file>` before the next; clean tree after all 13.
+
+```text
+B1: test_every_stated_band_is_the_analysts_score[rsi_score]; restored; RED
+B2: test_every_stated_band_is_the_analysts_score[rsi2_score]; restored; RED
+B3: test_the_fundamental_bands_are_the_analysts_table; restored; RED
+B4: test_each_scanner_feature_is_what_the_glossary_says, test_the_keys_measured_live_are_exactly_the_keys_defined; restored; RED
+B5: test_the_maps_name_their_owner_and_every_owner_is_glossed; restored; RED
+B6: test_every_owned_key_has_one_meaning_between_the_fills_and_the_arithmetic, test_the_block_sits_before_the_arithmetic_and_the_boundary_names_it; restored; RED
+B7: test_a_headline_cannot_add_a_key_and_no_map_means_no_glossary; restored; RED
+B8: test_a_key_with_no_meaning_says_so_and_a_key_in_two_maps_is_defined_once, test_old_and_missing_recommendations_keep_the_main_packet; restored; RED
+B9: test_each_raw_value_is_the_named_indicator_in_its_stated_unit; restored; RED
+B10: test_the_deliberator_declares_every_module_that_builds_its_prompt; restored; RED
+B11: test_every_meaning_the_glossary_states_has_a_pin, test_the_keys_measured_live_are_exactly_the_keys_defined; restored; RED
+B12: test_the_relative_strength_is_a_spread_in_percentage_points; restored; RED
+B13: test_old_and_missing_recommendations_keep_the_main_packet; restored; RED
+13 of 13 breaks red; every named test failed; all restored; tree clean.
+```
+
 **Proof — `make ci`:**
 
-**Not met / verified failing:**
+Full log: `C:/Users/yury_/AppData/Local/Temp/s305-proof/make-ci.txt`; captured exit: **2** (`make-ci-exit.txt`). Redirected directly to a file; no pipe. Environment: `PYTHON_DOTENV_DISABLED=1`, `UV_NO_SYNC=1`, `UV_OFFLINE=1`, `PYTHONUTF8=1`, external `PYTHONPATH` socket/audit guard. Harmless probes through a Makefile including the real Makefile blocked both audit entry points (error 86) and external Python DNS before I/O; `guard-probes.txt`. Loopback is permitted for the suite's local server tests. No live graph or external vendor credentials were supplied.
+
+| Step | Recipe | Verdict |
+| --- | --- | --- |
+| 1 | `uv run ruff check . --output-format=github` | PASSED (make advanced to the next recipe command) |
+| 2 | `uv run ruff format --check .` | PASSED (make advanced to the next recipe command) |
+| 3 | `uv run mypy kernel contracts agents orchestration surfaces` | PASSED (make advanced to the next recipe command) |
+| 4 | `uv run lint-imports` | PASSED (make advanced to the next recipe command) |
+| 5 | `uv run python scripts/check_module_size.py kernel contracts agents orchestration surfaces tests scripts` | PASSED (make advanced to the next recipe command) |
+| 6 | `uv run python scripts/check_module_header.py kernel contracts agents orchestration surfaces scripts` | PASSED (make advanced to the next recipe command) |
+| 7 | `uv run python scripts/check_law_coverage.py` | PASSED (make advanced to the next recipe command) |
+| 8 | `uv run python scripts/check_param_law_sync.py` | PASSED (make advanced to the next recipe command) |
+| 9 | `uv run python scripts/check_sprint_status.py` | PASSED (make advanced to the next recipe command) |
+| 10 | `uv run python scripts/check_tracker_size.py` | PASSED (make advanced to the next recipe command) |
+| 11 | `uv run python scripts/check_markdown_links.py` | PASSED (make advanced to the next recipe command) |
+| 12 | `uv run python scripts/check_version_scheme.py` | PASSED (make advanced to the next recipe command) |
+| 13 | `uv run pytest` | PASSED (make advanced to the next recipe command) |
+| 14 | `uv run python scripts/check_dependency_audit.py` | NOT DONE (blocked before execution, error 86) |
+| 15 | `uv run pre-commit run detect-secrets --all-files` | PASSED separately after the audit stopped make; exit 0 |
+| 16 | `uv run python scripts/check_untracked_secrets.py` | PASSED separately after the audit stopped make; exit 0 |
+
+Actual selected output (silent checks passed because make advanced):
+
+```text
+1921 files already formatted
+Success: no issues found in 1346 source files
+Contracts: 5 kept, 0 broken.
+docs_seen=311 SPEC=11 BUILT=0 MERGED=300 UNMAPPED=0 MISSING=0
+TOTAL                                                           23058      0   4926      0  100.00%
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+========= 5665 passed, 9 skipped, 2470 warnings in 514.52s (0:08:34) ==========
+NOT DONE: dependency audit blocked before execution; Sprint 305 forbids network.
+make: *** [Makefile:60: ci] Error 86
+```
+
+After updating this handback and the README, sprint-status consistency, tracker size, Markdown links and `git diff --check` were rechecked successfully.
+
+Steps 15 and 16, run independently with the same environment after make stopped, `security.txt`:
+
+```text
+Detect secrets...........................................................Passed
+detect-secrets (untracked): no untracked files to scan
+```
+
+**Not met / verified failing:** Dependency audit **not done**: network forbidden, blocked before execution. Overall `make ci` **verified failing**, exit 2. Push, remote gates, merge, CodeQL comparison, live re-render and deployment **not done**, assigned to the planner and/or forbidden by this handover. No lock regeneration or sync.
 
 ---
 
 ## Return notes
 
--
+- No semantic path/count/command correction was needed; all 17 blobs and the prescribed red/green counts matched. Test source was formatted before the checkpoint because the commit hook checks format, and again after the breaks (11 unchanged).
+- Literal sentiment and excursion expectations live in `tests/glossary_probes.py`, an authorized support module, keeping the analyst pin module under 200 lines. No expected sentence is imported from production.
+- The network audit remains not done; all other 15 gate steps passed (the last two independently after make stopped). The planner must run the audit and exact-SHA remote gates before merging, and owns the specified post-merge live proofs and deploy.
+- No `.env`, live graph, vendor request, network-backed audit, push, merge, deploy, `uv lock` or `uv sync`. The suite uses loopback HTTP server tests locally. Appendix B unchanged; source hashes still exact.
 
 ---
 

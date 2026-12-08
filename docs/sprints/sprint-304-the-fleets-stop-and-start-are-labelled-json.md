@@ -337,15 +337,16 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| *(the builder fills this)* | | | |
+| `orchestration/fleet_arm.py` and `tests/test_fleet_arm.py` | dispatcher `laws.md` v1.14 and `test-plan.md`, whole; `docs/laws/conventions.md` and `drift-register.md`, whole; DL-341 | DSP-SEC-05, DSP-FAIL-07, DSP-TRG-08, DSP-NEV-06; conventions §§3, 4, 7 | No: follow DL-341 and Appendix B exactly; test the three ARM requests through urllib's HTTPS handler, preserving the empty POST body. Read and recorded 2026-12-08 before any code change. |
+| Appendix B law amendment and rollups | same readings; `docs/laws/INDEX.md` | DSP-SEC-05; conventions §4 | No: apply the supplied v1.15 amendment and retain 69 / 72. |
 
-**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** *(the builder)*
+**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** No new clause, no contracts change. DSP-SEC-05 already governs the sleep's three calls; its text names the JSON label in full in Appendix B, dispatcher v1.15, 69 / 72 unchanged.
 
-**Contradictions found between a law and this spec:** *(the builder)*
+**Contradictions found between a law and this spec:** None in the required behavior; Appendix B is the authorized locked-law amendment.
 
-**Laws found silent where a decision was needed:** *(the builder)*
+**Laws found silent where a decision was needed:** None; DL-341 D1–D5 settle the decisions before this build.
 
-**Clauses that were ⬜ and are now proven:** *(the builder)*
+**Clauses that were ⬜ and are now proven:** None; DSP-SEC-05 was already green. Re-proof is pending the test runs below.
 
 ---
 
@@ -372,9 +373,29 @@ An incomplete handback is returned, not repaired (DL-48).
 
 **Design decisions:** recorded as [`DL-341`](../design-log.md) by the planner; nothing new.
 
-**Proof — the red run first:** *(the builder)*
+**Proof — the red run first:** `PYTHON_DOTENV_DISABLED=1 uv run --no-sync pytest tests/test_fleet_arm.py --no-cov -q -p no:cacheprovider`, exit 1, production unchanged.
 
-**Proof — the green run:** *(the builder)*
+```text
+F.........................                                               [100%]
+================================== FAILURES ===================================
+_________ test_every_arm_call_leaves_labelled_json_as_urllib_sends_it _________
+tests\test_fleet_arm.py:30: in test_every_arm_call_leaves_labelled_json_as_urllib_sends_it
+    assert [request.get_header("Content-type") for request in requests] == [
+E   AssertionError: assert [None, 'appli...m-urlencoded'] == ['application...ication/json']
+E
+E     At index 0 diff: None != 'application/json'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED tests/test_fleet_arm.py::test_every_arm_call_leaves_labelled_json_as_urllib_sends_it
+1 failed, 25 passed in 1.82s
+```
+
+**Proof — the green run:** `PYTHON_DOTENV_DISABLED=1 uv run --no-sync pytest tests/test_fleet_arm.py tests/test_fleet_sleep_fire.py tests/test_fleet_sleep_guard.py --no-cov -q -p no:cacheprovider`, exit 0.
+
+```text
+....................................................                     [100%]
+52 passed in 2.26s
+```
 
 **Guards planted:** *(the builder)*
 

@@ -26,6 +26,7 @@ API_VERSION = "2024-03-01"  # measured 2026-12-05: stop and start answer 202
 _RESOURCE = "https://management.azure.com/"
 _IDENTITY_API = "2019-08-01"
 BUSY = 409  # another operation on the app is still running (measured 2026-12-05)
+JSON = "application/json"  # urllib labels a bare body a form: ARM answers 415
 APP_NAME = re.compile(r"^[a-z][a-z0-9-]{0,30}[a-z0-9]$")
 SCOPE = re.compile(
     r"^/subscriptions/[0-9a-f-]{36}/resourceGroups/[A-Za-z0-9._()-]{1,90}$"
@@ -101,7 +102,7 @@ class ArmFleet:
         request = Request(  # noqa: S310 - a fixed HTTPS origin.
             url,
             data=b"" if method == "POST" else None,
-            headers={"Authorization": f"Bearer {self._bearer()}"},
+            headers={"Authorization": f"Bearer {self._bearer()}", "Content-Type": JSON},
             method=method,
         )
         return self._send(request)

@@ -7,6 +7,7 @@ External I/O: none.
 
 from urllib.error import URLError
 from urllib.parse import parse_qs, urlsplit
+from urllib.request import HTTPSHandler, OpenerDirector
 
 import pytest
 from tests.fleet_sleep_fakes import IDENTITY, SCOPE, Opener, arm, http
@@ -14,6 +15,21 @@ from tests.fleet_sleep_fakes import IDENTITY, SCOPE, Opener, arm, http
 from orchestration.fleet_arm import ArmFleet, FleetCallError
 
 TOKEN = {"access_token": "synthetic-bearer"}
+
+
+def test_every_arm_call_leaves_labelled_json_as_urllib_sends_it():
+    """DSP-SEC-05: urllib sends JSON labels on the GET and both empty POSTs."""
+    port, opener = arm(TOKEN, {"properties": {"runningStatus": "Running"}}, b"", b"")
+    assert port.status("master") == "Running"
+    assert port.act("master", "stop") is True
+    assert port.act("master", "start") is True
+    handler = HTTPSHandler()
+    handler.add_parent(OpenerDirector())
+    requests = [handler.https_request(request) for request, _ in opener.calls[1:]]
+    assert [request.get_method() for request in requests] == ["GET", "POST", "POST"]
+    assert [request.get_header("Content-type") for request in requests] == [
+        "application/json"
+    ] * 3
 
 
 def test_status_reads_the_apps_running_status_as_the_jobs_identity():

@@ -1,6 +1,6 @@
 # `Dispatcher` — Laws
 
-**Prefix:** `DSP` · **status:** LOCKED v1.14 · **Owner:** Yury Gurevich
+**Prefix:** `DSP` · **status:** LOCKED v1.15 · **Owner:** Yury Gurevich
 
 > Decide whether the scheduled daily graph-pull run is placed, skipped, held, or placed in degraded posture,
 > brief the operator once on each run it placed, tell the operator when a container of the
@@ -334,7 +334,8 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   system-assigned identity, which holds the custom role `trading-agents-fleet-sleep` on the fleet's
   resource group: `Microsoft.App/containerApps/read`, `.../start/action` and `.../stop/action`, and
   no other action. No credential is stored. It makes three calls only, a GET of one app, and a POST
-  to its `stop` or `start`, at API version `2024-03-01`; an app name is put into a URL only when it
+  to its `stop` or `start`, at API version `2024-03-01`, each labelled `application/json` (unlabelled,
+  urllib calls the POST's empty body a form and ARM refuses it 415); an app name is put into a URL only when it
   matches the platform's naming rule, and the scope only when it is one resource group in full.
 
 ## Dependencies (`DEP`)
@@ -546,3 +547,8 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   New `DSP-IDN-07`, `DSP-TRG-08`, `DSP-NEV-06`, `DSP-FAIL-07`, `DSP-SEC-05`, `DSP-DEP-03` and
   `DSP-OBS-07`; the purpose line, `DSP-IDN-03`'s scope sentence, `DSP-SEC-03`, `DSP-DEP-01`,
   `DSP-OBS-05` and `CAP` (`container_apps`) amended. 62 / 65 → 69 / 72.
+- v1.15 — S304 (DL-341, work-queue 131 (a)): every ARM call is labelled `application/json`.
+  Measured 2026-12-07 22:50 to 23:20 UTC: four fires asked all 16 apps to stop and ARM refused every
+  call 415, because urllib labels a POST's empty body `application/x-www-form-urlencoded`; the
+  probe apps of v1.14 were driven by `az rest`, which labels its calls JSON. Re-measured 2026-12-08
+  on a running app: the same request 415, labelled JSON 202. `DSP-SEC-05` amended. 69 / 72.

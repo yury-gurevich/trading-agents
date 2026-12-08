@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-304-the-fleets-stop-and-start-are-labelled-json`
-**Status:** SPEC
+**Status:** BUILT
 **Version:** `0.137.00` → **`0.137.01`** (fix: S302's sleep never reached Azure in a form it accepts)
 **Effort:** S
 **Decisions:** [DL-341](../design-log.md) (five decisions, each with what it ruled out) · [DL-338](../design-log.md) (the fleet's sleep, S302) · work-queue 131 (a)
@@ -194,12 +194,12 @@ added, **52 passed**.
 
 ## Success factors
 
-- [ ] L1 red on the unchanged code, green after Appendix B (both outputs pasted).
-- [ ] The seven files equal Appendix B's blob ids after `git apply`.
-- [ ] Every existing test passes unchanged.
-- [ ] Law-cycle question answered: no new clause; `DSP-SEC-05`'s text, v1.15, 69 / 72 (Appendix B).
-- [ ] Appendix C's eight breaks each red on their named test, each restored.
-- [ ] Every touched module < 200 lines.
+- [x] L1 red on the unchanged code, green after Appendix B (both outputs pasted).
+- [x] The seven files equal Appendix B's blob ids after `git apply`.
+- [x] Every existing test passes unchanged.
+- [x] Law-cycle question answered: no new clause; `DSP-SEC-05`'s text, v1.15, 69 / 72 (Appendix B).
+- [x] Appendix C's eight breaks each red on their named test, each restored.
+- [x] Every touched module < 200 lines.
 - [ ] `make ci` exit 0, 100.00 % coverage (a step the sandbox cannot run named "not done").
 
 ---
@@ -346,7 +346,7 @@ An incomplete handback is returned, not repaired (DL-48).
 
 **Laws found silent where a decision was needed:** None; DL-341 D1–D5 settle the decisions before this build.
 
-**Clauses that were ⬜ and are now proven:** None; DSP-SEC-05 was already green. Re-proof is pending the test runs below.
+**Clauses that were ⬜ and are now proven:** None; DSP-SEC-05 was already green. The amended clause is re-proven by L1 and the existing fleet tests below.
 
 ---
 
@@ -354,22 +354,56 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| L1 | *(the builder)* | | | |
-| E1 | *(the builder)* | | | |
+| L1 | `test_every_arm_call_leaves_labelled_json_as_urllib_sends_it` | `tests/test_fleet_arm.py` | PASS: red first, then green; B1–B6 red/restored | DSP-SEC-05 |
+| E1 | `test_stop_and_start_post_to_the_app_and_a_202_is_done` | `tests/test_fleet_arm.py` | PASS unchanged; B7–B8 red/restored | DSP-SEC-05 |
 
-**Tests added beyond the plan:** *(the builder)*
+**Tests added beyond the plan:** None. Exactly L1 was added; every existing test is unchanged.
 
 ---
 
 ## Closeout — evidence
 
-**Status:** *(the builder: BUILT)*
+**Status:** BUILT — local implementation and test proof complete; dependency audit not done. Spec and README row lead with BUILT.
 
-**Tree the proofs ran in (and `.env` present?):** *(the builder)*
+**Implementation commit:** `8cf6792d55e73e52ef2c9da169dfcad1ab96914f` on `sprint-304-the-fleets-stop-and-start-are-labelled-json`; this handback is committed afterward on the same branch.
 
-**Result:** *(the builder)*
+**Law record and law cycle:** The Law reading record above was filled before the test or production edits. No new clause, no contracts change: DSP-SEC-05 already governs the three calls, and Appendix B names the label (v1.15, 69 / 72).
 
-**Files changed:** *(the builder)*
+**Tree the proofs ran in (and `.env` present?):** `C:\Users\yury_\Downloads\project\ta-s304`, the named sprint branch, base `b6cca100d26724ae4feb3b35cab3b672db19b05f`; `.env` present: `False`. PYTHON_DOTENV_DISABLED=1 throughout pytest; UV_NO_SYNC=1 and UV_OFFLINE=1 for Make and hooks. No network or Azure command was run.
+
+**Result:** Appendix B applied verbatim; all seven blobs matched immediately after apply and again after mutation restoration. L1 failed on unchanged production (1 failed, 25 passed), then the three fleet files passed (52 passed). All eight breaks went red and were restored. The full pytest result and partial CI verdicts are pasted below; make ci exit 0 is not met because the dependency audit is not done.
+
+**Files changed:** Exactly Appendix B's seven paths, `tests/test_fleet_arm.py`, this spec and `docs/sprints/README.md`; no contracts change. Against base `b6cca100d26724ae4feb3b35cab3b672db19b05f`:
+
+<!-- s304-stat-start -->
+
+```text
+docs/laws/INDEX.md                                 |   2 +-
+ docs/laws/ledger.md                                |   2 +-
+ docs/sprints/README.md                             |   2 +-
+ ...-the-fleets-stop-and-start-are-labelled-json.md | 160 +++++++++++++++++----
+ orchestration/fleet_arm.py                         |   3 +-
+ orchestration/laws/dispatcher/laws.md              |  10 +-
+ orchestration/laws/dispatcher/test-plan.md         |   4 +-
+ pyproject.toml                                     |   2 +-
+ tests/test_fleet_arm.py                            |  16 +++
+ uv.lock                                            |   2 +-
+ 10 files changed, 167 insertions(+), 36 deletions(-)
+```
+
+<!-- s304-stat-end -->
+
+**Seven blobs after git apply:** `git hash-object docs/laws/INDEX.md docs/laws/ledger.md orchestration/fleet_arm.py orchestration/laws/dispatcher/laws.md orchestration/laws/dispatcher/test-plan.md pyproject.toml uv.lock`, exit 0; output in that order:
+
+```text
+8e8738874072acd3a3320f3c54820bdb26f48c3d
+6355715904dd2ff3e2e0380783ba8ccf6148683d
+5f19e65c63b3b7aec834e9089b016034e3d51bd7
+ed0f06a350f58052f854bf8ba854925d4515cfe6
+8e8fc9373d5526e7305e584b70099b2c43810092
+86a8ab999a7e1652bd6e11bfa936284d50825cbb
+6ddd359e4a7fd324b3ae9af588d531996f27cc6a
+```
 
 **Design decisions:** recorded as [`DL-341`](../design-log.md) by the planner; nothing new.
 
@@ -397,21 +431,74 @@ FAILED tests/test_fleet_arm.py::test_every_arm_call_leaves_labelled_json_as_urll
 52 passed in 2.26s
 ```
 
-**Guards planted:** *(the builder)*
+**Guards planted:** committed implementation first; one exact Appendix C replacement at a time, each restored with `git checkout -- orchestration/fleet_arm.py` before the next. Each named test ran with `PYTHON_DOTENV_DISABLED=1 uv run --no-sync pytest tests/test_fleet_arm.py::<test> --no-cov -q -p no:cacheprovider`.
 
-**Module line counts:** *(the builder)*
+```text
+B1: test_every_arm_call_leaves_labelled_json_as_urllib_sends_it: exit 1; red=True; restored=True
+B2: test_every_arm_call_leaves_labelled_json_as_urllib_sends_it: exit 1; red=True; restored=True
+B3: test_every_arm_call_leaves_labelled_json_as_urllib_sends_it: exit 1; red=True; restored=True
+B4: test_every_arm_call_leaves_labelled_json_as_urllib_sends_it: exit 1; red=True; restored=True
+B5: test_every_arm_call_leaves_labelled_json_as_urllib_sends_it: exit 1; red=True; restored=True
+B6: test_every_arm_call_leaves_labelled_json_as_urllib_sends_it: exit 1; red=True; restored=True
+B7: test_stop_and_start_post_to_the_app_and_a_202_is_done: exit 1; red=True; restored=True
+B8: test_stop_and_start_post_to_the_app_and_a_202_is_done: exit 1; red=True; restored=True
+8 of 8 red; each restored with git checkout
+```
 
-**`make ci`:** *(the builder)*
+**Module line counts:** `orchestration/fleet_arm.py`: 149; `tests/test_fleet_arm.py`: 135 (UTF-8 splitlines). Both below 200. After mutation restoration, `uv run --no-sync ruff format tests/test_fleet_arm.py` printed `1 file left unchanged`.
+
+**`make ci`:** redirected directly to `C:\Users\yury_\AppData\Local\Temp\s304-proof-20261208\make-ci.txt`, never piped; exit **2**. Read the file; the log-derived verdict excerpt is below. Steps 1–13 passed. Step 14 is **not done**; Make stopped there. Steps 15 and 16 are **not done within make ci**, then passed separately (output below). The external Python startup guard was first verified through Make using a harmless script of the audit's basename: exit 2, `Error 86`, no script body run. It blocks the real audit before launch; Python external sockets/DNS are also blocked, with loopback retained for local tests. This guard is proof tooling outside the repository.
+
+```text
+01. ruff: PASS | uv run ruff check . --output-format=github
+02. format: PASS | uv run ruff format --check .
+03. mypy: PASS | uv run mypy kernel contracts agents orchestration surfaces
+04. import-linter: PASS | uv run lint-imports
+05. module size: PASS | uv run python scripts/check_module_size.py kernel contracts agents orchestration surfaces tests scripts
+06. module header: PASS | uv run python scripts/check_module_header.py kernel contracts agents orchestration surfaces scripts
+07. law coverage: PASS | uv run python scripts/check_law_coverage.py
+08. PARAM/settings sync: PASS | uv run python scripts/check_param_law_sync.py
+09. sprint status: PASS | uv run python scripts/check_sprint_status.py
+10. tracker size: PASS | uv run python scripts/check_tracker_size.py
+11. markdown links: PASS | uv run python scripts/check_markdown_links.py
+12. version scheme: PASS | uv run python scripts/check_version_scheme.py
+13. pytest: PASS | uv run pytest
+14. dependency audit: not done (blocked before launch; network forbidden) | uv run python scripts/check_dependency_audit.py
+15. detect-secrets: not done within make ci; PASS separately (exit 0)
+16. untracked secrets: not done within make ci; PASS separately (exit 0)
+Evidence: silent commands 1-12 passed because Make reached their next recipe; pytest's totals and coverage follow.
+1909 files already formatted
+Success: no issues found in 1341 source files
+Contracts: 5 kept, 0 broken.
+TOTAL                                                           22990      0   4912      0  100.00%
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+========= 5638 passed, 8 skipped, 2470 warnings in 694.81s (0:11:34) ==========
+NOT DONE: dependency audit blocked before launch; network forbidden by Sprint 304.
+make: *** [Makefile:60: ci] Error 86
+MAKE_CI_EXIT=2
+```
+
+Separate secrets checks, same tree, after Make stopped:
+
+```text
+Detect secrets...........................................................Passed
+DETECT_SECRETS_EXIT=0
+detect-secrets (untracked): no untracked files to scan
+UNTRACKED_SECRETS_EXIT=0
+```
 
 **`make gate-ran`:** the planner's, after push.
 
-**Not met / verified failing:** *(the builder)*
+**Not met / verified failing:** Full make ci green / exit 0: verified failing (exit 2). Dependency audit: not done (network forbidden). Steps 15–16 in that Make invocation: not done; separately passed as shown. Push, remote gate, merge, tag, Azure/deployment and live F1/F2: not done, left to the planner/operator. No unexpected existing-test failure, surviving break, or blob mismatch occurred.
 
 ---
 
 ## Return notes
 
-- *(the builder)*
+- Built in the requested worktree and branch. No path/count/command correction to the spec was needed; the test is exactly 135 lines after formatting.
+- No new design decision or design-log entry; DL-341 and the exact Appendix govern this work. Only the ten allowed files changed. No lock/sync command, push, merge or Azure call.
+- The first commit attempt's whitespace hook trimmed a blank pytest-output line; restaged and committed with all hooks passing. The preserved red assertion, counts and exit status are unchanged.
+- Carry forward the dependency audit and remote/live gates. Local test success is not a deployed 202 or F2 proof. The full CI log is outside the repository; only verdicts, totals and blocking lines are pasted here.
 
 ---
 

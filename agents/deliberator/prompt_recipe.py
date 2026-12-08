@@ -40,6 +40,11 @@ from agents.deliberator import (
     context_pm,
     context_stop,
     context_values,
+    glossary,
+    glossary_analyst,
+    glossary_bands,
+    glossary_sources,
+    glossary_technical,
     guided_turn,
 )
 from kernel import (
@@ -55,11 +60,12 @@ from kernel.prompt_recipe import recipe_digest
 
 #: Every module whose source can change the text of a deliberation prompt.
 #: `kernel.deliberation` renders the judge's turn and `kernel.deliberation_prompts`
-#: holds the champion role prompts; the eight `context*` modules build the
-#: CONTEXT / EVIDENCE block interpolated into it. S246's debaters are asked
-#: through `guided_turn` and DSPy's program/engine; the installed DSPy version
-#: is part of this recipe. `kernel.deliberation_guided_render` and
-#: `kernel.deliberation_guided` shapes the turn text every later prompt quotes.
+#: holds the champion role prompts; the eight `context*` modules and the five
+#: `glossary*` modules build the CONTEXT / EVIDENCE block interpolated into it.
+#: S246's debaters are asked through `guided_turn` and DSPy's program/engine;
+#: the installed DSPy version is part of this recipe.
+#: `kernel.deliberation_guided_render` and `kernel.deliberation_guided` shape
+#: the turn text every later prompt quotes.
 PROMPT_MODULES = (
     context,
     context_arithmetic,
@@ -69,6 +75,11 @@ PROMPT_MODULES = (
     context_pm,
     context_stop,
     context_values,
+    glossary,
+    glossary_analyst,
+    glossary_bands,
+    glossary_sources,
+    glossary_technical,
     guided_turn,
     deliberation,
     deliberation_guided,

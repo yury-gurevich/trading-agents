@@ -416,15 +416,27 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| | | | |
+| Glossary modules and pin tests | `agents/deliberator/laws/laws.md` v1.20 and `test-plan.md`, whole; `docs/laws/conventions.md` and `drift-register.md`, whole; DL-342 D1-D9 | DLIB-OUT-11 (Appendix B amendment), DLIB-NEV-09 | No: literal expectations and producer-code pins; no production import across agents. |
+| Context, owner maps and ordering | Same reading | DLIB-OUT-08, DLIB-OUT-10, DLIB-OUT-11 | No: facts preserved, glossary before arithmetic; only V1, T4, L1 and Q1 amended. |
+| Recipe and law rollups | Same reading | DLIB-NEV-10, DLIB-OBS-07; conventions sections 3, 4, 7a | No: apply Appendix B exactly; import walk must see data modules. |
+
+Recorded 2026-12-08 before test/source edits. Tree `C:/Users/yury_/Downloads/project/ta-s305`, branch `sprint-305-the-debate-packet-states-what-every-source-owned-key-means`, clean base and local `origin/main` both `35599e1f2027b87a715262f26afe985878b9fcc0`; no `.env`. No network, live graph, sync, lock regeneration, push, merge or deploy. The brief's explicit file whitelist supersedes general tracker-update guidance.
 
 **Law-cycle question — does this sprint change `contracts/` or add a new guarantee?**
 
+Yes: new DLIB-OUT-11 guarantees owner marks and one pinned meaning per displayed key, after facts and before arithmetic, including unknown-key disclosure and headline exclusion. Appendix B supplies the v1.21 amendment; no contracts change.
+
 **Contradictions found between a law and this spec:**
+
+None found.
 
 **Laws found silent where a decision was needed:**
 
+None beyond the new guarantee explicitly settled by DL-342 and Appendix B.
+
 **Clauses that were ⬜ and are now proven:**
+
+Not done yet: DLIB-OUT-11 is to be added and proven; no promotion claimed at reading time.
 
 ---
 
@@ -456,9 +468,141 @@ An incomplete handback is returned, not repaired (DL-48).
 
 **Proof — the red run first:**
 
+Command: step 2 exactly; `PYTHON_DOTENV_DISABLED=1`, `UV_NO_SYNC=1`, `UV_OFFLINE=1`, `PYTHONUTF8=1`. Exit 1, unchanged production code.
+
+```text
+..FF....F...........                                                     [100%]
+=================================== ERRORS ====================================
+_______________ ERROR collecting tests/test_glossary_packet.py ________________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s305\tests\test_glossary_packet.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_glossary_packet.py:19: in <module>
+    from agents.deliberator.glossary import (
+E   ModuleNotFoundError: No module named 'agents.deliberator.glossary'
+___________ ERROR collecting tests/test_glossary_pins_technical.py ____________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s305\tests\test_glossary_pins_technical.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_glossary_pins_technical.py:25: in <module>
+    from agents.deliberator.glossary_bands import SINGLE_INPUT_BANDS
+E   ModuleNotFoundError: No module named 'agents.deliberator.glossary_bands'
+_____________ ERROR collecting tests/test_glossary_pins_units.py ______________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s305\tests\test_glossary_pins_units.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_glossary_pins_units.py:22: in <module>
+    from agents.deliberator.glossary_technical import TECHNICAL
+E   ModuleNotFoundError: No module named 'agents.deliberator.glossary_technical'
+____________ ERROR collecting tests/test_glossary_pins_analyst.py _____________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s305\tests\test_glossary_pins_analyst.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_glossary_pins_analyst.py:26: in <module>
+    from agents.deliberator.glossary_analyst import ANALYST
+E   ModuleNotFoundError: No module named 'agents.deliberator.glossary_analyst'
+____________ ERROR collecting tests/test_glossary_pins_scanner.py _____________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s305\tests\test_glossary_pins_scanner.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_glossary_pins_scanner.py:15: in <module>
+    from tests import test_glossary_pins_analyst as a, test_glossary_pins_technical as n
+tests\test_glossary_pins_analyst.py:26: in <module>
+    from agents.deliberator.glossary_analyst import ANALYST
+E   ModuleNotFoundError: No module named 'agents.deliberator.glossary_analyst'
+______________ ERROR collecting tests/test_veto_context_batch.py ______________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s305\tests\test_veto_context_batch.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_veto_context_batch.py:21: in <module>
+    from agents.deliberator.glossary import GLOSSARY_HEADER
+E   ModuleNotFoundError: No module named 'agents.deliberator.glossary'
+================================== FAILURES ===================================
+__________ test_old_and_missing_recommendations_keep_the_main_packet __________
+tests\test_score_arithmetic.py:76: in test_old_and_missing_recommendations_keep_the_main_packet
+    assert packet(old, context) == with_glossary(with_block(main["recommendation"]), analyst=True)
+E   AssertionError: assert 'Run pm: PM-a...n the PM run.' == 'Run pm: PM-a... are unknown.'
+E
+E     Skipping 291 identical leading characters in diff, use -v to show
+E     - ionaries: each map names its owner (analyst-owned, scanner-owned, finnhub-owned) and keeps that owner's key names; the meaning of every key is stated after the past fills, before the score arithmetic.
+E     + ionaries: keys keep producer/vendor names; units/scope are unknown unless the key names them.
+E       PM order: action=buy; ticker=AAPL; quantity_shares=7; est_price_usd=116.00; stop_pct=3.00%; target_pct=8.00%; rationale=PM sized by risk budget
+E       PM gate outcome: name=sizing value_portfolio_ratio=0.0812 threshold...
+E
+E     ...Full output truncated (50 lines hidden), use '-vv' to show
+________ test_full_context_names_available_value_units_and_boundaries _________
+tests\test_veto_context_value_labels.py:38: in test_full_context_names_available_value_units_and_boundaries
+    assert "quant_metrics=analyst-owned{composite_score=0.61" in (
+E   AssertionError: assert 'quant_metrics=analyst-owned{composite_score=0.61' in 'Run pm: PM-approved order under challenger-veto review.\nPortfolio/batch context: the broker book recorded for this r...: none\nRejected in PM run pm by reason (count=0): none\nPast fills in AAPL: unavailable; no created_at on the PM run.'
+_________ test_veto_context_renders_quant_signals_to_all_three_roles __________
+orchestration\tests\test_veto_stage.py:160: in test_veto_context_renders_quant_signals_to_all_three_roles
+    assert "quant_metrics=analyst-owned{" in context
+E   AssertionError: assert 'quant_metrics=analyst-owned{' in '[[ ## decision ## ]]\nbuy MSFT (qty 96)\n\n[[ ## context ## ]]\nRun pm-run-8bc0fc5b6a3c4ca4aa0558a5d039cb9d: PM-appro...lid Python GuidedReasoning), then `[[ ## argument ## ]]`, and then ending with the marker for `[[ ## completed ## ]]`.'
+=========================== short test summary info ===========================
+ERROR tests/test_glossary_packet.py
+ERROR tests/test_glossary_pins_technical.py
+ERROR tests/test_glossary_pins_units.py
+ERROR tests/test_glossary_pins_analyst.py
+ERROR tests/test_glossary_pins_scanner.py
+ERROR tests/test_veto_context_batch.py
+FAILED tests/test_score_arithmetic.py::test_old_and_missing_recommendations_keep_the_main_packet
+FAILED tests/test_veto_context_value_labels.py::test_full_context_names_available_value_units_and_boundaries
+FAILED orchestration/tests/test_veto_stage.py::test_veto_context_renders_quant_signals_to_all_three_roles
+3 failed, 17 passed, 6 errors in 7.99s
+```
+
 **Proof — Appendix B's blob ids:**
 
+`git apply --check` and `git apply` exited 0; `git hash-object` output, 0 of 17 mismatches:
+
+```text
+af9fa53fd6432b2db83322372904ba37c44cbe84  agents/deliberator/context.py
+7b4ba6685bd78477a8bfd21ab57635c53a37abb0  agents/deliberator/context_market.py
+7434af79ad23d8375e680b5c227517bd023b3fed  agents/deliberator/context_values.py
+87cca55f0584e17990beb082ecb887b5ec3e1737  agents/deliberator/glossary.py
+b99cc5db0885c6adf1c1335ccaae95ec28ce694b  agents/deliberator/glossary_analyst.py
+6f58a892b05937180d30501c7b75aa07d3934157  agents/deliberator/glossary_bands.py
+1f6e8f1aa9ab7053cfc36f986d08fdd5bdfe0c05  agents/deliberator/glossary_sources.py
+6d2e159c46698a7e1e36bf9651da60fb6187ad35  agents/deliberator/glossary_technical.py
+cb28643ddb43ee8670419bef0f1d0b578317a5d3  agents/deliberator/laws/laws.md
+5e6f7d8e3b76081340b2c33ea9f7965093a3d642  agents/deliberator/laws/test-plan.md
+613a2701dd08569b3b29890a430c35e69c866475  agents/deliberator/prompt_recipe.py
+79a906efb9798340c7c568d2d0a98c467156e08f  docs/laws/INDEX.md
+eb3f8fc46f956906fa1c444da85928816a578b9c  docs/laws/ledger.md
+679fba94fed300a7ec9b4c36c100c1eeaecb12ed  pyproject.toml
+63ad554a73a52951207e0354cee7bb4ec9d6b599  tests/fixtures/glossary_live_keys.json
+dc5ccf30e976690fff51813f3c5ab55a03418bd7  tests/test_prompt_recipe.py
+ce68bd712712b4be2645bd847ea999d59783bde4  uv.lock
+```
+
 **Proof — green:**
+
+Same command and environment as red, exit 0:
+
+```text
+....................................................                     [100%]
+52 passed in 7.91s
+```
+
+Formatting prerequisite for the pre-commit hook was run before the mutation checkpoint; the same focused suite then passed 52 tests in 7.60s. The prescribed post-mutation format will also run.
 
 **Proof — the 13 breaks:**
 

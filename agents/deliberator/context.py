@@ -27,6 +27,7 @@ from agents.deliberator.context_values import (
     explain,
     source_metric_map,
 )
+from agents.deliberator.glossary import glossary_lines
 from contracts.analyst import Recommendation, RecommendationSet
 from contracts.provider import MarketData
 from contracts.scanner import Candidate, CandidateSet, FilterVerdict
@@ -60,17 +61,15 @@ def build_veto_context(
         graph, pm_node, order_set, intent
     )
     run_id = None if market_node is None else str(market_node.props["run_id"])
-    return "\n".join(
-        (
-            *lines,
-            *order_fact_lines(intent),
-            *calendar_lines(market, regime, intent.ticker),
-            *book_lines(graph, run_id, intent.ticker),
-            *batch_lines(order_set, intent),
-            *fill_lines(graph, intent.ticker, pm_node.props.get("created_at")),
-            *arithmetic,
-        )
+    facts = (
+        *lines,
+        *order_fact_lines(intent),
+        *calendar_lines(market, regime, intent.ticker),
+        *book_lines(graph, run_id, intent.ticker),
+        *batch_lines(order_set, intent),
+        *fill_lines(graph, intent.ticker, pm_node.props.get("created_at")),
     )
+    return "\n".join((*facts, *glossary_lines(facts), *arithmetic))
 
 
 def _lineage_lines(
@@ -142,7 +141,7 @@ def _scanner_lines(candidates: CandidateSet, ticker: str) -> list[str]:
             f"Scanner verdict for {ticker}: decision={verdict.decision}; "
             f"filter_fired={verdict.filter_fired}; bypassed={verdict.bypassed}; "
             f"skipped_filters={list(verdict.skipped_filters)}; "
-            f"features={source_metric_map(verdict.features)}"
+            f"features={source_metric_map(verdict.features, 'scanner')}"
         )
     return lines
 
@@ -153,7 +152,7 @@ def _candidate_line(candidate: Candidate) -> str:
         f"scanner_score={candidate.score:.3f}; "
         f"survived_filters={list(candidate.survived_filters)}; "
         f"skipped_filters={list(candidate.skipped_filters)}; "
-        f"metrics={source_metric_map(candidate.metrics)}"
+        f"metrics={source_metric_map(candidate.metrics, 'scanner')}"
     )
 
 

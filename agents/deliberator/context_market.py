@@ -36,7 +36,7 @@ def market_lines(market: MarketData, ticker: str) -> list[str]:
             f"volume_shares={bar.volume}"
         )
     if ticker in market.fundamentals:
-        metrics = source_metric_map(market.fundamentals[ticker])
+        metrics = source_metric_map(market.fundamentals[ticker], "finnhub")
         lines.append(f"Fundamentals for {ticker}: {metrics}")
     if ticker in market.sentiment:
         lines.append(

@@ -147,7 +147,7 @@ def test_veto_prompt_includes_upstream_analysis_context() -> None:
 
 
 def test_veto_context_renders_quant_signals_to_all_three_roles() -> None:
-    """Full analyst metrics reach Defender, Challenger, and Judge contexts."""
+    """DLIB-OUT-11: analyst metrics and their meanings reach all three roles."""
     graph = InMemoryGraphStore()
     llm = _RecordingLLM()
     _run(graph, llm)
@@ -157,7 +157,8 @@ def test_veto_context_renders_quant_signals_to_all_three_roles() -> None:
     assert set(by_role) == {"defender", "challenger", "judge"}
     for role in ("defender", "challenger", "judge"):
         context = by_role[role]
-        assert "quant_metrics=source-owned-units-scope-unknown{" in context
+        assert "quant_metrics=analyst-owned{" in context
+        assert "analyst.composite_score: the analyst's blend" in context
         assert "composite_score=0.5" in context
         assert "history_bars=11" in context
         assert "confidence_score=0.6" in context

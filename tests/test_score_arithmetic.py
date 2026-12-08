@@ -61,10 +61,11 @@ def test_arithmetic_is_appended_without_changing_an_earlier_line() -> None:
 
 
 def test_old_and_missing_recommendations_keep_the_main_packet() -> None:
-    """DLIB-OUT-08 / DLIB-OUT-10: frozen packets gain only the seven-line block."""
+    """DLIB-OUT-08 / DLIB-OUT-10 / DLIB-OUT-11: old packets gain facts and meanings."""
     from tests.score_arithmetic_support import MAIN_PACKETS, packet
     from tests.veto_context_book_fixtures import with_block
     from tests.veto_context_fixtures import recs
+    from tests.veto_context_glossary_fixtures import with_glossary
     from tests.veto_context_provider_fixtures import regime
 
     main = json.loads(MAIN_PACKETS.read_text(encoding="utf-8"))
@@ -72,5 +73,9 @@ def test_old_and_missing_recommendations_keep_the_main_packet() -> None:
     context = RegimeContext.model_validate(regime())
     assert old.score_arithmetic is None
     assert context.vix_thresholds is None
-    assert packet(old, context) == with_block(main["recommendation"])
-    assert packet(None, context) == with_block(main["no_recommendation"])
+    assert packet(old, context) == with_glossary(
+        with_block(main["recommendation"]), analyst=True
+    )
+    assert packet(None, context) == with_glossary(
+        with_block(main["no_recommendation"]), analyst=False
+    )

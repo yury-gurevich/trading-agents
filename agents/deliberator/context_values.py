@@ -2,7 +2,7 @@
 
 Agent: deliberator
 Role: render packet numbers with explicit unit/scope labels where this agent owns
-      the label, and with an honest source-owned boundary where it does not.
+      the label, and as owner-marked maps where it does not.
 External I/O: none.
 """
 
@@ -17,8 +17,9 @@ if TYPE_CHECKING:
     from contracts.common import Explanation
 
 SOURCE_VALUE_BOUNDARY = (
-    "Source-owned metric dictionaries: keys keep producer/vendor names; "
-    "units/scope are unknown unless the key names them."
+    "Source-owned metric dictionaries: each map names its owner (analyst-owned, "
+    "scanner-owned, finnhub-owned) and keeps that owner's key names; the meaning "
+    "of every key is stated after the past fills, before the score arithmetic."
 )
 
 _GATE_VALUE_LABELS = {
@@ -63,19 +64,18 @@ def percent(value: float | None) -> str:
 
 
 def quant_metrics(rec: Recommendation) -> str:
-    """Render analyst-owned quant metrics without inventing missing units."""
+    """Render the analyst's quant metrics as an analyst-owned map."""
     if not rec.quant_metrics:
         return "{}"
-    return _source_owned_map(
-        (metric.name, metric.value) for metric in rec.quant_metrics
-    )
+    return owned_map("analyst", ((m.name, m.value) for m in rec.quant_metrics))
 
 
-def source_metric_map(values: dict[str, float]) -> str:
-    """Render an open-name value map with an explicit source-owned boundary."""
-    return _source_owned_map((key, values[key]) for key in sorted(values))
+def source_metric_map(values: dict[str, float], owner: str) -> str:
+    """Render an open-name value map marked with its owner, keys A to Z."""
+    return owned_map(owner, ((key, values[key]) for key in sorted(values)))
 
 
-def _source_owned_map(entries: Iterable[tuple[str, float]]) -> str:
+def owned_map(owner: str, entries: Iterable[tuple[str, float]]) -> str:
+    """Render a value map marked with the owner whose key names it keeps."""
     body = ", ".join(f"{key}={value:.4g}" for key, value in entries)
-    return f"source-owned-units-scope-unknown{{{body}}}"
+    return f"{owner}-owned{{{body}}}"

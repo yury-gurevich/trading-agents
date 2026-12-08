@@ -1,6 +1,6 @@
 # `Deliberator` -- Laws
 
-**Prefix:** `DLIB` · **status:** LOCKED v1.20 · **Owner:** Yury Gurevich
+**Prefix:** `DLIB` · **status:** LOCKED v1.21 · **Owner:** Yury Gurevich
 
 > Adversarially review PM-approved orders with a bounded proponent/opponent debate
 > and a manager verdict before execution, subtracting unsafe orders only when the
@@ -88,6 +88,13 @@ ADR-0020; declaring is not proving, so every clause starts gray.
   recorded as filled before the PM run, with their realised P&L. These lines come
   before the score arithmetic, and a fact that cannot be read is one line saying
   why.
++ **DLIB-OUT-11** -- Each debated order's evidence packet marks every
+  source-owned value map with its owner (the analyst, the scanner or Finnhub)
+  and, after the facts and before the score arithmetic, states once the meaning
+  in this system of each key those maps show, every meaning pinned by a test to
+  the code that computes or serves the value (`DLIB-NEV-09`). A key with no
+  recorded meaning is listed with one line that says so. Only the lines that
+  carry those maps are read, so a headline cannot add a key.
 
 ## Prohibitions (`NEV`)
 
@@ -393,3 +400,10 @@ ADR-0020; declaring is not proving, so every clause starts gray.
   `DLIB-DEP-01`'s text names the two new reads (still unproven). The barrier
   forecast stays out (work-queue 99). One clause added and proven: 36 / 67 ->
   37 / 68.
++ v1.21 -- S305 / DL-342 (2026-12-08). Adds and proves `DLIB-OUT-11`: the packet
+  states the meaning of every source-owned key it shows (work-queue 97 (c), DL-250
+  step 3): the 59 analyst keys, the scanner's 5 and Finnhub's 11 measured in the
+  49 stored live packets, each pinned by a test to the analyst, scanner or
+  provider code (`DLIB-NEV-09`). The maps name their owner where they said
+  `units-scope-unknown`, and the boundary line says where the meanings are. One
+  clause added and proven: 37 / 68 -> 38 / 69.

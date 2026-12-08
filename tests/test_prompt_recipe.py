@@ -8,14 +8,12 @@ External I/O: writes one temporary module to tmp_path.
 
 from __future__ import annotations
 
-import sys
+import ast
+import importlib
+from pathlib import Path
 from types import ModuleType
-from typing import TYPE_CHECKING
 
 from kernel.prompt_recipe import RECIPE_UNKNOWN, recipe_digest
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 
 def _module(name: str, source: str, tmp_path: Path) -> ModuleType:
@@ -165,6 +163,8 @@ def _first_party_closure(roots: tuple[str, ...]) -> set[str]:
     `contracts/` is excluded on purpose: it carries typed payload shapes, not
     prompt text, and folding it in would make the digest move on every unrelated
     contract edit — turning a precise signal into noise that nobody reads.
+    S305 reads each module's import statements, not its attributes: a module
+    that exports only data (the glossary's dicts) was invisible to the old walk.
     """
     seen: set[str] = set()
     queue = list(roots)
@@ -172,14 +172,17 @@ def _first_party_closure(roots: tuple[str, ...]) -> set[str]:
         name = queue.pop()
         if name in seen:
             continue
-        module = sys.modules.get(name)
-        if module is None:
-            continue
         seen.add(name)
-        for attr in vars(module).values():
-            child = getattr(attr, "__module__", None) or getattr(attr, "__name__", None)
-            if isinstance(child, str) and child.startswith(
-                ("agents.deliberator.", "kernel.")
-            ):
-                queue.append(child)
+        module = importlib.import_module(name)
+        tree = ast.parse(Path(str(module.__file__)).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom) and node.module and not node.level:
+                parent = importlib.import_module(node.module)
+                named = (getattr(parent, alias.name, None) for alias in node.names)
+                queue.extend(
+                    child.__name__
+                    for child in (parent, *named)
+                    if isinstance(child, ModuleType)
+                    and child.__name__.startswith(("agents.deliberator.", "kernel."))
+                )
     return {name for name in seen if not name.endswith("prompt_recipe")}

@@ -35,21 +35,17 @@ def test_full_context_names_available_value_units_and_boundaries() -> None:
     assert "analyst_sentiment_score=0.700" in context
     assert "fundamental_score=0.650" in context
     assert "Source-owned metric dictionaries:" in context
-    assert "quant_metrics=source-owned-units-scope-unknown{composite_score=0.61" in (
-        context
-    )
+    assert "quant_metrics=analyst-owned{composite_score=0.61" in (context)
     assert "history_bars=40" in context
     assert "relative_strength=0.08}" in context
     assert "Analyst rejected AAPL: duplicate exposure" in context
     assert "Scanner candidate for AAPL: rank_ordinal=1; scanner_score=0.810" in context
     assert "Scanner verdict for AAPL: decision=survived" in context
-    assert "features=source-owned-units-scope-unknown{beta=1.1, return_5d=0.08}" in (
-        context
-    )
+    assert "features=scanner-owned{beta=1.1, return_5d=0.08}" in (context)
     assert "Latest OHLCV for AAPL: date=2026-07-03" in context
     assert "close_usd=116" in context
     assert "volume_shares=1500000" in context
-    assert "Fundamentals for AAPL: source-owned-units-scope-unknown" in context
+    assert "Fundamentals for AAPL: finnhub-owned{" in context
     assert "Provider sentiment for AAPL: provider_sentiment_score=0.730" in context
     assert "Sector for AAPL: Technology" in context
     assert "Next earnings for AAPL: 2026-07-30" in context

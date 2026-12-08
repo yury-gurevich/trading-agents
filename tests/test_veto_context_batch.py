@@ -18,6 +18,7 @@ from agents.deliberator.context_batch import (
     calendar_lines,
     order_fact_lines,
 )
+from agents.deliberator.glossary import GLOSSARY_HEADER
 from contracts.portfolio_manager import OrderIntent, RejectedOrder
 from contracts.provider import MarketData, RegimeContext
 
@@ -117,7 +118,7 @@ def test_the_vix_status_and_earnings_horizon_are_stated() -> None:
 
 
 def test_the_block_sits_before_the_arithmetic_and_the_boundary_names_it() -> None:
-    """DLIB-OUT-10 / DLIB-OUT-08: seven lines follow regime, arithmetic last."""
+    """DLIB-OUT-10 / DLIB-OUT-08 / DLIB-OUT-11: facts, glossary, arithmetic last."""
     rec, reading = recorded_order()
     lines = packet(rec, reading).splitlines()
     assert lines[1] == NEW_BOUNDARY
@@ -139,4 +140,10 @@ def test_the_block_sits_before_the_arithmetic_and_the_boundary_names_it() -> Non
         "Rejected in PM run pm by reason (count=0)",
         f"Past fills in {rec.ticker}",
     ]
-    assert lines[start + 7 :] == arithmetic_lines(rec, reading, rec.ticker)
+    arithmetic = arithmetic_lines(rec, reading, rec.ticker)
+    assert lines[-len(arithmetic) :] == arithmetic
+    assert lines[start + 7] == GLOSSARY_HEADER
+    assert all(
+        line.startswith(("analyst.", "scanner.", "finnhub."))
+        for line in lines[start + 8 : -len(arithmetic)]
+    )

@@ -12,5 +12,6 @@
 | [closed-2026-10-17.md](closed-2026-10-17.md) | 9 closed rows of the queue table | Table rows: 135, 133, 122, 132, 123, 130, 116, 119, 101 | 2026-10-17 |
 | [closed-2026-11-13.md](closed-2026-11-13.md) | 9 closed rows of the queue table | Table rows: 134, 108, 90, 138, 137, 139, 140, 141, 82 | 2026-11-13 |
 | [closed-2026-11-26.md](closed-2026-11-26.md) | 3 closed rows of the queue table | Table rows: 113, 142, 109 | 2026-11-26 |
+| [closed-2026-12-08.md](closed-2026-12-08.md) | 8 closed rows of the queue table | Table rows: 136, 144, 146, 120, 145, 98, 143, 147 | 2026-12-08 |
 
 🪤 **"Verbatim" means the text, not the links.** A moved row's relative links resolved from `docs/`; here each one carries one more `../`. Nothing else differs from what the queue said. Text inside backticks is not a link and is not re-based.

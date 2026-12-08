@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-304-the-fleets-stop-and-start-are-labelled-json`
-**Status:** BUILT
+**Status:** MERGED 2026-12-08 — `0.137.01`, fast-forwarded to `a6afe7fa`, tag `v0.137.01`, GATE PROVEN; built by Codex (`8cf6792d`, closeout `a6afe7fa`), 8 / 8 breaks red against its tests; the planner's test 52 passed in place of the builder's (with the two other fleet test files); 7 of 7 Appendix B blobs equal the prototype's; the planner's `make ci` exit 0, all 16 steps (5,638 passed, 100.00 %, audit clean: the builder's sandbox had blocked it); CodeQL 147 against 147, the same alerts, 0 errors; F1 PASS (`ArmFleet` on merged `main` starts the running `reporter`: `True`, where `main` before raised `FleetCallError 415`); not deployed: the deploy (`dispatcher-cron` alone) is the operator's word
 **Version:** `0.137.00` → **`0.137.01`** (fix: S302's sleep never reached Azure in a form it accepts)
 **Effort:** S
 **Decisions:** [DL-341](../design-log.md) (five decisions, each with what it ruled out) · [DL-338](../design-log.md) (the fleet's sleep, S302) · work-queue 131 (a)
@@ -363,7 +363,7 @@ An incomplete handback is returned, not repaired (DL-48).
 
 ## Closeout — evidence
 
-**Status:** BUILT — local implementation and test proof complete; dependency audit not done. Spec and README row lead with BUILT.
+**Status:** BUILT 2026-12-08 (the builder's); MERGED 2026-12-08 by the planner, see the header and *Planner's verification* at the end. In the builder's run: local implementation and test proof complete; dependency audit not done.
 
 **Implementation commit:** `8cf6792d55e73e52ef2c9da169dfcad1ab96914f` on `sprint-304-the-fleets-stop-and-start-are-labelled-json`; this handback is committed afterward on the same branch.
 
@@ -686,3 +686,17 @@ Each break replaces the first text with the second in the file named, once; the 
 | B6 | `orchestration/fleet_arm.py` | `"Content-Type": JSON}` | `"Content-Kind": JSON}` | L1 |
 | B7 | `orchestration/fleet_arm.py` | `data=b"" if method == "POST" else None,` | `data=None,` | E1 |
 | B8 | `orchestration/fleet_arm.py` | `data=b"" if method == "POST" else None,` | `data=b"{}" if method == "POST" else None,` | E1 |
+
+## Planner's verification — 2026-12-08
+
+Kit OneDrive `wq131b-2026-12-08/handback/`.
+
+- **Blobs:** each of the 7 Appendix B files on `a6afe7fa` equals `proto-s304` `c2379ca2`; only the test file and two docs differ. The builder's L1 is the prototype's test with its return values asserted too.
+- **Breaks:** `s304_breaks.py` against the builder's test: 8 of 8 red, each on its named test, the tree clean after (`s304_breaks_a6afe7fa.txt`).
+- **The planner's test in place:** the prototype's `tests/test_fleet_arm.py` in place of the builder's, run with the two other fleet test files: 52 passed on the builder's code; the builder's file restored after (`planner_test_in_place.txt`).
+- **`make ci`:** exit 0, all 16 steps; 5,638 passed, 8 skipped, 100.00 %; the dependency audit clean but the one accepted advisory; detect-secrets and the untracked scan passed (`make_ci_a6afe7fa.txt`).
+- **Gate:** `make gate-ran` from `../ta-s304`: GATE PROVEN for `a6afe7fa5696d26343a8d38de023eeb37e0ce81e` (CI, CodeQL, Security Findings, attempt 1).
+- **CodeQL:** 147 open on the branch, the same alert numbers as S303's baseline, read after the analyses had finished; 0 errors (`codeql_open_sprint304.txt`, now the baseline).
+- **F1:** kit `f1_arm.py` from the main checkout on merged `main`, the planner's own ARM token answering the identity call: `status reporter: Running`, `act(reporter, start): True`, `status reporter: Running`; on `main` before (`901b1e51`) the same call raised `FleetCallError 415`. PASS (`f1_on_main_a6afe7fa.txt`).
+- **`main`:** fast-forwarded `b6cca100` → `a6afe7fa`, tag `v0.137.01`; the main checkout's venv needed no change (`uv sync --inexact --locked --all-extras --dry-run`: no changes).
+- **Not done:** the deploy (images from merged `main`, `dispatcher-cron` alone, on the operator's word) and F2 (the first weekday night after it stops 16 and starts 16, no `fleet_sleep` `Fault`; the start POST has never run live).

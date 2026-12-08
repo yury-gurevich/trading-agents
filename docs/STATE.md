@@ -1,6 +1,6 @@
 # Project State
 
-**Last updated:** 2026-12-09 00:30 AEDT · **Version:** **0.138.00 on `main`** (tag `v0.138.00` is `25b762a5`) · **[S305](sprints/sprint-305-the-debate-packet-states-what-every-source-owned-key-means.md) ([DL-342](design-log.md)), the packet states what every source-owned key means, is merged and the whole fleet is on `s305`; its F2 is the first debated order on it, and S304's F2 is the night of 2026-12-08 UTC on the `s305` job.**
+**Last updated:** 2026-12-09 01:27 AEDT · **Version:** **0.138.00 on `main`** (tag `v0.138.00` is `25b762a5`) · **[S305](sprints/sprint-305-the-debate-packet-states-what-every-source-owned-key-means.md) ([DL-342](design-log.md)), the packet states what every source-owned key means, is merged and the whole fleet is on `s305`; its F2 is the first debated order on it, and S304's F2 is the night of 2026-12-08 UTC on the `s305` job.**
 
 **How to read.** *Now* = active · *Next* = queued · *Recent* = last few shipped (older detail lives in
 each `docs/sprints/sprint-NN-*.md` + [`state-archive/`](state-archive/INDEX.md) `STATE-01…25.md` + git). **LAW-02:** an item is "shipped" only when
@@ -42,6 +42,7 @@ Layer-2 choreography 🟩 on a distributed run (S102).
   restarted at the first `sched-` run on `s303` (S292). A rollback below `s262` must also put the
   hand-made eight-probe pack back on the master in the same step (an older image ignores the declared
   provider and would run Anthropic's probes).
+- **Dependabot's alerts read a dependency graph frozen at `5d53fe8a` (2026-12-02)** ([DL-343](design-log.md)): 30 filelock alerts are open though `main` is on 4.3.3; `make ci`'s audit is the gate and is clean. Lifts at the next Dependabot merge, when the alerts should read `fixed`.
 - **The debate runs on OpenAI (`gpt-5.5`)**, declared in `orchestration/packs/trading_llm.json` and
   kept by a full `up` since `s262` ([DL-282](design-log.md)); the master runs and counts OpenAI's
   probes alone. The Anthropic account is out of credit until 2026-10-11. **The operator's dashboard

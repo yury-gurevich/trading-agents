@@ -12,6 +12,22 @@ and is marked CLOSED here.
 
 **Older entries are in [design-log-archive/](design-log-archive/INDEX.md)** (tracker trim, [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM): this file keeps the newest forty entries and every older entry that the work queue or STATE links.
 
+## DL-343 - Dependabot reads a dependency graph frozen at `5d53fe8a`: 30 filelock alerts are open though `main` is on 4.3.3, and each one's update job ends red - status: MEASURED and DECIDED (planner, delegated, 2026-12-09); the operator, 2026-12-09: *"look into it"*
+
+**Why.** From 2026-12-06 20:35 to 2026-12-08 13:37 UTC, 25 `Dependabot Updates` runs named `uv in /. for filelock` ended in failure on `main`; `main`'s own CI stayed green.
+
+**Measured, 2026-12-09 (GitHub API, read-only).**
+
+- *What the job did.* Each run starts within seconds of a new Dependabot alert, reads the real `uv.lock`, logs `Checking if filelock 4.3.3 needs updating` then `no security update needed as filelock is no longer vulnerable`, and records the error `security_update_not_needed`; GitHub shows that as a failed run. Nothing was wrong in the repo.
+- *Why the alerts open.* GitHub's dependency graph for `main` (`/dependency-graph/sbom`) still lists `filelock 4.2.4` and `trading-agents 0.133.2`: the `uv.lock` of `5d53fe8a` (Dependabot's #96, 2026-12-02). Its own compare of `3d9cac30^...3d9cac30` shows `filelock 4.2.4` removed, `4.3.3` added, so it can read the file; the default branch's snapshot was simply never refreshed. The 30 open alerts (49 to 78) are the 2026-12-04 batch (CVE-2026-144333 to 144405, patched in 4.3.0, which `3d9cac30` fixed with 4.3.3), opened one by one from 2026-12-06 against the stale 4.2.4. Of the batch's 31 advisories the 31st affects only `= 4.2.12`, so it never matches: the batch is fully alerted and the red runs from it have stopped.
+- *Why the snapshot is stale.* The `Dependency Graph` job (`Configured Graph Update: uv in /.`) ran on the planner's own pushes until 2026-10-09 (`d01b71b3`, `b3f1ee1f`, `fec365a1`, `228e16c1`); since then only when a Dependabot PR merged (`ec8500fd` 11-12, `5c54689a` 11-14, `5d53fe8a` 12-02), although every sprint since has changed `uv.lock`; S305's `25b762a5` started none. The trigger is GitHub's and could not be measured from outside; tags at the commit and the push credential were ruled out (both the same before and after 10-09).
+
+**Decided.**
+
+- **D1 - no change to the repo.** `make ci`'s dependency audit reads `uv.lock` itself on every push and is the gate; it is clean on `25b762a5`. Dependabot's alerts are a second signal, and between Dependabot merges they judge a stale lock: a package moved since then can be missed or mis-alerted.
+- **D2 - the 30 alerts close by themselves.** The next Dependabot merge refreshes the snapshot, and GitHub should then mark them `fixed`; read that on the next merge. A standing condition in STATE until then.
+- *Ruled out:* dismissing the 30 as `inaccurate` (they were accurate until `3d9cac30`, and `fixed` is the true state; a dismissal also hides the stale graph); submitting our own snapshot through the dependency-submission API (it adds a manifest beside Dependabot's stale one rather than replacing it, so the 4.2.4 alerts stay); merging the open `arch 8.0.0 -> 9.0.0` PR (#98) just to refresh the graph (a major bump is its own decision); re-running the last graph run (it re-reads `5d53fe8a`).
+
 ## DL-342 - the debate packet states what every source-owned key means: the 75 keys of the analyst, the scanner and Finnhub, each meaning pinned to the code that computes it - status: MEASURED and DECIDED (planner, delegated, 2026-12-08); the operator, 2026-12-08: *"go ahead"* (to prototyping and speccing work-queue 97 (c) for Codex); specced as [S305](sprints/sprint-305-the-debate-packet-states-what-every-source-owned-key-means.md); work-queue 97 (c); builds DL-250 amendment 2
 
 **Why.** DL-250 amendment 2 decided that no debate role gets the internet and every term is defined in the prompt; work-queue 97 (c) is that glossary. DL-186 measured the traps it fixes: `pe=30` is a 0-100 sub-score, not the ratio; two different metrics are both called `relative_strength`; `_pct` keys come on different scales; the contrarian bands are unstated. The packet's maps say `source-owned-units-scope-unknown{…}` (`agents/deliberator/context_values.py`, read 2026-12-08). S303 (DL-340) put the remaining computed facts in, each unit in its label, and left the meanings to this.

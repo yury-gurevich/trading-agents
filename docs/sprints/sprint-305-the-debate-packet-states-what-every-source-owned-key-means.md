@@ -477,7 +477,7 @@ DLIB-OUT-11 added and proven by the focused suite and full pytest. DLIB-NEV-09 r
 
 **Status:** BUILT — full CI verified failing at the blocked audit, exit 2; no all-green claim.
 
-**Committed BUILT handback SHA:** To be recorded by the following evidence commit. Implementation and mutation checkpoint: `7bc252cafc753c4fefb67c81f6dea0a1ab77f606`.
+**Committed BUILT handback SHA:** `a84e4f995ab2755e9166006f0a785de1a69307ad` (the commit containing BUILT status, results and evidence; this follow-up records its SHA). Implementation and mutation checkpoint: `7bc252cafc753c4fefb67c81f6dea0a1ab77f606`.
 
 **Tree the proofs ran in (and `.env` present?):** `C:/Users/yury_/Downloads/project/ta-s305`, required sprint branch, base `35599e1f2027b87a715262f26afe985878b9fcc0`; `.env` absent before and after proofs. No live graph or external vendor called.
 

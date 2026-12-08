@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-305-the-debate-packet-states-what-every-source-owned-key-means`
-**Status:** BUILT — local proofs below; dependency audit not done (network forbidden)
+**Status:** MERGED 2026-12-09 — `0.138.00`, fast-forwarded to `25b762a5` (the builder's `a462ad43` with `main`'s docs commit `8c30ddc0` merged in; both GATE PROVEN), tag `v0.138.00`; built by Codex (`7bc252ca`, closeout `a84e4f99`, `a462ad43`), 13 / 13 breaks red against its tests; the planner's tests 52 passed in place of the builder's; 17 of 17 Appendix B blobs equal the prototype's; the planner's `make ci` exit 0, all 16 steps (5,665 passed, 100.00 %, audit clean: the builder's sandbox had blocked it); CodeQL 151 against 147, the four added warning-level `py/implicit-string-concatenation-in-list` in the builder's `tests/test_glossary_packet.py` and `tests/veto_context_glossary_fixtures.py` (expected strings split on purpose), 0 errors; F1 PASS (MSFT and EMR re-rendered from the live graph on merged `main` equal the prototype's byte for byte, 74 and 69 keys glossed, none without a meaning); DEPLOYED 2026-12-09 on the operator's word given in advance ([DL-342](../design-log.md) amendment 1): images `s305` built from `v0.138.00` (run 48067657773, 15 of 15); the 16 apps and both jobs retagged 00:14 to 00:21 AEDT (13:14 to 13:21 UTC 2026-12-08), 18 of 18 `Succeeded` and equal to the snapshot taken before it but for the tag (every injected pack already equal to the repo's; 0 pack lines moved since `3278513a`); `DeployRecord` written; rollback apps and `status-cron` `s303`, `dispatcher-cron` `s304` (never while the fleet is stopped); F2 owed (the first debated order on `s305`)
 **Version:** `0.137.01` → **`0.138.00`** (feat: the deliberator's evidence packet gains the meaning of every source-owned key it shows)
 **Effort:** M
 **Decisions:** [DL-342](../design-log.md) (nine decisions, each with what it ruled out) · [DL-250](../design-log.md) amendment 2 (no debate role gets the internet; terms are defined in the prompt) · [DL-186](../design-log.md) (the traps in the names) · work-queue 97 (c)
@@ -475,7 +475,7 @@ DLIB-OUT-11 added and proven by the focused suite and full pytest. DLIB-NEV-09 r
 
 ## Closeout — evidence
 
-**Status:** BUILT — full CI verified failing at the blocked audit, exit 2; no all-green claim.
+**Status:** BUILT 2026-12-08 (the builder's); MERGED 2026-12-09 by the planner, see the header and *Planner's verification* at the end. In the builder's run: full CI verified failing at the blocked audit, exit 2; no all-green claim.
 
 **Committed BUILT handback SHA:** `a84e4f995ab2755e9166006f0a785de1a69307ad` (the commit containing BUILT status, results and evidence; this follow-up records its SHA). Implementation and mutation checkpoint: `7bc252cafc753c4fefb67c81f6dea0a1ab77f606`.
 
@@ -1776,3 +1776,20 @@ Each break replaces the first text with the second in the file named, once (⏎ 
 | B11 | analyst key defined with no pin | `agents/deliberator/glossary_analyst.py` | `    "history_bars": "how many daily bars the analyst scored this ticker on.", ⏎` | `    "history_bars": "how many daily bars the analyst scored this ticker on.", ⏎     "history_days": "how many calendar days the bars span.", ⏎` | S2, P5 |
 | B12 | analyst relative_strength given the scanner's unit | `agents/deliberator/glossary_technical.py` | `relative-strength window, in percentage points (5 means it beat the ` | `relative-strength window, as a fraction (0.05 means it beat the ` | A6 |
 | B13 | owner order changed | `agents/deliberator/glossary.py` | `OWNERS = ("analyst", "scanner", "finnhub")` | `OWNERS = ("analyst", "finnhub", "scanner")` | V1 |
+
+---
+
+## Planner's verification — 2026-12-09
+
+Kit OneDrive `wq97c-2026-12-08/handback/`.
+
+- **Blobs:** each of the 17 Appendix B files on `a462ad43` equals the prototype's (`appendix_b_blobs.txt`); the branch changes the prototype's 28 files plus this spec and the sprint README, nothing else.
+- **Breaks:** `s305_breaks.py` against the builder's tests: 13 of 13 red, each on its named tests, the tree clean after (`breaks_vs_builder.txt`).
+- **The planner's tests in place:** the prototype's eleven test and support files in place of the builder's: the step-2 command 52 passed on the builder's code; the builder's files restored after (`planner_tests_in_place.txt`).
+- **`make ci`:** exit 0, all 16 steps; 5,665 passed, 9 skipped, 100.00 %; the dependency audit clean but the one accepted advisory; detect-secrets and the untracked scan passed (`planner_make_ci.txt`).
+- **Gate:** `make gate-ran` from `../ta-s305`: GATE PROVEN for `a462ad43ddd4fa56431144aa612387ffe800d443`; `main` held `8c30ddc0` (docs) above the branch's base, so it was merged into the branch and the merge proven too: GATE PROVEN for `25b762a5a14e272b5497723f1480d11e5c862655` (CI, CodeQL, Security Findings, attempt 1 each).
+- **CodeQL:** 151 open on the branch against S304's 147, read after the analyses had finished, the same on both SHAs: the four added are warning-level `py/implicit-string-concatenation-in-list` (alerts 323 to 326) where the builder split long expected strings on purpose, the class accepted for S303; 0 errors (`codeql_open_sprint305.txt`, now the baseline).
+- **`main`:** fast-forwarded `8c30ddc0` → `25b762a5`, tag `v0.138.00`; the main checkout's venv needed no change (`uv sync --inexact --locked --all-extras --dry-run`: no changes).
+- **F1:** kit `render_live.py` from the main checkout on merged `main`, read-only, no LLM call: MSFT (`pm-run-4d2e8db1c6db4b1f84a088780fd47086`) 14,383 → 25,503 characters, every stored line the same but the boundary line, the owner marks `analyst`, `finnhub`, `scanner`, the glossary at line 38 of 115 right before the score arithmetic, 74 keys, none without a meaning; EMR (`pm-run-cdc789377e744df0ad35d6a954257885`) 69 keys, none without a meaning. Both outputs equal the prototype's byte for byte. PASS (`f1_msft_25b762a5.txt`, `f1_emr_25b762a5.txt`).
+- **Deploy:** on the operator's word given in advance ([DL-342](../design-log.md) amendment 1), outside 22:30 to 23:40 UTC: 0 lines moved in `orchestration/packs/` since `s303`'s `3278513a`, and every `_B64` pack on the 18 targets decodes to the repo's file (the vocabulary, credential tests, LLM, grants, secret map and issuer map; the other 15 are the master's public key) (`deploy_packs_s305.txt`), so an image-only retag; images `s305` from `v0.138.00` (run 48067657773, 15 of 15); the 16 apps, `dispatcher-cron` and `status-cron` retagged 13:14 to 13:21 UTC, 18 of 18 `Succeeded`, every app `Running`, and each equal to the snapshot taken before it but for the image tag, KEDA rules included (`fleet_before_s305.json`, `fleet_after_s305.json`, `deploy_verify_s305.txt`); `DeployRecord` `deploy:2026-12-08T13:23:27.600646+00:00:s305:25b762a5…` (`deploy_record_s305.txt`). `s305` carries S304's dispatcher unchanged, so S304's F2 reads on the `s305` job.
+- **Not done:** F2 (the first debated order on `s305`: the stored packet's maps owner-marked, its glossary equal to `glossary_lines` of its own facts, no `no meaning recorded` line or each named as a new key, `prompt_recipe_hash` from merged `main`, the three `system_prompt_hash` unchanged, no order failed open, input tokens a call about +3,000 against the night before).

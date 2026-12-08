@@ -72,6 +72,7 @@ Only sprints that are not merged are listed here. A merged sprint's record is it
 | [sprint-302](sprint-302-the-fleet-sleeps-once-the-nights-run-is-done.md) | The fleet sleeps once the night's run is done, and is started again after its window (work-queue 131 (a), DL-338) | MERGED 2026-12-05 (`8dceb445`, GATE PROVEN, `0.136.00`), F1 PASS; DEPLOYED 2026-12-05 (the job on `s302`); **F2 VERIFIED FAILING** on `sched-2026-12-07` (ARM refused all 16 stops 415; the fix is S304) |
 | [sprint-303](sprint-303-the-debate-packet-states-the-book-the-batch-and-the-tickers-past-trades.md) | The debate packet states the book, the batch and the ticker's past trades (work-queue 98, DL-340) | MERGED 2026-12-07 (`3278513a`, GATE PROVEN, `0.137.00`), F1 PASS; DEPLOYED 2026-12-07 as `s303`; F2 PASS 2026-12-08 (MSFT, `sched-2026-12-07`) |
 | [sprint-304](sprint-304-the-fleets-stop-and-start-are-labelled-json.md) | The fleet's stop and start are labelled JSON, so Azure accepts them (work-queue 131 (a), DL-341) | MERGED 2026-12-08 (`a6afe7fa`, GATE PROVEN, `0.137.01`), F1 PASS; DEPLOYED 2026-12-08 (`dispatcher-cron` alone on `s304`); F2 owed 2026-12-08 22:50 UTC |
+| [sprint-305](sprint-305-the-debate-packet-states-what-every-source-owned-key-means.md) | The debate packet states what every source-owned key means (work-queue 97 (c), DL-342) | Nothing; Codex builds it in `../ta-s305` |
 
 ---
 

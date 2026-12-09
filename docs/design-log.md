@@ -157,6 +157,30 @@ build.
 - *Waiting for DHI:* S302's F2 needs the deploy before Monday 2026-12-07 22:00 UTC, and DHI's
   rebuild date is not ours to know.
 
+**Amendment 1, 2026-12-09 (planner, delegated): a third ID, CVE-2026-136270 (glibc), accepted on
+the same terms.** S306's merge push (`99fcfb3a`, run 48275350634) built the 15 images and failed
+15 of 15 at Trivy on one finding, the same in each: `libc6` `2.41-12+deb13u5+dhi1` in
+`dhi.io/python:3.13`, CVE-2026-136270, HIGH, fixed in `2.41-12+deb13u6` (Debian DSA-6693-1).
+S305's build on 2026-12-08 was green, and S306 moved Python packages only, so nothing it changed is
+in the finding. The bug: glibc does not strip `OUTPUT_CHARSET` from the environment of AT_SECURE
+programs (setuid, setgid or file-capability), so a local user who runs one with a crafted value
+may escalate.
+
+- *Measured* on the `latest` images that run pushed (GHCR, read-only): all 15 share their first
+  two layers, the base's (`c4d191e6…`, `174d2824…`; the second holds `libc.so.6` and its dpkg
+  record). Every layer of the analyst's image, read entry by entry (5,695 entries, the base
+  included), holds no setuid or setgid file and no `security.capability` attribute; its config
+  runs `python -m agents.analyst.entrypoint` as user `65532`; it has no `sh`, `bash`, `dash`,
+  `busybox`, `su` or `sudo`. Kit OneDrive `s306-2026-12-09/handback/setuid_scan_analyst_latest.txt`,
+  `trivy_libc6_99fcfb3a.txt`. *[measured: the base for all 15; the app layers for 1 of 15]*
+- *Decided:* the ID goes into `.trivyignore` with `exp:2026-12-19`, the pair's date, so one
+  recheck reads all three; with no AT_SECURE program in the image there is nothing to escalate
+  through. Delete the line once DHI ships glibc `deb13u6`. Every other HIGH/CRITICAL finding
+  still fails the build.
+- *Ruled out:* waiting for DHI. Nothing is due this time (S306's deploy waits on the operator's
+  word), but every image build on `main` would stay red until DHI rebuilds, on a date not ours
+  to know, so no deploy could follow any merge. The slim base and Alpine, for the reasons above.
+
 ## DL-338 - the fleet sleeps once the night's run is done: the dispatcher's fires stop its apps after the run's `Snapshot` and start them again from 23:30 UTC - status: MEASURED and DECIDED (planner, delegated, 2026-12-05); the operator's idea in DL-294 (*"wind the fleet down when the run completes"*), asked for as a spec 2026-12-05 (*"write the 131 (a) spec"*); specced as [S302](sprints/sprint-302-the-fleet-sleeps-once-the-nights-run-is-done.md); work-queue 131 (a)
 
 **Why.** DL-294 cut the wake window to one hour for its cost and ruled out winding the fleet down when the run completes only because it needs code: a stopped app ignores its next window ([DL-219](design-log-archive/INDEX.md)), so something must start it again. Work-queue 131 (a) is that code.

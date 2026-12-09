@@ -9,3 +9,10 @@
 # 2026-12-19, when the gate turns red again unless DHI has shipped 3.5.10: then delete these lines.
 CVE-2026-107494 exp:2026-12-19
 CVE-2026-124709 exp:2026-12-19
+
+# DL-339 amendment 1 (2026-12-09, owner: planner): glibc 2.41-12+deb13u5+dhi1 in
+# dhi.io/python:3.13 (libc6; fixed in 2.41-12+deb13u6, DSA-6693-1, not yet in DHI).
+# OUTPUT_CHARSET reaches AT_SECURE programs: a local escalation through a setuid, setgid
+# or file-capability program, and the images hold none (measured), run as 65532, no shell.
+# Scope: this ID only. Expires 2026-12-19 with the pair above: delete once DHI ships deb13u6.
+CVE-2026-136270 exp:2026-12-19

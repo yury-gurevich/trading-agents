@@ -3,7 +3,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-306-the-code-names-every-package-it-imports`
-**Status:** SPEC
+**Status:** BUILT
 **Version:** *next available PATCH at merge* (`0.138.00` → `0.138.01` today; Appendix B carries it)
 **Effort:** S
 **Decisions:** [DL-344](../design-log.md) (nine decisions, each with what it ruled out) · [DL-343](../design-log.md) (Dependabot's frozen dependency graph, unchanged by this sprint) · work-queue 148
@@ -211,14 +211,14 @@ breaks by them). `import scripts.declared_imports as di` style is yours; `ROOT` 
 
 ## Success factors
 
-- [ ] The branch's first commit is Dependabot's `uv.lock` alone (the planner's), and your red run is on it.
-- [ ] Appendix B's 4 files carry its blob ids.
-- [ ] The nine tests pass, and so do `tests/test_deliberation_guided.py` and `tests/test_guided_offline_scripts.py`.
-- [ ] 15 of 15 breaks of Appendix C red, each on its named test, each restored.
-- [ ] `python -m scripts.declared_imports` prints `every import is declared`, exit 0.
-- [ ] Design decisions recorded (DL-344, the planner's).
-- [ ] Law-cycle question answered No, with the reason.
-- [ ] Every touched module < 200 lines.
+- [x] The branch's first commit is Dependabot's `uv.lock` alone (the planner's), and your red run is on it.
+- [x] Appendix B's 4 files carry its blob ids.
+- [x] The nine tests pass, and so do `tests/test_deliberation_guided.py` and `tests/test_guided_offline_scripts.py`.
+- [x] 15 of 15 breaks of Appendix C red, each on its named test, each restored.
+- [x] `python -m scripts.declared_imports` prints `every import is declared`, exit 0.
+- [x] Design decisions recorded (DL-344, the planner's).
+- [x] Law-cycle question answered No, with the reason.
+- [x] Every touched module < 200 lines.
 - [ ] `make ci` exit 0, 100.00 % coverage.
 
 ---
@@ -390,21 +390,29 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| *(builder)* | | | | |
+| P1 | `test_the_repository_declares_every_import_it_makes` | `tests/test_declared_imports.py` | PASS (focused run, 25 total cases) | P1; tooling, no law clause |
+| P2 | `test_each_declaration_s306_adds_is_load_bearing` | `tests/test_declared_imports.py` | PASS (focused run, 25 total cases) | P2; tooling, no law clause |
+| U1 | `test_tables_are_read_by_canonical_name_and_skip_group_includes` | `tests/test_declared_imports.py` | PASS (focused run, 25 total cases) | U1; tooling, no law clause |
+| U2 | `test_an_import_maps_to_its_distribution` | `tests/test_declared_imports.py` | PASS (focused run, 25 total cases) | U2; tooling, no law clause |
+| U3 | `test_where_an_import_sits_decides_whether_ci_runs_it` | `tests/test_declared_imports.py` | PASS (focused run, 25 total cases) | U3; tooling, no law clause |
+| U4 | `test_findings_name_each_rule` | `tests/test_declared_imports.py` | PASS (focused run, 25 total cases) | U4; tooling, no law clause |
+| U5 | `test_local_stdlib_future_and_relative_imports_are_not_third_party` | `tests/test_declared_imports.py` | PASS (focused run, 25 total cases) | U5; tooling, no law clause |
+| U6 | `test_an_empty_file_list_is_an_error_not_a_pass` | `tests/test_declared_imports.py` | PASS (focused run, 25 total cases) | U6; tooling, no law clause |
+| U7 | `test_main_prints_and_exits_on_findings` | `tests/test_declared_imports.py` | PASS (focused run, 25 total cases) | U7; tooling, no law clause |
 
-**Tests added beyond the plan:** *(builder)*
+**Tests added beyond the plan:** None. Nine named tests, 25 parametrized cases (project and dev acceptance are separate U4 cases).
 
 ---
 
 ## Closeout — evidence
 
-**Status:** *(builder: BUILT)*
+**Status:** BUILT
 
-**Tree the proofs ran in (and `.env` present?):** *(builder)*
+**Tree the proofs ran in (and `.env` present?):** `C:/Users/yury_/Downloads/project/ta-s306`; branch `sprint-306-the-code-names-every-package-it-imports`; `Test-Path .env` prints `False`. Base `c2324a0f`; implementation/proof commit `3fa747c7c3f8213d1d69e3e62155c0ab971f8610` (all applicable hooks passed). No push or merge.
 
-**Result:** *(builder)*
+**Result:** Focused run 55 passed; checker exit 0; all four production blobs exact; 15/15 breaks red and restored. Full CI verified failing at the prohibited dependency audit (exit 2); steps 1-13 passed, including 5,690 tests and 100.00% coverage. Steps 15-16 passed separately after Make stopped.
 
-**Files changed:** *(builder)*
+**Files changed:** Exactly the four Appendix B files, `tests/test_declared_imports.py`, this spec and `docs/sprints/README.md`. Actual diff stat against `c2324a0f` is below.
 
 **Design decisions:** recorded as [`DL-344`](../design-log.md) by the planner.
 
@@ -499,21 +507,112 @@ fd2fa5f5f236f739d2649c310886433e18f4e3a6
 
 Order: pyproject.toml, uv.lock, guided golden, checker. Golden diff is only dspy_version 3.4.0 to 3.5.0.
 
-**Guards planted:** *(builder: the 15 breaks of Appendix C)*
+**Guards planted:** Appendix C, on committed implementation `3fa747c7`; each named test run alone with `uv run --no-sync pytest tests/test_declared_imports.py::<name> --no-cov -q -p no:cacheprovider`.
 
-**Module line counts:** *(builder)*
+```text
+B1: test_the_repository_declares_every_import_it_makes RED exit 1; restored by git checkout
+B2: test_the_repository_declares_every_import_it_makes RED exit 1; restored by git checkout
+B3: test_the_repository_declares_every_import_it_makes RED exit 1; restored by git checkout
+B4: test_the_repository_declares_every_import_it_makes RED exit 1; restored by git checkout
+B5: test_the_repository_declares_every_import_it_makes RED exit 1; restored by git checkout
+B6: test_the_repository_declares_every_import_it_makes RED exit 1, test_an_import_maps_to_its_distribution RED exit 1; restored by git checkout
+B7: test_each_declaration_s306_adds_is_load_bearing RED exit 1, test_findings_name_each_rule RED exit 1; restored by git checkout
+B8: test_where_an_import_sits_decides_whether_ci_runs_it RED exit 1, test_findings_name_each_rule RED exit 1; restored by git checkout
+B9: test_where_an_import_sits_decides_whether_ci_runs_it RED exit 1; restored by git checkout
+B10: test_the_repository_declares_every_import_it_makes RED exit 1; restored by git checkout
+B11: test_local_stdlib_future_and_relative_imports_are_not_third_party RED exit 1; restored by git checkout
+B12: test_an_empty_file_list_is_an_error_not_a_pass RED exit 1; restored by git checkout
+B13: test_the_repository_declares_every_import_it_makes RED exit 1, test_local_stdlib_future_and_relative_imports_are_not_third_party RED exit 1; restored by git checkout
+B14: test_tables_are_read_by_canonical_name_and_skip_group_includes RED exit 1; restored by git checkout
+B15: test_the_repository_declares_every_import_it_makes RED exit 1, test_findings_name_each_rule RED exit 1; restored by git checkout
+15/15 breaks red and restored
+```
 
-**`make ci`:** *(builder)*
+**Module line counts:** `tests/test_declared_imports.py`: 196; `scripts/declared_imports.py`: 171. Both below 200; test file formatted with `uv run --no-sync ruff format tests/test_declared_imports.py`; ruff check passed.
+
+**`make ci`:** `C:/Users/yury_/AppData/Local/Temp/codex-s306-20261209/make-ci.txt`, exit **2** (captured immediately in `make-ci.exit.txt`; no pipe). Full file inspected: no pytest failures or collection errors. Invoked with `PYTHON_DOTENV_DISABLED=1`, `UV_NO_SYNC=1`, `UV_OFFLINE=1`, `PYTHONUTF8=1` and the external proof guard on `PYTHONPATH`. `GIT_ALLOW_PROTOCOL=file` and npm offline mode also set.
+
+| Step | Verdict | Evidence |
+| --- | --- | --- |
+| 1 ruff | PASS, exit 0 | Silent; Make advanced to format |
+| 2 format | PASS, exit 0 | `1923 files already formatted` |
+| 3 mypy | PASS, exit 0 | `Success: no issues found in 1346 source files` |
+| 4 import-linter | PASS, exit 0 | `Contracts: 5 kept, 0 broken.` |
+| 5 module size | PASS, exit 0 | Warnings and frozen legacy ceilings only; Make advanced to headers |
+| 6 module header | PASS, exit 0 | Silent; Make advanced to law coverage |
+| 7 law coverage | PASS, exit 0 | Silent; Make advanced to PARAM sync |
+| 8 PARAM/settings sync | PASS, exit 0 | Existing envelope warnings; Make advanced to sprint status |
+| 9 sprint status | PASS, exit 0 | `docs_seen=312 SPEC=10 BUILT=1 MERGED=301 UNMAPPED=0 MISSING=0` |
+| 10 tracker size | PASS, exit 0 | `[OK] docs/laws/drift-register.md: 137,251 of 160,000 bytes (85 %)`; all trackers OK |
+| 11 Markdown links | PASS, exit 0 | Silent; Make advanced to version scheme |
+| 12 version scheme | PASS, exit 0 | Silent; Make advanced to pytest |
+| 13 pytest | PASS, exit 0 | 5,690 passed, 9 skipped; 100.00% coverage |
+| 14 dependency audit | **not done** | Guard blocked before script entry: network prohibited; recipe exit 86, Make exit 2 |
+| 15 detect-secrets | **not done within `make ci`**; standalone PASS, exit 0 | `Detect secrets...........................................................Passed` |
+| 16 untracked secrets | **not done within `make ci`**; standalone PASS, exit 0 | `detect-secrets (untracked): no untracked files to scan` |
+
+Actual gate totals and blocked-step lines:
+
+```text
+TOTAL                                                           23058      0   4926      0  100.00%
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+========= 5690 passed, 9 skipped, 2471 warnings in 549.38s (0:09:09) ==========
+uv run python scripts/check_dependency_audit.py
+S306 OFFLINE GUARD: dependency audit not done: network prohibited; blocked before script entry
+make: *** [Makefile:60: ci] Error 86
+```
+
+Steps 15-16 run separately after that stop, under the same environment:
+
+```text
+uv run pre-commit run detect-secrets --all-files
+Detect secrets...........................................................Passed
+DETECT_SECRETS_EXIT=0
+uv run python scripts/check_untracked_secrets.py
+detect-secrets (untracked): no untracked files to scan
+UNTRACKED_SECRETS_EXIT=0
+```
+
+Their logs are `detect-secrets.txt` and `untracked-secrets.txt` in the same external directory. Before the gate, harmless stand-ins named `check_dependency_audit.py` and `pip_audit.py`, invoked by Make with the real Makefile and an external probe target, both stopped before their sentinel bodies. Probe output:
+
+```text
+PROBE_AUDIT_EXIT=2
+S306 OFFLINE GUARD: dependency audit not done: network prohibited; blocked before script entry
+make: *** [C:/Users/yury_/AppData/Local/Temp/codex-s306-20261209/probe.mk:2: probe-audit] Error 86
+PROBE_MODULE_EXIT=2
+S306 OFFLINE GUARD: pip-audit not done: network prohibited; blocked before module entry
+make: *** [C:/Users/yury_/AppData/Local/Temp/codex-s306-20261209/probe.mk:4: probe-module] Error 86
+```
+
+This proves interception of the audit entry points under Make. The external guard also refuses non-loopback Python socket/DNS operations; it is not a claim of operating-system isolation for arbitrary executables. No live network command, push or remote proof was run.
+
+**Scope proof — `git diff --stat c2324a0f` (exactly seven permitted files):**
+
+```text
+ docs/sprints/README.md                                             |   2 +-
+ docs/sprints/sprint-306-the-code-names-every-package-it-imports.md | 236 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++--------
+ pyproject.toml                                                     |  10 ++-
+ scripts/declared_imports.py                                        | 171 +++++++++++++++++++++++++++++++++++++++++++++++
+ tests/fixtures/deliberation_guided_golden.json                     |   2 +-
+ tests/test_declared_imports.py                                     | 196 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ uv.lock                                                            |  12 +++-
+ 7 files changed, 597 insertions(+), 32 deletions(-)
+```
+
+All four Appendix B hashes were rechecked after the 15 restorations and match the printed blob proof above. `git show --stat c2324a0f` confirmed the base changes `uv.lock` alone. Final handback commit SHA is reported in the builder's chat reply; the committed implementation SHA is `3fa747c7c3f8213d1d69e3e62155c0ab971f8610`.
 
 **`make gate-ran`:** the planner's, after the push.
 
-**Not met / verified failing:** *(builder)*
+**Not met / verified failing:** Overall `make ci` verified failing (exit 2); dependency audit not done because network is prohibited. Steps 15-16 not done inside the stopped Make invocation, but both passed separately. Remote gate, push, merge, F1, F2, CodeQL comparison and deployment not done; planner follow-through.
 
 ---
 
 ## Return notes
 
-- *(builder)*
+- Restarted after planner amendment 1 on base `c2324a0f`, leaving the venv unchanged. No further law contradiction found. No law, image, existing test, tracker or design-log changes.
+- Nine tests produce 25 cases rather than the prototype's 24 because U4 checks project and dev acceptance separately; the focused run is therefore 55 passed rather than 54. No test names or intended checks changed.
+- Saved patch, logs, guard and mutation driver outside the worktree under `C:/Users/yury_/AppData/Local/Temp/codex-s306-20261209`. No `uv lock`, `uv sync`, golden regeneration or network command.
+- The first implementation commit attempt failed because trailing-whitespace removed spaces from the pasted red output; re-staged the spec and all applicable hooks passed on retry. Production blob hashes remained exact.
 
 ---
 

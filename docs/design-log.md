@@ -181,6 +181,22 @@ may escalate.
   word), but every image build on `main` would stay red until DHI rebuilds, on a date not ours
   to know, so no deploy could follow any merge. The slim base and Alpine, for the reasons above.
 
+**Amendment 2, 2026-12-09 (planner; the operator: *"CHORE is ok"*): a change to `.trivyignore`
+builds the images.** Amendment 1's merge push (`49892779`) built nothing: `build-images.yml` runs
+on a push to `main` only when a path it names changes, and it did not name `.trivyignore`, so the
+image check S306's F1 owed was dispatched by hand (run 48287666237, 15 of 15). The file decides
+every image's scan, and the recheck due by 2026-12-19 deletes lines from it, a change that proves
+nothing unless the images are scanned again. The filter now names it, and
+`tests/test_served_agent_images.py` fails if it stops naming it. The dashboard's deploy currency
+reads the same list (`surfaces/dashboard/image_paths.py`, pinned to the workflow by a test), so
+`.trivyignore` joins it as a file that builds but never runs in an image (no Dockerfile copies
+it): editing it never calls the fleet behind. The workflow file itself counts as runtime, as
+before, so this chore's own merge reads as a runtime change until the next deploy.
+
+- *Ruled out:* dispatching by hand after each change (it depends on someone remembering, and
+  this time it was caught only because a wait for a run that never came timed out); building on
+  every push to `main` (a docs commit would rebuild and push all 15 images).
+
 ## DL-338 - the fleet sleeps once the night's run is done: the dispatcher's fires stop its apps after the run's `Snapshot` and start them again from 23:30 UTC - status: MEASURED and DECIDED (planner, delegated, 2026-12-05); the operator's idea in DL-294 (*"wind the fleet down when the run completes"*), asked for as a spec 2026-12-05 (*"write the 131 (a) spec"*); specced as [S302](sprints/sprint-302-the-fleet-sleeps-once-the-nights-run-is-done.md); work-queue 131 (a)
 
 **Why.** DL-294 cut the wake window to one hour for its cost and ruled out winding the fleet down when the run completes only because it needs code: a stopped app ignores its next window ([DL-219](design-log-archive/INDEX.md)), so something must start it again. Work-queue 131 (a) is that code.

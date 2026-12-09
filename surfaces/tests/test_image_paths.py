@@ -32,6 +32,7 @@ _IMAGE_CODE_ROOTS = ("kernel", "contracts", "agents", "orchestration")
         ("scripts/dispatch_scheduled_run.py", True, True),
         ("uv.lock", True, True),
         (".github/workflows/build-images.yml", True, True),
+        (".trivyignore", True, False),
         ("kernel/tests.py", True, True),
         ("agents/analyst/laws/laws.md", True, False),
         ("agents/analyst/tests/test_rules.py", True, False),

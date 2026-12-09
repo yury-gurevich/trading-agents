@@ -19,8 +19,11 @@ IMAGE_BUILD_PATHS = (
     "scripts/universe_sp100.txt",
     "pyproject.toml",
     "uv.lock",
+    ".trivyignore",
     ".github/workflows/build-images.yml",
 )
+# Rebuilds every image to re-run its scan (DL-339 amendment 2), never copied into one.
+SCAN_ONLY_FILES = frozenset({".trivyignore"})
 # Rebuilt on every version bump, yet the label alone changes nothing that runs.
 VERSIONED_FILES = frozenset({"pyproject.toml", "uv.lock"})
 _PROJECT_NAME_LINE = 'name = "trading-agents"'
@@ -41,8 +44,13 @@ def runs_in_image(path: str) -> bool:
 
     Markdown and test code are copied into images but never run there; a test
     pins that no image code names a markdown file, which keeps this rule true.
+    The scan's accepted findings only decide whether a build passes.
     """
-    inert = path.endswith(".md") or "tests" in path.split("/")[:-1]
+    inert = (
+        path.endswith(".md")
+        or "tests" in path.split("/")[:-1]
+        or path in SCAN_ONLY_FILES
+    )
     return builds_image(path) and not inert
 
 

@@ -62,6 +62,21 @@ def test_every_agent_dockerfile_is_in_the_build_matrix() -> None:
     assert not missing, f"agent Dockerfiles absent from the build matrix: {missing}"
 
 
+def test_a_change_to_the_accepted_findings_rebuilds_the_images() -> None:
+    """DL-339 amendment 2: a push that changes `.trivyignore` builds the images.
+
+    The file decides every image's scan. The glibc acceptance's merge push
+    (`49892779`) built nothing: the path filter did not name `.trivyignore`, and
+    its image check was dispatched by hand. Deleting a line on the recheck must
+    re-measure the images, or the deletion proves nothing until someone remembers.
+    """
+    workflow = Path(".github/workflows/build-images.yml").read_text(encoding="utf-8")
+    on_push = workflow.split("\non:\n", 1)[1].split("workflow_dispatch:", 1)[0]
+
+    assert "trivyignores: .trivyignore" in workflow
+    assert '      - ".trivyignore"\n' in on_push
+
+
 def test_every_agent_image_follows_the_s130_hardened_pattern() -> None:
     """R005/S130: every agent image is two-stage DHI with no runtime uv or shell.
 

@@ -17,6 +17,7 @@ on:
       - "scripts/universe_sp100.txt"
       - "pyproject.toml"
       - "uv.lock"
+      - ".trivyignore"
       - ".github/workflows/build-images.yml"
   workflow_dispatch:
     inputs:

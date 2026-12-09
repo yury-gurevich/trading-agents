@@ -3161,17 +3161,19 @@ wheels = [
 
 [[package]]
 name = "trading-agents"
-version = "0.138.0"
+version = "0.138.1"
 source = { virtual = "." }
 dependencies = [
     { name = "cryptography" },
     { name = "msgpack" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
+    { name = "python-dotenv" },
 ]
 
 [package.optional-dependencies]
 azure = [
+    { name = "azure-core" },
     { name = "azure-identity" },
     { name = "azure-keyvault-secrets" },
     { name = "azure-servicebus" },
@@ -3212,11 +3214,13 @@ dev = [
     { name = "celery" },
     { name = "detect-secrets" },
     { name = "dspy" },
+    { name = "httpx" },
     { name = "import-linter" },
     { name = "mcp" },
     { name = "mutmut" },
     { name = "mypy" },
     { name = "numpy" },
+    { name = "openai" },
     { name = "pip-audit" },
     { name = "pre-commit" },
     { name = "prometheus-client" },
@@ -3224,6 +3228,7 @@ dev = [
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "pytest-cov" },
+    { name = "requests" },
     { name = "ruff" },
 ]
 
@@ -3233,6 +3238,7 @@ requires-dist = [
     { name = "anthropic", marker = "extra == 'llm'", specifier = ">=0.120.2" },
     { name = "arch", marker = "extra == 'barrier'", specifier = ">=8.0.0" },
     { name = "arch", marker = "extra == 'forecaster'", specifier = ">=8.0.0" },
+    { name = "azure-core", marker = "extra == 'azure'", specifier = ">=1.41.0" },
     { name = "azure-identity", marker = "extra == 'azure'", specifier = ">=1.16" },
     { name = "azure-keyvault-secrets", marker = "extra == 'azure'", specifier = ">=4.8" },
     { name = "azure-servicebus", marker = "extra == 'azure'", specifier = ">=7.12" },
@@ -3247,6 +3253,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], marker = "extra == 'runtime'", specifier = ">=3.3.4" },
     { name = "pydantic", specifier = ">=2.7" },
     { name = "pydantic-settings", specifier = ">=2.14.2" },
+    { name = "python-dotenv", specifier = ">=1.2.2" },
     { name = "redis", marker = "extra == 'runtime'", specifier = ">=8.0.1" },
     { name = "torch", marker = "extra == 'forecaster'", specifier = ">=2.13.0", index = "https://download.pytorch.org/whl/cpu" },
     { name = "transformers", marker = "extra == 'forecaster'", specifier = ">=5.14.1" },
@@ -3259,11 +3266,13 @@ dev = [
     { name = "celery", specifier = ">=5.4" },
     { name = "detect-secrets", specifier = ">=1.5" },
     { name = "dspy", specifier = ">=3.4.0" },
+    { name = "httpx", specifier = ">=0.28.1" },
     { name = "import-linter", specifier = ">=2.13" },
     { name = "mcp", specifier = ">=2.0.0" },
     { name = "mutmut", specifier = ">=3.6.0" },
     { name = "mypy", specifier = ">=2.3.0" },
     { name = "numpy", specifier = ">=2.4" },
+    { name = "openai", specifier = ">=2.49.0" },
     { name = "pip-audit", specifier = ">=2.10.1" },
     { name = "pre-commit", specifier = ">=4.6.1" },
     { name = "prometheus-client", specifier = ">=0.26.0" },
@@ -3271,6 +3280,7 @@ dev = [
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-asyncio", specifier = ">=0.23" },
     { name = "pytest-cov", specifier = ">=5" },
+    { name = "requests", specifier = ">=2.34.2" },
     { name = "ruff", specifier = ">=0.16.0" },
 ]
 

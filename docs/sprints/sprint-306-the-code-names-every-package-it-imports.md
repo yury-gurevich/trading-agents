@@ -372,15 +372,17 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| *(builder)* | | | |
+| `pyproject.toml`, `uv.lock` | deliberator `laws.md`; `test-plan.md` OUT-06 / DEP-03 rows; `agents/deliberator/Dockerfile`; `tests/test_dspy_images.py` | No exclusion clause: image configuration and S254 tests; `DLIB-DEP-03` remains gray | Amendment 1 resolves the earlier stop; preserve image and tests unchanged |
+| guided golden | same laws and test plan; `docs/laws/conventions.md`; `docs/laws/drift-register.md` | `DLIB-OUT-06`, conventions 3 / 7 | Apply only Appendix B; verify all other golden bytes unchanged |
+| checker and nine tests | conventions and drift register; DL-344 including amendment 1 | Tooling: P1/P2/U1-U7, module header and size | No new agent guarantee; literal scope assertion and non-vacuous findings |
 
-**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** *(builder)*
+**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** No. No contracts change, no agent guarantee, no law file changes. Checker is tooling; image exclusions and prompt text stay unchanged. Reading recorded before code on base `c2324a0f`, branch `sprint-306-the-code-names-every-package-it-imports`, clean tree and no `.env`; local `origin/main` is the amended planner base `54e3448a`.
 
-**Contradictions found between a law and this spec:** *(builder)*
+**Contradictions found between a law and this spec:** None after DL-344 amendment 1. Earlier attribution of exclusions to `DLIB-DEP-03` was corrected by the planner before this restarted build.
 
-**Laws found silent where a decision was needed:** *(builder)*
+**Laws found silent where a decision was needed:** None newly requiring a decision. Image exclusions are configuration, expressly outside the locked clauses; DL-344 D8 and amendment 1 settle their preservation.
 
-**Clauses that were ⬜ and are now proven:** *(builder)*
+**Clauses that were ⬜ and are now proven:** None; `DLIB-DEP-03` remains gray. Existing golden tests retain `DLIB-OUT-06` proof.
 
 ---
 
@@ -409,14 +411,93 @@ An incomplete handback is returned, not repaired (DL-48).
 **Proof — the red run first:**
 
 ```text
-(builder)
+Base c2324a0f; PYTHON_DOTENV_DISABLED=1; exit 1.
+C:\Users\yury_\Downloads\project\ta-s306\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+F.........................F...                                           [100%]
+=================================== ERRORS ====================================
+_______________ ERROR collecting tests/test_declared_imports.py _______________
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s306\tests\test_declared_imports.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_declared_imports.py:13: in <module>
+    import scripts.declared_imports as di
+E   ModuleNotFoundError: No module named 'scripts.declared_imports'
+================================== FAILURES ===================================
+________ test_the_golden_was_written_by_dspy_and_covers_the_spec_table ________
+tests\test_deliberation_guided.py:50: in test_the_golden_was_written_by_dspy_and_covers_the_spec_table
+    assert GOLDEN["dspy_version"] == dspy.__version__
+E   AssertionError: assert '3.4.0' == '3.5.0'
+E
+E     - 3.5.0
+E     ?   ^
+E     + 3.4.0
+E     ?   ^
+______________ test_the_golden_writer_produces_the_goldens_shape ______________
+tests\test_guided_offline_scripts.py:57: in test_the_golden_writer_produces_the_goldens_shape
+    assert json.loads(path.read_text("utf-8")) == build_golden() == GOLDEN
+E   AssertionError: assert {'generator':...## ]]\n', ...} == {'generator':...## ]]\n', ...}
+E
+E     Omitting 7 identical items, use -vv to show
+E     Differing items:
+E     {'dspy_version': '3.5.0'} != {'dspy_version': '3.4.0'}
+E     Use -v to get more diff
+============================== warnings summary ===============================
+.venv\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\yury_\Downloads\project\ta-s306\.venv\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR tests/test_declared_imports.py
+FAILED tests/test_deliberation_guided.py::test_the_golden_was_written_by_dspy_and_covers_the_spec_table
+FAILED tests/test_guided_offline_scripts.py::test_the_golden_writer_produces_the_goldens_shape
+2 failed, 28 passed, 1 warning, 1 error in 9.89s
 ```
 
 **Proof — the green run:**
 
 ```text
-(builder)
+Focused command from Handover step 2; exit 0.
+C:\Users\yury_\Downloads\project\ta-s306\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+.......................................................                  [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\yury_\Downloads\project\ta-s306\.venv\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+55 passed, 1 warning in 43.96s
+
+uv run --no-sync python -m scripts.declared_imports
+every import is declared
+CHECKER_EXIT=0
 ```
+
+**Appendix B blob proof after clean git apply:**
+
+```text
+2b99c1bf2589d9bd80b093c0f3c4ee38ae79f79a
+52323e5dfb608c91770ced5a6ffb661a5ee8a110
+981489ab1039d6c0f5504ad145260941b8cc46e7
+fd2fa5f5f236f739d2649c310886433e18f4e3a6
+```
+
+Order: pyproject.toml, uv.lock, guided golden, checker. Golden diff is only dspy_version 3.4.0 to 3.5.0.
 
 **Guards planted:** *(builder: the 15 breaks of Appendix C)*
 

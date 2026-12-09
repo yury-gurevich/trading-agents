@@ -20,7 +20,7 @@
 
 | Location | What lives there | How to treat it |
 | --- | --- | --- |
-| `agents/deliberator/laws/laws.md` | The deliberator's **locked constitution** | **LOCKED. Read-only.** `DLIB-DEP-03` (the optimizer in one image, `diskcache` and `litellm` excluded by name) and `DLIB-OUT-06` (the guided turn's text is DSPy's) are the clauses this sprint leans on; it changes neither |
+| `agents/deliberator/laws/laws.md` | The deliberator's **locked constitution** | **LOCKED. Read-only.** `DLIB-OUT-06` (each turn records its reasoning exactly as written; its test-plan row proves that with the golden tests) is the clause this sprint leans on; it changes nothing. `DLIB-DEP-03` is `DEP-LLM` for external model calls and fail-open behaviour: it does not hold the image's exclusions |
 | `agents/deliberator/laws/test-plan.md` | Proven (🟩) vs unproven (⬜) per clause | Read the two rows above |
 | `docs/laws/*.md` | Conventions, ledger, INDEX, drift register | `drift-register.md` is the one file you may append to |
 
@@ -45,16 +45,23 @@ Binding sections here: **`DEP`**, **`OUT`**.
 > make?**
 
 **No.** No `contracts/` file changes and no agent gains a guarantee. The deliberator's image keeps
-its exclusions (`DLIB-DEP-03`, DL-344 D8) and its prompt text stays DSPy's, byte for byte
-(`DLIB-OUT-06`, proven by the existing golden tests once the golden names DSPy 3.5). The new
-checker is tooling. No law file changes.
+its exclusions (DL-344 D8): `agents/deliberator/Dockerfile` holds them and S254's
+`tests/test_dspy_images.py` and `tests/dspy_boundary_probe.py` prove them. No locked clause states
+them: `DLIB-DEP-03` reads *"`DEP-LLM` for external model calls and fail-open behaviour"*, its
+test-plan row gray; `tests/test_dspy_images.py`'s docstring citing it is older than this sprint
+and stays as it is. The prompt text stays DSPy's, byte for byte (`DLIB-OUT-06`, whose test-plan
+row names the golden tests, green once the golden names DSPy 3.5). The new checker is tooling.
+No law file changes.
+
+*Corrected 2026-12-09 19:45 AEDT, when Codex stopped at the law gate: the first version gave the
+image's exclusions to `DLIB-DEP-03` (DL-344, amendment 1).*
 
 ### Element → law map
 
 | Element you will touch | Law file(s) to read first | Why it binds |
 | --- | --- | --- |
-| `pyproject.toml`, `uv.lock` (Appendix B) | deliberator `laws.md` + `test-plan.md` | `DLIB-DEP-03`: the deliberator image installs the `optimizer` extra and excludes `diskcache` and `litellm` by name |
-| `tests/fixtures/deliberation_guided_golden.json` (Appendix B) | the same; `docs/laws/conventions.md` | `DLIB-OUT-06`: the golden is written by its writer, never by hand |
+| `pyproject.toml`, `uv.lock` (Appendix B) | `agents/deliberator/Dockerfile`, `tests/test_dspy_images.py` (no locked clause) | the deliberator image installs the `optimizer` extra and excludes `diskcache` and `litellm` by name (S254); Appendix B changes neither |
+| `tests/fixtures/deliberation_guided_golden.json` (Appendix B) | the same; `docs/laws/conventions.md` | `DLIB-OUT-06`: its test-plan row's golden tests prove the turn's text is DSPy's; the golden is its writer's output (`scripts/render_guided_turn_golden.py`), never edited by hand |
 | `scripts/declared_imports.py` (Appendix B) | `docs/laws/conventions.md` | tooling; module header, size |
 | `tests/test_declared_imports.py` (yours) | `docs/laws/conventions.md` | tooling tests; IDs in docstrings |
 
@@ -285,7 +292,8 @@ The branch's first commit (the planner's) is Dependabot's uv.lock alone. Your ve
 the planner to Appendix B's lock and is ahead of that commit on purpose (Traps).
 
 In order:
-1. Read agents/deliberator/laws/laws.md and test-plan.md (DLIB-DEP-03, DLIB-OUT-06),
+1. Read agents/deliberator/laws/laws.md and test-plan.md (DLIB-OUT-06; the image's
+   exclusions are no clause's: agents/deliberator/Dockerfile and tests/test_dspy_images.py),
    docs/laws/conventions.md and docs/laws/drift-register.md, and DL-344 in docs/design-log.md.
    Fill the Law reading record in the spec BEFORE any change. The law-cycle answer: No; no
    contracts change, no agent guarantee, no law file changes.

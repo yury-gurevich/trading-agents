@@ -73,6 +73,7 @@ Only sprints that are not merged are listed here. A merged sprint's record is it
 | [sprint-303](sprint-303-the-debate-packet-states-the-book-the-batch-and-the-tickers-past-trades.md) | The debate packet states the book, the batch and the ticker's past trades (work-queue 98, DL-340) | MERGED 2026-12-07 (`3278513a`, GATE PROVEN, `0.137.00`), F1 PASS; DEPLOYED 2026-12-07 as `s303`; F2 PASS 2026-12-08 (MSFT, `sched-2026-12-07`) |
 | [sprint-304](sprint-304-the-fleets-stop-and-start-are-labelled-json.md) | The fleet's stop and start are labelled JSON, so Azure accepts them (work-queue 131 (a), DL-341) | MERGED 2026-12-08 (`a6afe7fa`, GATE PROVEN, `0.137.01`), F1 PASS; DEPLOYED 2026-12-08 (`dispatcher-cron` alone on `s304`); F2 owed 2026-12-08 22:50 UTC |
 | [sprint-305](sprint-305-the-debate-packet-states-what-every-source-owned-key-means.md) | The debate packet states what every source-owned key means (work-queue 97 (c), DL-342) | MERGED 2026-12-09 (`25b762a5`, GATE PROVEN, `0.138.00`), F1 PASS; DEPLOYED 2026-12-09 (the whole fleet on `s305`); F2 owed (the first debated order on `s305`) |
+| [sprint-306](sprint-306-the-code-names-every-package-it-imports.md) | The code names every package it imports, so DSPy 3.5 lands (work-queue 148, DL-344) | SPEC 2026-12-09, for Codex (`0.138.01`) |
 
 ---
 

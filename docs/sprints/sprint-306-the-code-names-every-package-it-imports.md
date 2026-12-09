@@ -3,8 +3,8 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-306-the-code-names-every-package-it-imports`
-**Status:** BUILT
-**Version:** *next available PATCH at merge* (`0.138.00` → `0.138.01` today; Appendix B carries it)
+**Status:** MERGED 2026-12-09 — `0.138.01`, fast-forwarded to `99fcfb3a` (GATE PROVEN), tag `v0.138.01`; built by Codex (`3fa747c7`, closeout `99fcfb3a`), 15 / 15 breaks red against its tests; the planner's tests 54 passed in place of the builder's; 4 of 4 Appendix B blobs as the spec names them; the planner's `make ci` exit 0, all 16 steps (5,690 passed, 100.00 %, audit clean: the builder's sandbox had blocked it); CodeQL 151 against 151, 0 errors; Dependabot closed #97 itself; F1 PASS ((a) every import declared on merged `main`; (b) the deliberator image's own `uv 0.4.29` sync and S254's boundary probe; (c) 15 of 15 on `49892779`: the merge's own build failed every image's scan on the DHI base's glibc, CVE-2026-136270, accepted until 2026-12-19 by `chore-trivy-libc6-output-charset`, [DL-339](../design-log.md) amendment 1); DEPLOYED 2026-12-09 on the operator's word: images `s306` from `main` at `49892779` (run 48288083388, 15 of 15); the 16 apps and both jobs retagged 22:08 to 22:15 AEDT (11:08 to 11:15 UTC), 18 of 18 `Succeeded` and equal to the snapshot taken before it but for the tag; `DeployRecord` written; rollback `s305`; F2 owed (the first `sched-` run on `s306` and its first debated order)
+**Version:** `0.138.00` → **`0.138.01`** (fix: the code names every package it imports, so DSPy 3.5 lands)
 **Effort:** S
 **Decisions:** [DL-344](../design-log.md) (nine decisions, each with what it ruled out) · [DL-343](../design-log.md) (Dependabot's frozen dependency graph, unchanged by this sprint) · work-queue 148
 
@@ -406,7 +406,7 @@ An incomplete handback is returned, not repaired (DL-48).
 
 ## Closeout — evidence
 
-**Status:** BUILT
+**Status:** BUILT 2026-12-09 (the builder's); MERGED 2026-12-09 by the planner, see the header and *Planner's verification* at the end. In the builder's run: full CI verified failing at the blocked audit, exit 2; no all-green claim.
 
 **Tree the proofs ran in (and `.env` present?):** `C:/Users/yury_/Downloads/project/ta-s306`; branch `sprint-306-the-code-names-every-package-it-imports`; `Test-Path .env` prints `False`. Base `c2324a0f`; implementation/proof commit `3fa747c7c3f8213d1d69e3e62155c0ab971f8610` (all applicable hooks passed). No push or merge.
 
@@ -1012,3 +1012,18 @@ Plant each on the tree after Appendix B, one at a time; `\n` is a line break. Ea
 | B13 stdlib read as third-party | `scripts/declared_imports.py` | `if top in sys.stdlib_module_names or top in local` | `if top in local` | `test_the_repository_declares_every_import_it_makes`<br>`test_local_stdlib_future_and_relative_imports_are_not_third_party` |
 | B14 names not lower-cased | `scripts/declared_imports.py` | `return re.sub(r"[-_.]+", "-", name).lower()` | `return re.sub(r"[-_.]+", "-", name)` | `test_tables_are_read_by_canonical_name_and_skip_group_includes` |
 | B15 an extra-only import inside a def flagged | `scripts/declared_imports.py` | `if in_ci and not where & CI_TABLES:` | `if not where & CI_TABLES:` | `test_the_repository_declares_every_import_it_makes`<br>`test_findings_name_each_rule` |
+
+## Planner's verification — 2026-12-09
+
+Kit OneDrive `s306-2026-12-09/handback/`.
+
+- **Blobs:** each of the 4 Appendix B files on `3fa747c7` has the blob Appendix B names; the branch changes those four, `tests/test_declared_imports.py`, this spec and the sprint README, nothing else.
+- **Breaks:** the kit's `s306_breaks.py` against the builder's tests: 15 of 15 red, each on its named tests, the tree clean after (`breaks_vs_builder.txt`).
+- **The planner's tests in place:** the prototype's `tests/test_declared_imports.py` in place of the builder's: the step-2 command 54 passed on the builder's code; the builder's file restored after.
+- **`make ci`:** exit 0, all 16 steps; 5,690 passed, 9 skipped, 100.00 %; the dependency audit clean but the one accepted advisory (`PYSEC-2026-2447`, diskcache); detect-secrets and the untracked scan passed (`planner_make_ci.txt`).
+- **Gate:** `make gate-ran` from `../ta-s306`: GATE PROVEN for `99fcfb3a5b131c2f56b819e8c09238d048c903ef`.
+- **CodeQL:** 151 open on the branch against S305's 151, read after the analyses had finished: the same alerts by number and by rule and path; 0 errors (`codeql_open_sprint306.txt`, now the baseline).
+- **`main`:** fast-forwarded `54e3448a` → `99fcfb3a`, tag `v0.138.01`; the main checkout's venv synced (`uv sync --inexact --locked --all-extras`), DSPy 3.5 in it. Dependabot closed #97 itself at 09:56 UTC (20:56 AEDT) once `main` held its updates; its 30 filelock alerts stay open ([DL-343](../design-log.md): the graph is still frozen).
+- **F1:** (a) `scripts.declared_imports` on merged `main` in the main checkout's venv: `every import is declared`, exit 0. (b) The deliberator image's own sync, `uv 0.4.29` with its Dockerfile's flags, into a scratch venv, then S254's boundary probe there: `served 2; client calls 2; ledger rows 2; own engines 2; cache files 0; history 0; sockets refused`, exit 0, no `diskcache` or `litellm` installed (`f1_ab_99fcfb3a.txt`, `f1b_deliberator_sync_uv0429.txt`). (c) The image build on the merge, run 48275350634 on `99fcfb3a`: VERIFIED FAILING, 15 of 15 at Trivy, every image on one finding outside this sprint, CVE-2026-136270, glibc `2.41-12+deb13u5+dhi1` in `dhi.io/python:3.13` (`trivy_libc6_99fcfb3a.txt`). It escalates only through a setuid, setgid or file-capability program; the 15 images share the base layers, and the analyst image's 5,695 entries hold none of those; the images run as 65532 with no shell (`setuid_scan_analyst_latest.txt`, by `scan_setuid.py`). `chore-trivy-libc6-output-charset` accepted that one ID until 2026-12-19, with the OpenSSL pair ([DL-339](../design-log.md) amendment 1; `49892779`, GATE PROVEN, `main` fast-forwarded). `build-images.yml`'s path filter does not read `.trivyignore`, so that push built nothing; dispatched on `main` at `49892779` (run 48287666237, tagged with the SHA only): 15 of 15, each build, scan and entrypoint smoke `success`. PASS.
+- **Deploy:** on the operator's word, outside 22:30 to 23:40 UTC: 0 lines moved in `orchestration/packs/` since `s305`'s `25b762a5`, and every `_B64` pack on the 18 targets decodes to the same repo file as at `s305` (the other 15 are the master's public key) (`deploy_packs_s306.txt`), so an image-only retag. Images `s306` from `main` at `49892779`, not from `v0.138.01`, whose `.trivyignore` lacks the glibc line; `49892779` is `v0.138.01` plus that line and the design log (run 48288083388, 15 of 15). The 16 apps, `dispatcher-cron` and `status-cron` retagged 11:08 to 11:15 UTC, 18 of 18 `Succeeded`, every app `Running`, each equal to the snapshot taken before it but for the image tag, KEDA rules included (`fleet_before_s306.json`, `fleet_after_s306.json`, `deploy_verify_s306.txt`, by `fleet_snap.py` and `fleet_verify.py`); `DeployRecord` `deploy:2026-12-09T11:16:10.312947+00:00:s306:49892779…` (`deploy_record_s306.txt`).
+- **Not done:** F2 (the first `sched-` run on `s306` ACCEPTANCE PASS; its first debated order 0 failed open, the three `system_prompt_hash` unchanged, `prompt_recipe_hash` equal to merged `main`'s).

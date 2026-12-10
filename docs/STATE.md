@@ -1,6 +1,6 @@
 # Project State
 
-**Last updated:** 2026-12-10 11:05 AEDT · **Version:** **0.138.01 on `main`** (tag `v0.138.01` is `99fcfb3a`; `main` is `626cbef4`, which adds two chores: the glibc acceptance and the image build on a `.trivyignore` change) · **`sched-2026-12-09`, the first run on `s306a`, read ACCEPTANCE PASS, and the fleet slept and woke 16 of 16 on both nights since S304: [S304](sprints/sprint-304-the-fleets-stop-and-start-are-labelled-json.md)'s F2 passed and work-queue 131 closed. The PM approved 0 of 44, so S306's, S305's and S291's debated-order reads wait for a debated order.**
+**Last updated:** 2026-12-10 14:45 AEDT · **Version:** **0.138.01 on `main`** (tag `v0.138.01` is `99fcfb3a`; `main` is `626cbef4`, which adds two chores: the glibc acceptance and the image build on a `.trivyignore` change) · **`sched-2026-12-09`, the first run on `s306a`, read ACCEPTANCE PASS, and the fleet slept and woke 16 of 16 on both nights since S304: [S304](sprints/sprint-304-the-fleets-stop-and-start-are-labelled-json.md)'s F2 passed and work-queue 131 closed. The PM approved 0 of 44, so S306's, S305's and S291's debated-order reads wait for a debated order.**
 
 **How to read.** *Now* = active · *Next* = queued · *Recent* = last few shipped (older detail lives in
 each `docs/sprints/sprint-NN-*.md` + [`state-archive/`](state-archive/INDEX.md) `STATE-01…25.md` + git). **LAW-02:** an item is "shipped" only when
@@ -34,6 +34,14 @@ Layer-2 choreography 🟩 on a distributed run (S102).
 
 ### Standing conditions — live, each with what lifts it
 
+- **The fleet's OpenAI account has no credit** (measured 2026-12-10 about 13:00 AEDT: HTTP 429
+  `credit_balance_exhausted` on EXP-042's calls with the fleet's key); the operator tops up no
+  earlier than 2026-12-20. Until then the master's activation probe refuses `openai/gpt-5.5` and
+  hands the three deliberator roles the declared fallback `anthropic/claude-opus-5/max`
+  ([DL-289](design-log.md)), which passed its probe at the 2026-12-10 10:31 AEDT activation. So
+  every debate until the top-up runs on Claude: S305's, S306's and S291's F2 reads name the vendor
+  each debated order ran on. The dashboard's operator explain is on OpenAI with no fallback. Lifts:
+  the top-up, and an activation that chooses `openai/gpt-5.5` again.
 - **The fleet is on `s306a`** = `0.138.01` plus two chores (`626cbef4`), an image-only retag of the
   16 apps and both jobs (`dispatcher-cron`, `status-cron`) 2026-12-09 23:15 to 23:22 AEDT (12:15 to
   12:22 UTC) on the operator's word (`DeployRecord` written); all 18 read back equal to the snapshot

@@ -12,6 +12,28 @@ and is marked CLOSED here.
 
 **Older entries are in [design-log-archive/](design-log-archive/INDEX.md)** (tracker trim, [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM): this file keeps the newest forty entries and every older entry that the work queue or STATE links.
 
+## DL-346 - three orjson advisories have no fixed release; DSPy imports orjson, so the deliberator image carries it, but no served turn calls it; accepted, held by a test that makes orjson fail under all 132 recorded turns - status: MEASURED and DECIDED (planner, delegated, 2026-12-11); the operator, 2026-12-11: *"yes, fixes come first"*; `chore-orjson-unreached`
+
+**Why.** `main`'s CI went red at the dependency audit on `90f7ecc7`, a docs commit (run 48681412298): `orjson 3.11.9: PYSEC-2026-4403 / 4405 / 4406 is not accepted (fix versions: none)`. The advisories were published 2026-12-08 and 2026-12-10, after `cf74c04a`'s green run, so any commit would have failed.
+
+**Measured, 2026-12-11.**
+
+- *The advisories* (OSV; Trail of Bits, *"Unpatched critical vulnerabilities in orjson"*, 2026-12-10): PYSEC-2026-4403 (CVE-2026-111182), `orjson.loads()` reuses a cached object key on a 64-bit hash collision, so a crafted key can take another field's value; PYSEC-2026-4405 (CVE-2026-111189), `orjson.loads()` reads a released `memoryview`; PYSEC-2026-4406 (CVE-2026-120506), `orjson.dumps()` can write past its buffer when closing nested arrays. **Every release is affected**: the latest, 3.13.0 (2026-10-07), is each one's `last_affected`. No upgrade fixes them.
+- *Who brings it.* `uv tree --invert --package orjson`: only `dspy` 3.5.0, through the `optimizer` extra and the dev group. Of the 15 Dockerfiles, one installs `optimizer`: the deliberator's. No first-party module imports orjson (AST scan of `kernel contracts agents orchestration surfaces scripts`).
+- *It cannot be excluded like diskcache.* `dspy/primitives/base_module.py` imports orjson at module level, so `import dspy` needs it. DSPy calls it in `clients/cache.py` (the cache key, `orjson.dumps`), `primitives/base_module.py` (`save`, `load`), `predict/refine.py`, `teleprompt/simba_utils.py`, `streaming/streamify.py`, `clients/databricks.py`, `clients/utils_finetune.py`.
+- *The served path never reaches it.* `kernel/dspy_engine.py` turns both DSPy caches off at import and builds each `dspy.LM` with `cache=False`; the deliberator never saves, loads, refines, streams or fine-tunes a program. New `agents/deliberator/tests/test_orjson_unreached.py` runs all 132 recorded turns of S254's fixture through the served agent with DSPy's own `orjson.loads` and `orjson.dumps` made to raise: 132 passed, each outcome equal to `main`'s, 0 calls. **Breaks, both red:** (B1) DSPy's memory cache and `cache=True` turned on in `dspy_engine.py`: 6 of 6 `valid` cases fail (the cache key is `orjson.dumps`), so the caches being off is the premise; (B2) `import orjson` planted in `kernel/llm.py`: the scan fails.
+- *What reads untrusted bytes here anyway.* The deliberator's input is the PM's packet and the model's reply text; neither passes through orjson. Offline tools in the dev group (GEPA, replay) run DSPy over our own recorded data.
+
+**Decided (technical, delegated).**
+
+1. **Accept the three in `scripts/dependency_audit_baseline.py`** with `decision` DL-346 and no extra or dev-group premise (orjson is installed, so the exclusion check does not apply). The gate re-checks each run and fails by itself when a fix ships or an advisory disappears.
+2. **The test is the premise.** It fails the day a DSPy upgrade or our code routes a served turn through orjson, or a first-party module imports it. S254's premise tests in `tests/test_dspy_images.py` now evaluate diskcache's entry alone (they read the default baseline, which now holds four), and the audit CLI's test records all four advisories.
+3. **No version bump:** no package behaviour changes (a test and the audit's baseline). The merge rebuilds the images (a test under `agents/`) with the same packages; the board counts test code as not run in an image (`surfaces/dashboard/image_paths.py`), so it stays current and no deploy is needed.
+
+**Ruled out.** *Pinning an older orjson:* every release since 2.0.10 is affected by at least one. *Removing orjson from the image* (`--no-install-package`): `import dspy` fails without it. *A stub package in its place:* a fake module under a real name, for one advisory class, and DSPy's `save`/`load` would break silently offline. *Dropping DSPy from the deliberator:* reverses ADR-0032 for an unreachable path. *Waiting with `main` red:* every push would fail the gate until orjson ships a fix, date unknown.
+
+**Next.** Merge on GATE PROVEN. When orjson ships a fixed release the audit fails naming it: upgrade the lock and delete the three entries.
+
 ## DL-345 - the judge has ruled `revise` on 83 of 83 orders since 2026-09-16 on both vendors, S291 moved its reasons but not its ruling, and nothing in code sets the ruling to tune; a measured plan to improve the debate's output - status: MEASURED; plan PROPOSED (planner, 2026-12-11); the operator, 2026-12-11: *"check what actually triggers the 'revise'. maybe it requires tuning?"*, then *"record the findings. develop a plan and verification/measure methodology … identify exact/approximate costings"*; work-queue 149
 
 **Why.** S291's F2 read its fifth debated order on `sched-2026-12-10` and failed its first bar: EMR, ACN, MSFT, ACN and MET all ruled `revise` ([functionality-checks](laws/functionality-checks.md)). The operator asked what triggers a `revise` and whether it needs tuning.

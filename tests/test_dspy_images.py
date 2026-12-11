@@ -12,9 +12,13 @@ from pathlib import Path
 
 import pytest
 from scripts.check_dependency_audit import tracked_dockerfiles
+from scripts.dependency_audit_baseline import ACCEPTED
 from scripts.dependency_audit_rules import evaluate, extras_installed_by, sync_commands
 
 ROOT = Path(__file__).resolve().parents[1]
+# These premises are diskcache's (DL-184); orjson's acceptance rests on other
+# grounds (DL-346) and is held by agents/deliberator/tests/test_orjson_unreached.py.
+DISKCACHE = tuple(entry for entry in ACCEPTED if entry.package == "diskcache")
 REPORT = {
     "dependencies": [
         {
@@ -60,6 +64,7 @@ def test_optimizer_installation_with_diskcache_excluded_preserves_acceptance(
     errors, notes = evaluate(
         REPORT,
         {"peer/Dockerfile": command, "other/Dockerfile": "RUN uv sync --no-dev"},
+        accepted=DISKCACHE,
     )
     assert errors == []
     assert len(notes) == 1
@@ -89,7 +94,7 @@ def test_any_optimizer_command_without_diskcache_exclusion_voids_acceptance(
     command: str,
 ) -> None:
     """DLIB-DEP-03: exclusion in a comment or a different command cannot count (B5)."""
-    errors, notes = evaluate(REPORT, {"unsafe/Dockerfile": command})
+    errors, notes = evaluate(REPORT, {"unsafe/Dockerfile": command}, accepted=DISKCACHE)
     assert notes == []
     assert len(errors) == 1
     assert "unsafe/Dockerfile" in errors[0]
@@ -101,7 +106,9 @@ def test_each_installer_must_exclude_the_package_and_comments_install_nothing() 
     safe = "RUN uv sync --extra optimizer --no-install-package diskcache\n"
     unsafe = "RUN uv sync --extra optimizer\n"
     errors, notes = evaluate(
-        REPORT, {"safe/Dockerfile": safe, "unsafe/Dockerfile": unsafe}
+        REPORT,
+        {"safe/Dockerfile": safe, "unsafe/Dockerfile": unsafe},
+        accepted=DISKCACHE,
     )
     assert notes == []
     assert len(errors) == 1

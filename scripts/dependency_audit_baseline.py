@@ -36,6 +36,28 @@ class AcceptedAdvisory:
     also_in_dev_group: bool = False
 
 
+# DL-346: three orjson advisories published 2026-12-08 and 2026-12-10, unpatched
+# in every release (3.13.0 is affected). DSPy imports orjson when it loads, so the
+# deliberator image carries it: the acceptance rests on the served path, not on
+# an exclusion, and agents/deliberator/tests/test_orjson_unreached.py holds it.
+_ORJSON_REASON = (
+    "no fix release exists; DSPy imports orjson, so the deliberator image carries "
+    "it, but no served turn calls orjson.loads or orjson.dumps (DSPy's caches are "
+    "off and no first-party module imports it): "
+    "agents/deliberator/tests/test_orjson_unreached.py runs all 132 recorded turns "
+    "with both made to fail"
+)
+_ORJSON_RETIRE = (
+    "orjson publishes a fixed release (the gate then names it), or DSPy stops "
+    "importing orjson"
+)
+_ORJSON = (
+    ("PYSEC-2026-4403", ("CVE-2026-111182", "GHSA-8w9h-qcf8-jg86")),
+    ("PYSEC-2026-4405", ("CVE-2026-111189", "GHSA-xx49-6mph-j9xm")),
+    ("PYSEC-2026-4406", ("CVE-2026-120506", "GHSA-x24x-6cph-g679")),
+)
+
+
 ACCEPTED: tuple[AcceptedAdvisory, ...] = (
     AcceptedAdvisory(
         vuln_id="PYSEC-2026-2447",
@@ -51,5 +73,16 @@ ACCEPTED: tuple[AcceptedAdvisory, ...] = (
         ),
         reachable_only_via_extra="optimizer",
         also_in_dev_group=True,
+    ),
+    *(
+        AcceptedAdvisory(
+            vuln_id=vuln_id,
+            package="orjson",
+            aliases=aliases,
+            decision="DL-346",
+            reason=_ORJSON_REASON,
+            retire_when=_ORJSON_RETIRE,
+        )
+        for vuln_id, aliases in _ORJSON
     ),
 )

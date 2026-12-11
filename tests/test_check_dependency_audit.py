@@ -176,12 +176,16 @@ def test_the_cli_reads_a_recorded_report_and_reports_the_acceptance(tmp_path, ca
     except ModuleNotFoundError as exc:
         pytest.fail(f"dependency audit checker is missing: {exc}")
     recorded = tmp_path / "audit.json"
-    recorded.write_text(
-        json.dumps(_report(_vuln(aliases=("GHSA-w8v5-vhqr-4h9v", "CVE-2025-69872")))),
-        encoding="utf-8",
+    report = _report(_vuln(aliases=("GHSA-w8v5-vhqr-4h9v", "CVE-2025-69872")))
+    orjson = ("PYSEC-2026-4403", "PYSEC-2026-4405", "PYSEC-2026-4406")
+    report["dependencies"].extend(
+        _report(_vuln(vuln_id), name="orjson", version="3.11.9")["dependencies"][0]
+        for vuln_id in orjson
     )
+    recorded.write_text(json.dumps(report), encoding="utf-8")
 
     assert main(["--audit-json", str(recorded)]) == 0
     output = capsys.readouterr().out
     assert "accepted: PYSEC-2026-2447" in output
-    assert "1 accepted advisory re-checked" in output
+    assert all(f"accepted: {vuln_id} (orjson 3.11.9)" in output for vuln_id in orjson)
+    assert "4 accepted advisory re-checked" in output

@@ -16,6 +16,7 @@ and use it as arguments.**
 
 | File | Read it for |
 | --- | --- |
+| [improvement-plan.md](improvement-plan.md) | **The plan, 2026-12-11 (PROPOSED).** What *better* means for the debate (eight measures), the method every change is proven by, eleven vectors from tunables and the judge's prompt to GEPA and the committee example, the sequence and what each step costs ([DL-345](../../design-log.md)) |
 | [three-roles-goal.md](three-roles-goal.md) | **Start here.** Where each role stands (measured), what DSPy offers for each part of the goal, the offline checks, the proposed sequence and the decisions left open |
 | [rounds-and-weights.md](rounds-and-weights.md) | How DSPy carries rounds (`dspy.History`), what its decision types offer for a stated weight, and the score arithmetic the debaters are not shown (GILD worked through) |
 | [packet-inventory.md](packet-inventory.md) | Everything computed about a trade, against what the deliberators receive today, and the one law (`FORE-NEV-02`) that blocks part of it |

@@ -1,7 +1,7 @@
 # Making the debate's output better: the plan, the measures and the costs
 
 **Part of:** [R009](INDEX.md) · **Written:** 2026-12-11 by the planner, for the operator's review ·
-**Status:** PROPOSED, nothing run or built from it · **Decision record:** [DL-345](../../design-log.md) ·
+**Status:** Phases 0 and 1 RUN 2026-12-11 ([results](phase-0-1-results.md)); Phase 2 waits for the OpenAI top-up (the operator, 2026-12-11) · **Decision record:** [DL-345](../../design-log.md) ·
 **Work-queue:** 149
 
 > *"develop a plan and verification/measure methodology for improvement in DSPy performance/output.
@@ -29,7 +29,7 @@ charge half.
 | Fact | Value | Source |
 | --- | --- | --- |
 | Rulings since 2026-09-16 | **83 of 83 `revise`**, over 36 nights: 40 by `gpt-5.5`, 43 by `claude-opus-5` | [measured] every `DeliberationRun` |
-| Rulings before that (Aug to mid-Sep) | 154 `revise`, 163 `uphold`, 22 `overturn` | [measured] |
+| Rulings before that (Aug to mid-Sep) | 154 `revise`, 26 `uphold`, 22 `overturn` of 202 real debates. *Corrected 2026-12-11:* 137 more `uphold` were the fail-open default, written with no debate ([results](phase-0-1-results.md)) | [measured] |
 | What a `revise` changes | Nothing: execution drops only an `overturn` ([ADR-0029](../../decisions/0029-a-revise-is-a-finding-an-overturn-is-a-block.md)) | code `agents/execution/deliberation_gate.py` |
 | What S291 changed | The *reasons*. Before it, 43 of the 43 rationales whose packet is stored named reward to risk, a property every order shares ([DL-326](../../design-log.md)). Since then 5 of 5 name evidence about the order itself. The ruling did not change. | [measured] |
 | S291's F2 | **Verified failing** on its first bar ("the rulings are not all one value"): EMR, ACN, MSFT, ACN, MET, all `revise` | [measured] |

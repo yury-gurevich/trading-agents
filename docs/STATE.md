@@ -1,6 +1,6 @@
 # Project State
 
-**Last updated:** 2026-12-11 11:18 AEDT · **Version:** **0.138.01 on `main`** (tag `v0.138.01` is `99fcfb3a`; `main` is `626cbef4`, which adds two chores: the glibc acceptance and the image build on a `.trivyignore` change) · **`sched-2026-12-10` debated two orders on the Claude fallback: S306's and S305's F2 passed; S291's F2 is verified failing (5 of 5 rulings `revise`, and 83 of 83 since 2026-09-16); the plan to improve the debate, with its measures and costs, waits for the operator's review ([DL-345](design-log.md), work-queue 149).**
+**Last updated:** 2026-12-11 13:12 AEDT · **Version:** **0.138.01 on `main`** (tag `v0.138.01` is `99fcfb3a`; `main` adds three chores since: the glibc acceptance, the image build on a `.trivyignore` change, and the orjson acceptance, [DL-346](design-log.md), `43e1ae38`) · **The debate's rulings have no outcome value: over 276 debated buys labelled from bars, the ruling's AUC against a stop-out is 0.492 [0.449, 0.535]; the earnings window and a re-buy cool-off both fail on the ten-year panel (Phases 0 and 1, $0, [DL-345](design-log.md) amendment 1). Phase 2 waits for the OpenAI top-up; next, V8 (the ruling-drift alarm) to Codex. `sched-2026-12-10`'s acceptance reads UNPROVEN until ACN and MET fill at the 12-11 open.**
 
 **How to read.** *Now* = active · *Next* = queued · *Recent* = last few shipped (older detail lives in
 each `docs/sprints/sprint-NN-*.md` + [`state-archive/`](state-archive/INDEX.md) `STATE-01…25.md` + git). **LAW-02:** an item is "shipped" only when
@@ -136,8 +136,8 @@ second ranking.
    [DL-264](design-log.md) amendment 5: the other two pieces of step 2 (work-queue 98, and the risk
    figures), the debaters' typed turn, the judge's typed ruling, the loop in shadow.
    [DL-280](design-log.md) proposes the judge's contract before the typed turn: every ruling since
-   2026-09-17 is `revise`, and `revise` changes no order (work-queue 118). **2026-12-11:** S291 changed the reasons, not the ruling (83 of 83 `revise`); the plan, with eight measures, eleven vectors and their costs, is the [improvement plan](research/dspy/improvement-plan.md) (work-queue 149, [DL-345](design-log.md)),
-   waiting for the operator's review.
+   2026-09-17 is `revise`, and `revise` changes no order (work-queue 118). **2026-12-11:** S291 changed the reasons, not the ruling (83 of 83 `revise`); the plan, with eight measures, eleven vectors and their costs, is the [improvement plan](research/dspy/improvement-plan.md) (work-queue 149, [DL-345](design-log.md)).
+   The operator held Phase 2 for the OpenAI top-up and started Phases 0 and 1, run the same day ($0, [results](research/dspy/phase-0-1-results.md)): the rulings have no outcome value (AUC 0.492 [0.449, 0.535] against a stop-out), and neither gate they asked for pays. Next: V8, the ruling-drift alarm, to Codex; Phase 2 starts with M3 alone.
 3. **The fleet's one question to the operator** (work-queue 146, [DL-331](design-log.md)): a
    press on a held run's notice is usually lost at the fleet's ten-minute cadence. [S296](sprints/sprint-296-a-held-run-hears-the-operators-press-at-once.md)
    merged as `0.133.01`; F1 passed 2026-12-03; F2 passed 2026-12-04 on `sched-2026-12-03`; closed.

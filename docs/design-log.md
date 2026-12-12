@@ -135,6 +135,16 @@ and is marked CLOSED here.
 
 **Not measured.** 3b's repeatability; whether a reader finds the text useful; the same debate under the fleet's own nightly conditions.
 
+**Amendment 6 (2026-12-12): the new debate does not block an order, and DSPy continues in a sub-project of its own.** The operator, on amendment 5's question: *"no, it should not be block. we will have to do dspy in another sub-project. I suspect you did not have much dspy in your training."*
+
+- *The new debate explains and nothing else.* No ruling of it, `overturn` included, stops an order. When it replaces the fleet's debate, [ADR-0029](decisions/0029-a-revise-is-a-finding-an-overturn-is-a-block.md) decision 1 is amended with it. **Until then the fleet is unchanged:** its debate runs as deployed and its `overturn` still blocks (0 in the 83 rulings since 2026-09-16).
+- *The DSPy work leaves this track.* No sprint is packaged here for it. Ruled out: the sprint amendment 5 foresaw.
+- *The operator's suspicion, on the evidence.* The fleet runs DSPy 3.5.0 and the planner's study ([R009](research/dspy/INDEX.md)) is of 3.4.0; 3.5's reasoning field `plan` was found by a stand-in failing, not by knowing it. And the part DSPy is for, a program improved against a metric, has never run in this repo: what runs is its typed prompts.
+
+**What the sub-project starts from.** (1) The 3.5.0 source and docs at its tag, read before any design. (2) **A metric first:** the outcome of an order gives none on this input (amendment 4), so it needs a task whose right answer is known. (3) The code of steps 1 to 3b: branch `exp-dspy-input` at `67879d9a` (local), also as a git bundle in the kit, OneDrive `dspy-step3-2026-12-12/exp-dspy-input.bundle`; the 285 labelled cases, `dspy-phase0-2026-12-11/cases.jsonl`, derive from licensed bars and stay out of a public repo. (4) The traps already paid for: train only on orders closed before the scored one; leave out values no code acts on; names state their unit and window.
+
+**Open.** Where the sub-project lives and what it is for: the operator's.
+
 ## DL-344 - DSPy 3.5 dropped LiteLLM and OpenAI, and the suite lost the `httpx` it imported without naming it; the code names every package it imports, and a test holds it there - status: MEASURED and DECIDED (planner, delegated, 2026-12-09); the operator, 2026-12-09: *"yes"* (to speccing it for Codex); specced as [S306](sprints/sprint-306-the-code-names-every-package-it-imports.md); work-queue 148
 
 **Why.** Dependabot's PR #97 (the `python-development` group, 12 updates, `cbcc887a` on `25b762a5`) passed `quality` and `security` and failed `test` twice (runs 48068553429 and 48068560313): pytest stopped at collection on `tests/test_operator_responses_wire.py`, `ModuleNotFoundError: No module named 'httpx'`. Nothing in `pyproject.toml` names `httpx`; it was installed only because DSPy 3.4 depends on LiteLLM and OpenAI, which depend on it. DSPy 3.5 depends on neither.

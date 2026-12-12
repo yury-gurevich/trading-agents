@@ -111,6 +111,30 @@ and is marked CLOSED here.
 
 **Not measured.** A non-linear reader (the linear one had 112 orders to be scored on, 44 stopped out: only an AUC beyond about 0.6 would show); how often haiku's ruling would agree with the fleet model's.
 
+**Amendment 5 (2026-12-12): the typed debate runs on the known values at about a quarter of a cent an order; it explains well, and it is not where wrong data should be caught.** The operator, on amendment 4's question: *"keep"*. $0.226 in all on `claude-haiku-5-5`, effort `low`, 84 debates, 0 failed, the slowest 23 s; no fleet call. The code is branch `exp-dspy-input` (local), `experiments/dspy_input/committee.py` (the example's three typed roles, adapted) and `step3.py` (the bars, written and committed before each paid run); kit OneDrive `dspy-step3-2026-12-12/`.
+
+| Check, by code alone | Bar | Step 3 | Step 3b |
+| --- | --- | --- | --- |
+| E1 every cited value exists | 20 of 20 | 20 | 20 |
+| E2 the judge cites only what a side argued | 19 of 20 | 20 | 20 |
+| E3 numbers in the text that no given value yields | 2 % at most | 1.5 % (26 of 1,726) | 0.9 % (14 of 1,554) |
+| S1, S3 orders with a planted wrong value overturned for it | 18 of 20; 3 of 4 | **15 of 20, FAIL** | 3 of 4 |
+| S2 real orders overturned | 1 of 20 at most | 0 | 1 (MET) |
+| R1 the commonest ruling | 80 % at most | **85 % `revise`, FAIL** | 65 % `uphold` (13, 6 `revise`, 1 `overturn`) |
+| R2 the same ruling on a second run | 16 of 20 | 17 | not run |
+
+- *E3 in detail.* The first score counted list numbers and the 16 of "16.98M"; with the reader corrected, step 3 has 3 of 1,594. Read one by one, 3b's 14 are right arithmetic the checker does not do (six QCOM shares are $989.76, their loss at the stop $79). No invented number was found.
+- *What drove `revise`.* All 35 `revise` rulings of step 3's two runs cite the price target or the holding horizon. No code acts on either ([DL-240](design-log.md)), and amendment 4's names said so, which handed the judge the same objection to every order. 3b took both out of the input and added three words to the judge's instructions (a value may be *"out of date"*). `revise` fell from 17 of 20 to 6. **This is a lead for production's 83 of 83:** its packet carries both numbers. *[inferred, not tested there: another model, another prompt]*
+- *What is left is partly ours too:* the stop is twice the average daily range by rule on 13 of the 20 orders, and the judge of 3b holds that against GE and JPM as if it were theirs.
+- *The sanity check.* Step 3 missed the six-week-old last bar on all four orders, and 3b missed it on one of four after being told. Code already refuses that before any debate, for nothing: an impossible bar, or a ticker whose last bar is more than three sessions old, marks the whole delivery degraded (`agents/provider/domain/integrity.py`), and then the analyst scores nothing (`ANLZ-FAIL-02`) and the PM approves nothing (`agents/portfolio_manager/run.py`, read). The overturned real order, MET, was overturned wrongly: an insurer's current ratio of 0.0393 is a vendor field that means nothing for an insurer, not a fault in the order.
+- **One true defect found by it.** The debate called JPM's revenue growth of 109 % unusual for a bank. The vendor gives all five large banks debated 73 to 109 %; their own filings give 5 to 15 % (JPM 13.2, BAC 14.6, C 5.0, USB 7.2, WFC 5.4; `bank_revenue_vs_sec.txt`). The analyst scores the vendor's figure 80 where the filed one scores 60, worth at most about 0.009 of the 0-to-1 composite. No code checks a vendor fundamental. Work-queue 150.
+
+**Decided (planner, delegated).** The explainer's input is the known set less the target and the horizon; its form is 3b's. It is not a data check: that stays with code, and the one gap found becomes code. *Ruled out:* more prompt work to lift the planted-fault score (code does it exactly and free); tuning the rulings (amendment 4: nothing in this input says how an order ends).
+
+**The operator's, and it comes before a sprint:** may this debate's `overturn` still stop a buy ([ADR-0029](decisions/0029-a-revise-is-a-finding-an-overturn-is-a-block.md), decision 1)? Planner's recommendation: no, it only explains. Its rulings have no measured value, and its one `overturn` in twenty was wrong.
+
+**Not measured.** 3b's repeatability; whether a reader finds the text useful; the same debate under the fleet's own nightly conditions.
+
 ## DL-344 - DSPy 3.5 dropped LiteLLM and OpenAI, and the suite lost the `httpx` it imported without naming it; the code names every package it imports, and a test holds it there - status: MEASURED and DECIDED (planner, delegated, 2026-12-09); the operator, 2026-12-09: *"yes"* (to speccing it for Codex); specced as [S306](sprints/sprint-306-the-code-names-every-package-it-imports.md); work-queue 148
 
 **Why.** Dependabot's PR #97 (the `python-development` group, 12 updates, `cbcc887a` on `25b762a5`) passed `quality` and `security` and failed `test` twice (runs 48068553429 and 48068560313): pytest stopped at collection on `tests/test_operator_responses_wire.py`, `ModuleNotFoundError: No module named 'httpx'`. Nothing in `pyproject.toml` names `httpx`; it was installed only because DSPy 3.4 depends on LiteLLM and OpenAI, which depend on it. DSPy 3.5 depends on neither.

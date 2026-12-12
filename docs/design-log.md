@@ -92,6 +92,25 @@ and is marked CLOSED here.
 
 **Decided (the operator), for the DSPy adoption.** The participants' input is the well-known set; the gates, the book, the holdings, the sub-scores and pillars are not given to the model. **Next (amendment 3).** Names that state their own unit and window where the code fixes one (for example `sma200_distance_pct`, `excess_return_vs_benchmark_pp`), then step 2: the DSPy method.
 
+**Amendment 4 (2026-12-12): names that state their own window and unit are read right; the known values do not say how an order ends; the DSPy method is chosen on that.** $0.055 in all, no fleet call.
+
+- *Step 1c, the names* (branch `exp-dspy-input`, `named.py`, `run_known.py --named`; kit OneDrive `dspy-input-2026-12-11/`). Each key whose window, unit or benchmark the code fixes takes a name that states it (`rsi_14`, `close_vs_sma200_distance_pct`, `excess_return_vs_spy_20d_percentage_points`), every number in a name read from the settings the code computes with, so a tuned period changes the name. `claude-haiku-5-5`, effort `low`, five orders (ACN, GE, PYPL, MRK, EMR; 40 to 42 values each), three roles: every value stated back exactly. The excess return: **15 of 15 readings give the unit, the window and the benchmark**; under the old name, on the same five orders, 3 of 15 read a ratio and nine more gave no unit. Sixteen other renamed values, read by the planner on all five orders, are defined right.
+- *Still misread by its name:* `price_target_pct_above_entry` is read as an exit by all three roles. No code sells at the target or at ten days; only the stop is executed ([DL-240](design-log.md)). Production's packet tells the debate the same two numbers. A role that argues from reward to risk argues from an exit that does not exist.
+- *Do the known values say how an order ends?* ($0; kit OneDrive `dspy-step2-2026-12-12/`; bars written in the script before the run.) Phase 0's 276 debated buys, the label a stop-out within ten sessions. **A, one value alone: none of 31 passes.** **B, all 31 together, a ridge logistic refitted walk-forward: out-of-sample AUC 0.433 [0.335, 0.554], fails.**
+- 🪤 *B first read 0.690 [0.514, 0.794] and passed.* That run trained on every earlier night, though an order's outcome is known only at its exit, up to ten sessions later; 171 of the 276 orders buy a stock that still has an earlier order open, so the model met the answer under the same company's fundamentals. Training only on orders already closed removes it. The bar did not move. Any later fit on these cases needs the same rule, an optimiser's included.
+- *Phase 0's interval, checked for the same repeats:* resampling whole nights gives [0.439, 0.528] and whole tickers [0.443, 0.538], against the published [0.449, 0.535]. Its conclusion stands.
+- *At scale the same inputs were already tested:* the technical components ([EXP-023](research/experiments/EXP-023-which-of-the-technical-scores-rules-carry-its-rank-ic.md)), a price-only ensemble ([EXP-015](research/experiments/EXP-015-price-only-ensemble-vs-technical-score.md)), momentum, beta, trend and volume ([EXP-030](research/experiments/EXP-030-do-seventeen-stock-level-signals-sort-the-sp-500-month-to-month.md)) and 212 published predictors ([EXP-038](research/experiments/EXP-038-do-published-stock-predictors-still-earn-after-publication-outside-micro-caps.md)): none passes.
+
+**Step 2, the method (planner, delegated).** `dspy.ChainOfThought` over typed signatures, the three roles in one `dspy.Module`, as the committee example and production's debaters have it, with the self-describing known values as input. No optimiser, and no retry wrapper yet.
+
+- *Ruled out, every optimiser* (`LabeledFewShot`, `BootstrapFewShot`, `COPRO`, `MIPROv2`, `SIMBA`, `GEPA`): each climbs a metric, and the only metric that matters, the outcome, has nothing to climb in this input. The fit above shows what one would do: 0.843 on the orders it was fitted to, 0.433 on the next ones.
+- *Ruled out for now, `Refine` and `BestOfN`:* they retry on a failed check, and no check has failed (0 missing, 0 changed in 30 role statements).
+- *Ruled out, `MultiChainComparison` and `majority`:* they pay several times for agreement nobody has measured a need for. *`ReAct`:* no debate role fetches data (`DLIB-NEV-04`).
+
+**What follows.** Nothing measured here or at scale suggests a prompt or a method could make the judge tell a good buy from a bad one on this input. What a DSPy debate can still give is the same explanation and the same sanity check for about a cent instead of about a dollar an order *[estimated from the calls above]*. **Next:** the three roles argue and rule on the known values, on `claude-haiku-5-5`, checked by code alone (every cited value exists and is quoted right, the judge answers both sides); about $0.20 for twenty orders *[estimated]*. Whether the debate is kept on those terms is the operator's.
+
+**Not measured.** A non-linear reader (the linear one had 112 orders to be scored on, 44 stopped out: only an AUC beyond about 0.6 would show); how often haiku's ruling would agree with the fleet model's.
+
 ## DL-344 - DSPy 3.5 dropped LiteLLM and OpenAI, and the suite lost the `httpx` it imported without naming it; the code names every package it imports, and a test holds it there - status: MEASURED and DECIDED (planner, delegated, 2026-12-09); the operator, 2026-12-09: *"yes"* (to speccing it for Codex); specced as [S306](sprints/sprint-306-the-code-names-every-package-it-imports.md); work-queue 148
 
 **Why.** Dependabot's PR #97 (the `python-development` group, 12 updates, `cbcc887a` on `25b762a5`) passed `quality` and `security` and failed `test` twice (runs 48068553429 and 48068560313): pytest stopped at collection on `tests/test_operator_responses_wire.py`, `ModuleNotFoundError: No module named 'httpx'`. Nothing in `pyproject.toml` names `httpx`; it was installed only because DSPy 3.4 depends on LiteLLM and OpenAI, which depend on it. DSPy 3.5 depends on neither.
@@ -276,6 +295,15 @@ before, so this chore's own merge reads as a runtime change until the next deplo
 - *Ruled out:* dispatching by hand after each change (it depends on someone remembering, and
   this time it was caught only because a wait for a run that never came timed out); building on
   every push to `main` (a docs commit would rebuild and push all 15 images).
+
+**Amendment 3, 2026-12-12 (planner): CLOSED, all three lines deleted a week before they expired.** DHI's
+catalogue moved OpenSSL to `3.5.10-1~deb13u1` on 2026-12-08 and glibc to `2.41-12+deb13u6` on
+2026-12-09 (`docker-hardened-images/catalog`, read-only), and its Python 3.13 image changed again on
+2026-12-12. Proof, on the branch before the merge: a dispatched build with the three lines gone
+resolved `dhi.io/python:3.13` at `c869d1b2…` and passed Trivy on 15 of 15 images (run 48967194446);
+GATE PROVEN `70040989`, fast-forwarded to `main`. `.trivyignore` accepts nothing again. The fleet's
+own images (`s306a`) still carry the old base until the next deploy; both findings were unreachable
+there for the reasons above.
 
 ## DL-338 - the fleet sleeps once the night's run is done: the dispatcher's fires stop its apps after the run's `Snapshot` and start them again from 23:30 UTC - status: MEASURED and DECIDED (planner, delegated, 2026-12-05); the operator's idea in DL-294 (*"wind the fleet down when the run completes"*), asked for as a spec 2026-12-05 (*"write the 131 (a) spec"*); specced as [S302](sprints/sprint-302-the-fleet-sleeps-once-the-nights-run-is-done.md); work-queue 131 (a)
 

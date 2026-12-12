@@ -77,7 +77,8 @@ the target, or the close of the tenth session):
 | `overturn` | 22 | 18 % | 9 % | 73 % | +0.24 % |
 
 **What the data can show.** 84 stop-outs among 276 outcomes: the intervals above are about ±0.045
-wide, so an AUC of about 0.55 or more would show. None of the three scores the plan names (the ruling, the analyst's confidence, the composite
+wide, so an AUC of about 0.55 or more would show. (Checked 2026-12-12 for repeated names and nights: resampling whole nights gives
+[0.439, 0.528], whole tickers [0.443, 0.538]; the conclusion is unchanged.) None of the three scores the plan names (the ruling, the analyst's confidence, the composite
 score) nor the order's stop-to-target ratio (0.520 [0.461, 0.581]) gets there.
 
 ---

@@ -145,6 +145,13 @@ and is marked CLOSED here.
 
 **Open.** Where the sub-project lives and what it is for: the operator's.
 
+**Amendment 7 (2026-12-13): nothing of the new debate goes live before the sub-project has finished the full DSPy implementation.** The operator: *"no it should not go into live until we have completed full dspy implementation in another sub-project"*.
+
+- *What waits for it:* the new debate itself, and every step that would move the fleet's debate further onto DSPy: the typed turns, the typed ruling and the loop (work-queue 110), what 107 builds on them, and the improvement plan's paid phases (work-queue 149). One replacement, when it is complete, not a step at a time. This ends the step-by-step order of [DL-264](design-log.md) amendment 5 for the fleet.
+- *What stays live:* the debate as deployed, the debaters' turns through DSPy since S254 included. It still gets fixes for faults and security.
+- *The ruling-drift alarm, V8, waits too (planner, delegated).* On today's debate it would fire every night for a cause already known, about a debate that is to be replaced, and a check that is always red stops being read ([DL-125](design-log.md)). It becomes a requirement on the new debate: it ships with its own alarm. *Ruled out:* packaging it now.
+- *Not decided:* what counts as "full". The sub-project's first document states it and the operator agrees it.
+
 ## DL-344 - DSPy 3.5 dropped LiteLLM and OpenAI, and the suite lost the `httpx` it imported without naming it; the code names every package it imports, and a test holds it there - status: MEASURED and DECIDED (planner, delegated, 2026-12-09); the operator, 2026-12-09: *"yes"* (to speccing it for Codex); specced as [S306](sprints/sprint-306-the-code-names-every-package-it-imports.md); work-queue 148
 
 **Why.** Dependabot's PR #97 (the `python-development` group, 12 updates, `cbcc887a` on `25b762a5`) passed `quality` and `security` and failed `test` twice (runs 48068553429 and 48068560313): pytest stopped at collection on `tests/test_operator_responses_wire.py`, `ModuleNotFoundError: No module named 'httpx'`. Nothing in `pyproject.toml` names `httpx`; it was installed only because DSPy 3.4 depends on LiteLLM and OpenAI, which depend on it. DSPy 3.5 depends on neither.

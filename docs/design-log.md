@@ -152,6 +152,28 @@ and is marked CLOSED here.
 - *The ruling-drift alarm, V8, waits too (planner, delegated).* On today's debate it would fire every night for a cause already known, about a debate that is to be replaced, and a check that is always red stops being read ([DL-125](design-log.md)). It becomes a requirement on the new debate: it ships with its own alarm. *Ruled out:* packaging it now.
 - *Not decided:* what counts as "full". The sub-project's first document states it and the operator agrees it.
 
+**Amendment 8 (2026-12-14): the sub-project exists, `dspy-lab`; and Phase 0's case set held 41 load-test orders and 66 repeats, so one of its sentences is withdrawn and its conclusions stand.** The operator: *"thoroughly test DSPY version 3 plus ... a simple way to enter data that we've obtained already in our day-to-day running ... a simple way to change prompt for the LLM to see if that matters"*, with a web page that shows input and output moving, *"in a separate project with the access to this one"*; on the cheapest model until the engine works, then a separate experiment on whether a dearer model does better.
+
+- *What it is.* A sibling folder, `dspy-lab`, and the private repository `yury-gurevich/dspy-lab` (`338c8aa`), on DSPy 3.5.0. A local web page runs any of eight DSPy methods in any of four formats on this project's debated orders, with the prompt, the fields and the thinking editable, and shows each call as it happens. Its tests have an answer key computed in code. The operator's committee example ([R010](research/debate-pipeline-prototype/stock-screening-committee.md)) is one of the methods, with the judge's open points going back round as in their first prototype. It reads this repository's graph and key at run time and writes nothing here. Not in the fleet, not deployed (amendments 6 and 7 stand).
+- *Ruled out.* A public repository, and the orders in git: they carry prices derived from licensed bars. The repository holds 48 invented orders; the 178 real ones are pulled to a folder git ignores.
+- *Does the prompt matter? First answer, on one easy test.* One value in a real order is broken and the model must name it: 12 orders, twice each, `claude-haiku-5-5`, $0.028. A plain prompt 92 %, a detailed one 100 %, no prompt at all 100 %, and a prompt ordering it to praise the order and report nothing wrong, 100 %. The names and types of the fields carried the task. The test is too easy to show that a good prompt *helps*, so that half is open.
+- *Found in DSPy 3.5.0, by reading and running it* (the lab's `docs/dspy-3.5-notes.md`; each binds the new debate):
+  1. A stronger judge set with `dspy.context(lm=...)`, as the committee example does, is silently dropped inside `dspy.Refine`: the judge runs on the common model. The model must be passed with the call.
+  2. On Claude, `ChainOfThought` asks for low effort and `Predict` asks for nothing, so `ChainOfThought` thinks *less* than `Predict`.
+  3. A reply that cannot be parsed is asked for again in JSON, except once streaming has shown a word: then the call fails. Met once on a real debate, where Haiku left out a closing tag.
+  4. `BestOfN` and `Refine` stop after one call when the reward has nothing to check, and answers are cached unless told otherwise, so a repeat run measures nothing.
+- *The case set, corrected.* Phase 0's "285 real debates" are **178 distinct real orders**, 66 repeats of the same ticker and day, and **41 orders of two load tests** (`verify-*`, 2026-08-19 and 2026-09-01). I counted every debate with turns and did not look at which runs they came from. Re-run on the 178, $0:
+
+  | | Published | On the 178 |
+  | --- | --- | --- |
+  | Ruling against a stop-out, AUC | 0.492 [0.449, 0.535] | **0.534 [0.491, 0.575]** (55 bad, 114 not) |
+  | Rulings | 237 `revise`, 26 `uphold`, 22 `overturn` | 160, 15, 3 |
+  | The values against a stop-out (amendment 4), out of sample | 0.433 [0.335, 0.554] | **0.453 [0.326, 0.610]** (80 orders, 30 bad) |
+
+  Both conclusions hold: neither the ruling nor the values can be told from chance. **Withdrawn:** that orders the judge *overturned* hit their stop less often (18 %). 19 of those 22 were load tests; three real ones show nothing. The smaller set was scored with a smaller minimum training set (60 for 100), since 169 buys do not fill the old one.
+- *Cost:* $0.056 on the fleet's Anthropic key, $0.010 of it a test of the page that ran on the paid model by my mistake; the lab stops itself at 5 cents a run and $1 a day unless told otherwise. Kit: OneDrive `trading-agents-data/dspy-lab-2026-12-14/`.
+- *Open.* What "full" means (amendment 7). The next experiment is the operator's: the same tests on Haiku, Opus and Fable, with a test hard enough for a model to fail.
+
 ## DL-344 - DSPy 3.5 dropped LiteLLM and OpenAI, and the suite lost the `httpx` it imported without naming it; the code names every package it imports, and a test holds it there - status: MEASURED and DECIDED (planner, delegated, 2026-12-09); the operator, 2026-12-09: *"yes"* (to speccing it for Codex); specced as [S306](sprints/sprint-306-the-code-names-every-package-it-imports.md); work-queue 148
 
 **Why.** Dependabot's PR #97 (the `python-development` group, 12 updates, `cbcc887a` on `25b762a5`) passed `quality` and `security` and failed `test` twice (runs 48068553429 and 48068560313): pytest stopped at collection on `tests/test_operator_responses_wire.py`, `ModuleNotFoundError: No module named 'httpx'`. Nothing in `pyproject.toml` names `httpx`; it was installed only because DSPy 3.4 depends on LiteLLM and OpenAI, which depend on it. DSPy 3.5 depends on neither.

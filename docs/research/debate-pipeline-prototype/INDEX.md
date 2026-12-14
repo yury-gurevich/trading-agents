@@ -19,7 +19,7 @@ buy.
 | File | Read it for |
 | --- | --- |
 | [debate-pipeline-prototype.md](debate-pipeline-prototype.md) | The document as received, with its formatting repaired and its content unchanged |
-| [stock-screening-committee.md](stock-screening-committee.md) | **2026-12-06:** the operator's second example, a DSPy 3 committee (bull, bear, risk, judge) with `Refine`, `ReAct` and walk-forward GEPA, as received, and where each part belongs here (work-queue 110, 97 d, 75) |
+| [stock-screening-committee.md](stock-screening-committee.md) | **2026-12-06:** the operator's second example, a DSPy 3 committee (bull, bear, risk, judge) with `Refine`, `ReAct` and walk-forward GEPA, as received, and where each part belongs here (work-queue 110, 97 d, 75). **2026-12-14: adapted and running in the private `dspy-lab` project, not here ([DL-345](../../design-log.md) amendment 8)** |
 
 ## Each part, adapted
 

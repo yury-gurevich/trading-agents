@@ -11,6 +11,14 @@ output beside it; the case file carries SIP-derived prices, so it stays out of t
 Every figure here is **[measured]**: read from the live graph, the paper account or the panel on
 2026-12-11 by the scripts named above.
 
+> ⚠️ **Corrected 2026-12-14 ([DL-345](../../design-log.md) amendment 8).** The "285 real debates" below
+> are **178 distinct real orders**, 66 repeats of the same ticker and day, and **41 orders of two load
+> tests** (`verify-*`, 2026-08-19 and 2026-09-01). On the 178 the ruling's AUC against a stop-out is
+> **0.534 [0.491, 0.575]** (55 bad, 114 not): still not told from chance, so the conclusion stands. The
+> sentence that overturned orders hit their stop *less* often is **withdrawn**: 19 of the 22 were load
+> tests. The figures below are left as published; the three tables that change are restated
+> under [the corrected case set](#the-corrected-case-set-2026-12-14). M2 and M4 to M7 were not re-read.
+
 ---
 
 ## Headline
@@ -80,6 +88,24 @@ the target, or the close of the tenth session):
 wide, so an AUC of about 0.55 or more would show. (Checked 2026-12-12 for repeated names and nights: resampling whole nights gives
 [0.439, 0.528], whole tickers [0.443, 0.538]; the conclusion is unchanged.) None of the three scores the plan names (the ruling, the analyst's confidence, the composite
 score) nor the order's stop-to-target ratio (0.520 [0.461, 0.581]) gets there.
+
+### The corrected case set (2026-12-14)
+
+Recomputed from the same case file ($0; `auc.py`, `auc.txt`, kit OneDrive
+`trading-agents-data/dspy-lab-2026-12-14/`). Intervals resample the orders.
+
+| Cases | Orders | Bad / not | Ruling against a stop-out, AUC |
+| --- | --- | --- | --- |
+| As published | 285 | 84 / 192 | 0.492 [0.444, 0.538] |
+| The load tests alone | 41 | 9 / 32 | 0.417 [0.241, 0.616] |
+| Without the load tests | 244 | 75 / 160 | 0.520 [0.475, 0.561] |
+| **Distinct real orders** | **178** | **55 / 114** | **0.534 [0.491, 0.575]** |
+
+| Ruling, on the 178 | Ruled | Buys with an outcome | Stop first | Target first | Neither |
+| --- | --- | --- | --- | --- | --- |
+| `uphold` | 15 | 14 | 14 % | 0 % | 86 % |
+| `revise` | 160 (90 %) | 152 | 34 % | 28 % | 38 % |
+| `overturn` | 3 | 3 | 33 % | 0 % | 67 % |
 
 ---
 

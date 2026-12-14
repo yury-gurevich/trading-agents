@@ -1,6 +1,6 @@
 # Project State
 
-**Last updated:** 2026-12-14 14:20 AEDT · **Version:** **0.138.01 on `main`** (tag `v0.138.01` is `99fcfb3a`; `main` adds four chores since, the last `70040989`: DHI shipped the OpenSSL and glibc fixes, so `.trivyignore` accepts nothing, [DL-339](design-log.md) amendment 3) · **The DSPy sub-project exists: the private project `dspy-lab`, a web page that tests DSPy 3.5 on this project's real orders ([DL-345](design-log.md) amendment 8). Nothing of it is in the fleet, and nothing goes live before it is complete (the operator, amendments 6 and 7); the fleet's debate is unchanged.**
+**Last updated:** 2026-12-14 15:35 AEDT · **Version:** **0.138.01 on `main`** (tag `v0.138.01` is `99fcfb3a`; `main` adds four chores since, the last `70040989`: DHI shipped the OpenSSL and glibc fixes, so `.trivyignore` accepts nothing, [DL-339](design-log.md) amendment 3) · **The DSPy sub-project exists: the private project `dspy-lab`, a web page that tests DSPy 3.5 on this project's real orders; its committee now sees the night's news and the desk's book, and code checks each hand-over ([DL-345](design-log.md) amendments 8 and 9). Nothing of it is in the fleet, and nothing goes live before it is complete (the operator, amendments 6 and 7); the fleet's debate is unchanged.**
 
 **How to read.** *Now* = active · *Next* = queued · *Recent* = last few shipped (older detail lives in
 each `docs/sprints/sprint-NN-*.md` + [`state-archive/`](state-archive/INDEX.md) `STATE-01…25.md` + git). **LAW-02:** an item is "shipped" only when

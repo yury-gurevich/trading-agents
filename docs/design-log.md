@@ -174,6 +174,22 @@ and is marked CLOSED here.
 - *Cost:* $0.056 on the fleet's Anthropic key, $0.010 of it a test of the page that ran on the paid model by my mistake; the lab stops itself at 5 cents a run and $1 a day unless told otherwise. Kit: OneDrive `trading-agents-data/dspy-lab-2026-12-14/`.
 - *Open.* What "full" means (amendment 7). The next experiment is the operator's: the same tests on Haiku, Opus and Fable, with a test hard enough for a model to fail.
 
+**Amendment 9 (2026-12-14): the lab's committee sees what the desk saw that night, and code stands between its steps; four of my own inputs were wrong.** The operator: *"we need to ensure that all 'Weak spots' are removed and the next step is assured the right input"*, and, asked whether the committee should see the headlines: *"Yes. get as close to reality as possible"*. In `dspy-lab` only (`cf106d4`); the fleet's debate is unchanged (amendments 6 and 7 stand).
+
+- *What goes in now.* 33 to 39 values; every gap with its reason; the desk's own book (order size, account, holdings, past trades in the stock, the night's other orders); the night's headlines with hour, source and, for the company's own, the summary (3,247 of 3,278 dated, none later than the decision). The input per debater grew from about 930 to 2,100 tokens, a two-round debate from $0.007 to $0.010.
+- *Between two steps.* Inputs are checked before a call is paid for. Code looks up each cited name, and the next step gets the values code found, never the model's. What code cannot find is listed for the step that reads that text. An answer with no real evidence is asked for once more, then the run stops.
+- *Four faults, found by reading six real Haiku debates and fixed:*
+  1. **`pbQuarterly` is price-to-book at the price of the day the quarter ended, not today's** (equal to the vendor's own quarterly series). Amendment 4's name, `price_to_book_last_quarter`, did not say so, and a judge overturned MET on it. The name now ends in `_at_last_quarter_end`, as do debt-to-equity and the current ratio.
+  2. **For a company with negative equity the vendor sends its last positive figures as the latest**: PM's "last quarter" is March 2012 (price-to-book 1,369, debt-to-equity 186), SBUX's September 2018, MO's June 2021, ABBV's March 2025. SEC filings show all four with negative equity. 5 of the 178 orders carried them. The lab leaves them out and says why. The fleet scores and debates them: work-queue 150.
+  3. *"No report is due in the next 30 days"* read as a contradiction on the evening a company reported. It now says that the next report is more than 30 days away.
+  4. The first version of the check called true citations "not in the data" when the judge wrote them as sentences, and the judge then gave real values no weight.
+
+  MET and CSCO, the same orders before and after: score 0.64 to 0.99 and 0.73 to 0.98, and MET's `overturn` became `revise`. One run each: an example, not a measurement. On the 668 numbers of three debates the check raised four alarms, all one real slip of the bull's arithmetic.
+- *Earlier results.* Recorded volumes up to late September 2026 are IEX's, about 5 % of the tape (DL-233). Amendment 4's and amendment 8's tests of the values used them, and the stale figures; they were not run again.
+- *Also fixed in the lab.* "Better" or "worse" on 4 to 8 orders was wrong 11 to 15 % of the time for two equal setups; widened as Student's t does, 4 to 8 %.
+- *Not proven.* That the news or the book makes a ruling better. Nothing here was scored against what the price did.
+- *Cost:* $0.053 of mine on the fleet's Anthropic key. The kit's OneDrive folder holds the orders before and after.
+
 ## DL-344 - DSPy 3.5 dropped LiteLLM and OpenAI, and the suite lost the `httpx` it imported without naming it; the code names every package it imports, and a test holds it there - status: MEASURED and DECIDED (planner, delegated, 2026-12-09); the operator, 2026-12-09: *"yes"* (to speccing it for Codex); specced as [S306](sprints/sprint-306-the-code-names-every-package-it-imports.md); work-queue 148
 
 **Why.** Dependabot's PR #97 (the `python-development` group, 12 updates, `cbcc887a` on `25b762a5`) passed `quality` and `security` and failed `test` twice (runs 48068553429 and 48068560313): pytest stopped at collection on `tests/test_operator_responses_wire.py`, `ModuleNotFoundError: No module named 'httpx'`. Nothing in `pyproject.toml` names `httpx`; it was installed only because DSPy 3.4 depends on LiteLLM and OpenAI, which depend on it. DSPy 3.5 depends on neither.

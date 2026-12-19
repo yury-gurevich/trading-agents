@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-307-a-crash-loop-the-master-has-escalated-is-told-once-a-run`
-**Status:** BUILT — 2026-12-19; local implementation proven; dependency audit not done (network forbidden)
+**Status:** MERGED 2026-12-19 — `0.139.00`, fast-forwarded to `08a2140f` (GATE PROVEN), tag `v0.139.00`; built by Codex (`841026fe`, closeout `08a2140f`), 24 / 24 breaks red against its tests; the planner's tests 28 passed in place of the builder's; 12 of 12 Appendix B blobs equal the prototype's; the dependency audit, which the builder's sandbox could not run, clean; CodeQL 151 against 151, 0 errors; F1 PASS (26 messages become 10, 0 alarms left untold); DEPLOYED 2026-12-19 on the operator's word: images `s307` from `v0.139.00` (run 50461317486, 15 of 15), `dispatcher-cron` and `status-cron` alone retagged 07:46 to 07:47 UTC, the 16 apps on `s306a`; rollback `s306a`; F2 (a) owed (the night of 2026-12-21 UTC)
 **Version:** `0.138.01` → **`0.139.00`** (feat: the sensor gains a guarantee it did not make)
 **Effort:** S
 **Decisions:** [DL-347](../design-log.md) (seven decisions, each with what it ruled out) · [DL-301](../design-log-archive/DL-274-to-301.md) (the container sensor, S275) · work-queue 151
@@ -1307,3 +1307,18 @@ path are in `orchestration/`.
 | B22 | `container_alarm_text.py` | `kind = ("", None) if words else (str(fact.get("kind", "")), _code(fact))` | `kind = (str(fact.get("kind", "")), _code(fact))` | `test_a_nights_refused_app_is_told_once_and_named` |
 | B23 | `container_alarm_text.py` | `if group.words:` | `if False:` | `test_a_nights_refused_app_is_told_once_and_named` |
 | B24 | `container_refusals.py` | `not isinstance(failed, list \| tuple) or not failed` | `not failed` | `test_only_an_open_dated_escalation_that_names_a_credential_counts` |
+
+## Planner's verification — 2026-12-19
+
+Kit OneDrive `s307-2026-12-19/handback/`.
+
+- **Blobs:** each of the 12 Appendix B files on `08a2140f` has the blob Appendix B names and the prototype's; the branch changes those twelve, the four test files, this spec and the sprint README, nothing else. In this spec the builder changed its own sections and three errors of the planner's, each correctly: the new module is 132 lines, not 128; the red run is 8 failed, 2 passed, not 7 and 3 (the module list reaches a second test, `test_a29_sensor_has_only_log_reads_and_identity_get`); B19's file is `orchestration/laws/dispatcher/laws.md`.
+- **Breaks:** the kit's `s307_breaks.py` against the builder's tests: 24 of 24 red, each on its named test, the tree clean after (`s307_breaks_builder.txt`).
+- **The planner's tests in place** of the builder's: 28 passed; the builder's files restored after (`planner_tests.txt`).
+- **The step the builder could not run:** `scripts/check_dependency_audit.py` in `../ta-s307`, exit 0, only the four accepted advisories (`audit.txt`). The planner did not repeat the rest of `make ci`: the remote gate ran all 16 steps on the same commit.
+- **Gate:** `make gate-ran` from `../ta-s307`: GATE PROVEN for `08a2140f5f88e7dd089041af8b99b095843a5aac` (CI, CodeQL, Security Findings, attempt 1).
+- **CodeQL:** 151 open on the branch against S306's 151, the same by rule, severity and path; 0 errors (`codeql_open_sprint307.txt`, now the baseline).
+- **`main`:** fast-forwarded `0363c64a` → `08a2140f`, tag `v0.139.00`.
+- **F1:** `s307_replay.py 2026-12-10` on `08a2140f`, the live graph only read: 26 live messages against 10 replayed, 483 alarms, 0 left untold, every text equal to the prototype's (`s307_replay_08a2140f.txt`).
+- **Deploy:** on the operator's word. No injected pack moved since `s306a`'s `626cbef4`, and every pack on the 18 targets decodes to the repository's file, so an image-only retag. Images `s307` from `v0.139.00` (run 50461317486, 15 of 15); `dispatcher-cron` 07:46:57 and `status-cron` 07:47:23 UTC, both `Succeeded`; all 18 targets equal to the snapshot taken before but for those two tags (`deploy_verify_s307.txt`). `status-cron` then fired 14 times on `s307`, 07:52 to 08:57 UTC, all `Succeeded` in about 20 s with their usual line, 0 `Fault`s; no `/status` was asked in that hour, so no brief has yet been sent from `s307`. No `DeployRecord`: it records a whole-fleet tag, and 16 apps did not move. So the board reads the fleet *behind* until the next whole-fleet retag.
+- **Not done:** F2 (a), the night of 2026-12-21 UTC; F2 (b), the next night a credential is refused.

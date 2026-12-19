@@ -1,7 +1,7 @@
 """A27-A29: declared writes, injected Telegram and the sensor's read-only surface.
 
 Agent: orchestration
-Role: prove pack vocabulary, transport payload and the image's nine module copies.
+Role: prove pack vocabulary, transport payload and the image's ten module copies.
 External I/O: reads local source and pack files only.
 """
 
@@ -33,6 +33,7 @@ MODULES = (
     "container_lines",
     "container_logs",
     "container_queries",
+    "container_refusals",
     "container_sensor",
     "container_sensor_graph",
     "container_sensor_guard",
@@ -110,7 +111,7 @@ def test_a29_sensor_has_only_log_reads_and_identity_get() -> None:
 
 
 def test_image_copies_all_sensor_modules() -> None:
-    """DSP-FAIL-04: the job image carries each of the nine sensor modules by name."""
+    """DSP-FAIL-04: the job image carries each of the ten sensor modules by name."""
     dockerfile = (ROOT / "orchestration/Dockerfile").read_text(encoding="utf-8")
     for module in MODULES:
         path = f"orchestration/{module}.py"

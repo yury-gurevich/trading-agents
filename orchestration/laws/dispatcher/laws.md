@@ -1,6 +1,6 @@
 # `Dispatcher` — Laws
 
-**Prefix:** `DSP` · **status:** LOCKED v1.15 · **Owner:** Yury Gurevich
+**Prefix:** `DSP` · **status:** LOCKED v1.16 · **Owner:** Yury Gurevich
 
 > Decide whether the scheduled daily graph-pull run is placed, skipped, held, or placed in degraded posture,
 > brief the operator once on each run it placed, tell the operator when a container of the
@@ -35,7 +35,8 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   component owns.
 - **DSP-IDN-05** — The scheduled dispatcher runs the container sensor (`orchestration/container_*.py`,
   DL-301): on each fire it reads the platform's container events from the log workspace, records the
-  ones it keeps and tells the operator of each alarm once. It reports and never decides: no sensor read
+  ones it keeps and tells the operator of each alarm once, and of a crash loop the master has already
+  escalated once a run (`DSP-IDM-06`). It reports and never decides: no sensor read
   changes a placement, a hold, a notice, the brief's other lines, or any container.
 - **DSP-IDN-06** — The status reader answers the operator's `/status` (`orchestration/status_*.py`,
   `scripts/answer_status.py`, DL-336): one fire reads the operator's bot once and answers each new
@@ -159,7 +160,8 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   `ContainerSensorRead` (its window; the rows it read; what it recorded, its alarms and reports; how
   many it told, and its message id or why the message was not sent; whether the look-back cap or the
   row limit cut it). When alarms are untold it sends one plain-text message for all of them, one line
-  per kind of failure (a kind and an exit code) across apps (DL-301 D5): first how many apps and how
+  per kind of failure (a kind and an exit code, or the one cause `DSP-IDM-06` names) across apps
+  (DL-301 D5): first how many apps and how
   many kinds; then each kind, newest first, with its apps (four named, the rest counted), its repeat
   count when above one (each replica's highest count, summed), its latest time in the operator's zone
   with UTC beside it (UTC alone when the zone cannot be read), and under it the why line of its latest
@@ -168,7 +170,8 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 - **DSP-OUT-08** — From the sensor's first read on, every brief carries one container line before
   needs-you: that the sensor's latest read failed and why; or that it has not read in 24 hours; or that
   it recorded no alarm in 24 hours; or how many alarms it recorded in 24 hours, repeats counted as in
-  `DSP-OUT-07`, naming at most three kinds of failure with their apps and counting the rest. Before the
+  `DSP-OUT-07`, naming at most three kinds of failure with their apps and counting the rest; a refused
+  app's alarms are one kind, under their cause (`DSP-IDM-06`). Before the
   first read the brief carries no such line.
 - **DSP-OUT-09** — A brief whose last 24 hours hold an `AgentInstance` activated on an LLM candidate
   with another passed over, or whose run's `DeliberationRun` names an `llm_switches` line, carries
@@ -244,12 +247,28 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   own fields. Each alarm is told by one message: a sent message adds a `TOLD` edge from its
   `ContainerSensorRead` to every alarm it told. An alarm whose message was not sent stays untold and
   is told by a later fire's message, while it was recorded less than
-  `container_sensor_max_lookback_hours` before that fire.
+  `container_sensor_max_lookback_hours` before that fire. A repeat of a refusal already told gets its
+  `TOLD` edge from the read that told it (`DSP-IDM-06`); that read's `told` stays the number its own
+  message carried.
 - **DSP-IDM-05** — Each ask is answered once. A sent reply writes one `StatusRequest`
   (`status-request:` and the update id) for each new ask it answered, and an ask whose record
   exists is not answered again. A fire confirms past the newest update it read only once its
   reply and help line were sent; a reply or help line not sent leaves the queue unconfirmed, so a
   later fire answers it.
+- **DSP-IDM-06** — A crash loop whose cause the master has escalated is told once a run (DL-347). An
+  alarm is a refusal's when all of these hold: its app has an `Escalation` that names failed
+  credentials and is not resolved (its `agent_type`, `_` read as `-`), written at or at most ten
+  minutes before the alarm happened; it is what a refused start leaves (the platform's `Persistent
+  Failure to start container`, an exit with code 1, or a revision that failed to provision); and its
+  why line is empty or carries the master's answer, `HTTP Error 422`. Such alarms are one kind of
+  failure, `stopped by a refused ` and the credentials of the latest such `Escalation` and
+  ` credential`, and its why says that the master has escalated it and that its restarts are not told
+  again this run. Once a message of a fire told that app's refusal, every later alarm of the same app
+  and the same credentials that a fire of the same UTC date (one run's fires share one) reads joins
+  it and is not sent. Every other alarm is told at once as before: the same app's of another kind,
+  exit code or why line, another app's, other credentials', and the first of the next date. No alarm
+  is dropped: each is recorded, each is counted in the brief (`DSP-OUT-08`), and a refusal whose
+  message was not sent stays untold (`DSP-IDM-04`).
 
 ## Ordering & concurrency (`ORD`)
 
@@ -346,8 +365,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   run's chain to its `Snapshot`, `Fill`, `Fault` and `Flag` facts with their resolutions, the
   master's `AgentInstance` records of the last 24 hours, the active `Position` lots and the
   forecaster's held `BarrierForecast` claims for the run's session, and the pack's acceptance
-  verdict. The sensor depends on the job's managed-identity endpoint and the log
-  workspace's query API. The fleet's sleep depends on the job's managed-identity endpoint, Azure
+  verdict. The sensor depends on the job's managed-identity endpoint, the log
+  workspace's query API and the master's `Escalation` records, which the brief's container line reads
+  too. The fleet's sleep depends on the job's managed-identity endpoint, Azure
   Resource Manager and the run's chain to its `Snapshot`. The status reader depends on the graph
   store, the UTC clock and the operator's bot through the injected port.
 - **DSP-DEP-02** — Every deploy path that makes or changes the dispatcher job keeps the status job
@@ -369,8 +389,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   reconstructable from graph facts and returned dispatcher results.
 - **DSP-OBS-02** — Human notice deadlines name the operator's Melbourne time first and include the
   UTC deadline as a fallback.
-- **DSP-OBS-03** — Each sensor run prints one line: the rows read, the new events, the alarms and how
-  many were told, or the failure. Every alarm and report the sensor kept, and every read, is
+- **DSP-OBS-03** — Each sensor run prints one line: the rows read, the new events, the alarms, how
+  many were told and, when there are any, how many were of a refusal already told, or the failure.
+  Every alarm and report the sensor kept, and every read, is
   reconstructable from `ContainerEvent` and `ContainerSensorRead` facts and their `TOLD` edges.
 - **DSP-OBS-04** — Each fire prints one line that names what it did and why: `placed` with the
   calendar's reason on the fire that wrote the run; `already-placed` on every later fire; `held`
@@ -427,7 +448,7 @@ green only when a functional test cites its ID (conventions §3). Tests + status
       "AnalystRun", "PMRun", "DeliberationRun", "OrderIntent", "ExecutionRun", "MonitorRun",
       "Snapshot", "Fill", "Fault", "FaultResolution", "Flag", "FlagResolution",
       "BrokerPositionSnapshot", "ContainerEvent", "ContainerSensorRead", "AgentInstance",
-      "Position", "BarrierForecast", "StatusRequest"
+      "Position", "BarrierForecast", "StatusRequest", "Escalation"
     ],
     "access": "bounded dispatcher placement; the brief marks only its own RunRequest"
   },
@@ -552,3 +573,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   call 415, because urllib labels a POST's empty body `application/x-www-form-urlencoded`; the
   probe apps of v1.14 were driven by `az rest`, which labels its calls JSON. Re-measured 2026-12-08
   on a running app: the same request 415, labelled JSON 202. `DSP-SEC-05` amended. 69 / 72.
+- v1.16 — S307 (DL-347, work-queue 151): a crash loop the master has escalated is told once a run.
+  Measured 2026-12-19: from 2026-12-10 to 12-18 the `operator` app's refused OpenAI key made 457 of
+  the sensor's 483 alarms and 24 of its 26 messages carried them, two to four a night; all 457 came at most
+  295 s after the app's latest `Escalation`. New `DSP-IDM-06`; `DSP-IDN-05`, `DSP-OUT-07`,
+  `DSP-OUT-08`, `DSP-IDM-04`, `DSP-DEP-01`, `DSP-OBS-03` and `CAP` (`Escalation` read) amended.
+  69 / 72 → 70 / 73.

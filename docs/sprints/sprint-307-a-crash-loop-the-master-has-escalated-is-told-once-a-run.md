@@ -381,13 +381,16 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| *(the builder fills this)* | | | |
+| Refusal matching and joining | dispatcher laws.md v1.15 and test-plan.md; conventions.md; drift-register.md (whole); DL-347 | DSP-IDM-06 (Appendix amendment), DSP-IDM-04, DSP-FAIL-04 | No: D1-D4 fix the match and once-per-UTC-date boundary. |
+| Sensor and printed line | same | DSP-IDN-05, DSP-IDM-04, DSP-OBS-03, DSP-FAIL-04, CAP | No: preserve every event and the original read's told count. |
+| Alarm text and brief | same | DSP-OUT-07, DSP-OUT-08, DSP-DEP-01 | No: D5 preserves counts while naming the cause. |
+| Image, laws, rollups and version | same | DSP-FAIL-04, CAP; conventions sections 3-4 | No: apply Appendix B verbatim, no contracts change. |
 
-**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** *(the builder)*
+**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** Yes: new DSP-IDM-06; six amended clauses and CAP, dispatcher v1.16, 70 / 73. No contracts change. Record written before tests or production edits, 2026-12-19; clean branch at 0363c64a810016a568ed4753e20b735cbb994fd6 in ../ta-s307, no .env.
 
-**Contradictions found between a law and this spec:** *(the builder)*
+**Contradictions found between a law and this spec:** None found; the intended new guarantee is supplied by the authorized Appendix B amendment.
 
-**Laws found silent where a decision was needed:** *(the builder)*
+**Laws found silent where a decision was needed:** No undecided silence; DL-347 D1-D7 and Appendix B settle the new guarantee.
 
 **Clauses that were ⬜ and are now proven:** *(the builder)*
 
@@ -420,13 +423,149 @@ An incomplete handback is returned, not repaired (DL-48).
 
 **Result:** *(the builder)*
 
-**Files changed:** *(the builder)*
+**Files changed:** all 12 production blobs match Appendix B after git apply:
+
+```text
+58f6807a849224000e172c5b3909aeae668d604e  docs/laws/INDEX.md
+f0995f69436bac544db5d88b2ac7d0311f578481  docs/laws/ledger.md
+51ff9311b67f6a4c566949915e7556ea11550520  orchestration/Dockerfile
+5c2ed95e229d6262d1f8cea98590ca104b18dd0c  orchestration/container_alarm_text.py
+5408dec076265ce7134ef81a6d0b66609403b268  orchestration/container_brief.py
+faaae546f73e0a9f02ab57f88d0606b547a999b4  orchestration/container_refusals.py
+8e63d16ae3801ad405026b05d6383c71a414cfb8  orchestration/container_sensor.py
+f3bd7830a11503bfc50bec4f54b3e453628d1b4d  orchestration/container_sensor_guard.py
+eba0c5693f73fdff8853824b5d348ed57d28eefd  orchestration/laws/dispatcher/laws.md
+7517610c542eae8c897f06e217b6eedf12bf1ec7  orchestration/laws/dispatcher/test-plan.md
+d8d699931ca54c0c60bcac68c19a764916d89748  pyproject.toml
+47357686586ba2f12200528eec0b5dce7d1c7960  uv.lock
+```
+
+Final base diff stat follows after the proofs.
 
 **Design decisions:** recorded as [`DL-347`](../design-log.md) by the planner; nothing new.
 
-**Proof — the red run first:** *(the builder)*
+**Proof — the red run first:** both commands run with PYTHON_DOTENV_DISABLED=1, UV_NO_SYNC=1 and UV_OFFLINE=1; exits 1 and 2.
 
-**Proof — the green run:** *(the builder)*
+```text
+FFFFFF..FF                                                               [100%]
+================================== FAILURES ===================================
+______________ test_a_nights_refused_app_is_told_once_and_named _______________
+orchestration\tests\test_container_refusals.py:32: in test_a_nights_refused_app_is_told_once_and_named
+    assert port.alarms == [expected]
+E   AssertionError: assert ['Container a...sable Entity'] == ['Container a...ain this run']
+E
+E     At index 0 diff: 'Container alarm: 1 app, 3 kinds of failure\nrevision failed to provision: operator · Thu 15 Oct 09:29 (22:29 UTC)\nexited with code 1: operator · Thu 15 Oct 09:29 (22:29 UTC)\n  why (operator): urllib.error.HTTPError: HTTP Error 422: Unprocessable Entity\nfailed to start: operator · Thu 15 Oct 09:29 (22:29 UTC)\n  why (operator): urllib.error.HTTPError: HTTP Error 422: Unprocessable Entity' != 'Container alarm: 1 app, 1 kind of failure\nstopped by a refused openai credential ×3: operator · Thu 15 Oct 09:29 (22:29 UTC)\n  why (operator): the master has ...
+E
+E     ...Full output truncated, use '-vv' to show
+______________ test_the_next_run_and_another_credential_are_told ______________
+orchestration\tests\test_container_refusals.py:59: in test_the_next_run_and_another_credential_are_told
+    assert f"stopped by a refused {names} credential" in text
+E   AssertionError: assert 'stopped by a refused openai credential' in 'Container alarm: 1 app, 3 kinds of failure\nrevision failed to provision: operator · Thu 15 Oct 09:29 (22:29 UTC)\nex...perator · Thu 15 Oct 09:29 (22:29 UTC)\n  why (operator): urllib.error.HTTPError: HTTP Error 422: Unprocessable Entity'
+______________ test_a_refusal_not_sent_is_told_by_the_next_fire _______________
+orchestration\tests\test_container_refusals.py:74: in test_a_refusal_not_sent_is_told_by_the_next_fire
+    assert f"stopped by a refused openai credential {TIMES}5:" in port.alarms[1]
+E   AssertionError: assert 'stopped by a refused openai credential ×5:' in 'Container alarm: 1 app, 3 kinds of failure\nrevision failed to provision: operator · Thu 15 Oct 09:33 (22:33 UTC)\nex...perator · Thu 15 Oct 09:33 (22:33 UTC)\n  why (operator): urllib.error.HTTPError: HTTP Error 422: Unprocessable Entity'
+__________ test_another_alarm_is_told_at_once_beside_a_told_refusal ___________
+orchestration\tests\test_container_refusals.py:88: in test_another_alarm_is_told_at_once_beside_a_told_refusal
+    assert fire(graph, port, at, rows).endswith("told 4, 3 of a refusal already told")
+E   AssertionError: assert False
+E    +  where False = <built-in method endswith of str object at 0x0000016B2C920570>('told 4, 3 of a refusal already told')
+E    +    where <built-in method endswith of str object at 0x0000016B2C920570> = 'container-sensor read 7 rows: 7 new events, 7 alarms, told 7'.endswith
+E    +      where 'container-sensor read 7 rows: 7 new events, 7 alarms, told 7' = fire(<kernel.graph_memory.InMemoryGraphStore object at 0x0000016B2B7C63F0>, FakeAlarm(alarms=['Container alarm: 1 app, 3 kinds of failure\nrevision failed to provision: operator · Thu 15 Oct 09:...why (provider): urllib.error.HTTPError: HTTP Error 422: Unprocessable Entity'], sent=True, failure=None, last_error=''), datetime.datetime(2026, 10, 14, 22, 34, tzinfo=datetime.timezone.utc), [{'TimeGenerated': '2026-10-14T22:33:30+00:00', 'time_t': '2026-10-14T22:33:30+00:00', 'ContainerAppName_s': 'operator...4T22:33:42+00:00', 'time_t': '2026-10-14T22:33:42+00:00', 'ContainerAppName_s': 'provider', 'JobName_s': '', ...}, ...])
+_________ test_an_alarm_first_seen_with_a_refusal_keeps_its_own_line __________
+orchestration\tests\test_container_refusals.py:102: in test_an_alarm_first_seen_with_a_refusal_keeps_its_own_line
+    assert port.alarms[0].startswith("Container alarm: 2 apps, 2 kinds of failure\n")
+E   AssertionError: assert False
+E    +  where False = <built-in method startswith of str object at 0x0000016B2B8C05A0>('Container alarm: 2 apps, 2 kinds of failure\n')
+E    +    where <built-in method startswith of str object at 0x0000016B2B8C05A0> = 'Container alarm: 2 apps, 3 kinds of failure\nfailed to start ×2: operator, scanner · Thu 15 Oct 09:30 (22:30 UTC)\n  ...perator · Thu 15 Oct 09:29 (22:29 UTC)\n  why (operator): urllib.error.HTTPError: HTTP Error 422: Unprocessable Entity'.startswith
+__________ test_the_brief_names_the_cause_apart_from_other_failures ___________
+orchestration\tests\test_container_refusals.py:114: in test_the_brief_names_the_cause_apart_from_other_failures
+    assert container_line(graph, now=at, timezone="Australia/Melbourne") == (
+E   AssertionError: assert 'Containers: ...tor, scanner)' == 'Containers: ...art (scanner)'
+E
+E     - Containers: 6 alarms in 24 hours: stopped by a refused openai credential ×5 (operator); failed to start (scanner)
+E     + Containers: 6 alarms in 24 hours: revision failed to provision (operator); exited with code 1 ×2 (operator); failed to start ×3 (operator, scanner)
+_____________ test_a29_sensor_has_only_log_reads_and_identity_get _____________
+orchestration\tests\test_container_vocabulary.py:101: in test_a29_sensor_has_only_log_reads_and_identity_get
+    (ROOT / "orchestration" / f"{name}.py").read_text(encoding="utf-8")
+..\..\..\miniconda3\Lib\pathlib\_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\miniconda3\Lib\pathlib\_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\miniconda3\Lib\pathlib\_local.py:537: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\yury_\\Downloads\\project\\ta-s307\\orchestration\\container_refusals.py'
+____________________ test_image_copies_all_sensor_modules _____________________
+orchestration\tests\test_container_vocabulary.py:118: in test_image_copies_all_sensor_modules
+    assert f"COPY {path} {path}\n" in dockerfile
+E   assert 'COPY orchestration/container_refusals.py orchestration/container_refusals.py\n' in '# Scheduled dispatcher image.\n# Places the day-keyed RunRequest from a Container Apps Job.\nFROM dhi.io/python:3.13-...nENV PATH="/app/.venv/bin:${PATH}"\nCOPY --from=build /app /app\nCMD ["python", "scripts/dispatch_scheduled_run.py"]\n'
+============================== warnings summary ===============================
+.venv\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\yury_\Downloads\project\ta-s307\.venv\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED orchestration/tests/test_container_refusals.py::test_a_nights_refused_app_is_told_once_and_named
+FAILED orchestration/tests/test_container_refusals.py::test_the_next_run_and_another_credential_are_told
+FAILED orchestration/tests/test_container_refusals.py::test_a_refusal_not_sent_is_told_by_the_next_fire
+FAILED orchestration/tests/test_container_refusals.py::test_another_alarm_is_told_at_once_beside_a_told_refusal
+FAILED orchestration/tests/test_container_refusals.py::test_an_alarm_first_seen_with_a_refusal_keeps_its_own_line
+FAILED orchestration/tests/test_container_refusals.py::test_the_brief_names_the_cause_apart_from_other_failures
+FAILED orchestration/tests/test_container_vocabulary.py::test_a29_sensor_has_only_log_reads_and_identity_get
+FAILED orchestration/tests/test_container_vocabulary.py::test_image_copies_all_sensor_modules
+8 failed, 2 passed, 1 warning in 2.76s
+```
+
+```text
+=================================== ERRORS ====================================
+____ ERROR collecting orchestration/tests/test_container_refusal_match.py _____
+ImportError while importing test module 'C:\Users\yury_\Downloads\project\ta-s307\orchestration\tests\test_container_refusal_match.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+..\..\..\miniconda3\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+orchestration\tests\test_container_refusal_match.py:13: in <module>
+    from orchestration.container_refusals import open_refusals, refused_credentials
+E   ModuleNotFoundError: No module named 'orchestration.container_refusals'
+============================== warnings summary ===============================
+.venv\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\yury_\Downloads\project\ta-s307\.venv\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR orchestration/tests/test_container_refusal_match.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 warning, 1 error in 2.38s
+```
+
+**Proof — the green run:** exact four-file command in step 4; exit 0.
+
+```text
+............................                                             [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\yury_\Downloads\project\ta-s307\.venv\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+28 passed, 1 warning in 3.13s
+
+```
 
 **Guards planted:** *(the builder)*
 
@@ -442,7 +581,8 @@ An incomplete handback is returned, not repaired (DL-48).
 
 ## Return notes
 
-- *(the builder)*
+- Red-count correction: 8 failed, 2 passed (not 7 / 3): adding the missing module to MODULES makes both the source-read test A29 and image-copy test fail, as well as R1-R6. Both are intentional missing-module failures; no existing expectation was changed. Appendix B supplies the module and image copy.
+- Initial clean base: 0363c64a810016a568ed4753e20b735cbb994fd6; no network, sync, live graph, Azure or Telegram calls authorized.
 
 ---
 

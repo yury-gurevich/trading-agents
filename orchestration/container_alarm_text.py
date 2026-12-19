@@ -54,7 +54,7 @@ BRIEF_GROUPS = 3
 
 @dataclass(frozen=True)
 class AlarmGroup:
-    """Events of one kind and exit code: their apps, count, latest time and why."""
+    """Events of one kind and exit code, or of one named cause: apps, count, why."""
 
     kind: str
     exit_code: int | None
@@ -63,19 +63,24 @@ class AlarmGroup:
     last: datetime
     why: str
     why_app: str = ""
+    words: str = ""  # a cause the sensor named, in place of the kind's own words
 
 
 def group_events(facts: Iterable[Mapping[str, object]]) -> list[AlarmGroup]:
-    """Group event properties by kind and exit code; the newest group first."""
-    buckets: dict[tuple[str, int | None], list[Mapping[str, object]]] = {}
+    """Group event properties by kind and exit code, or by words; the newest first."""
+    buckets: dict[tuple[str, int | None, str], list[Mapping[str, object]]] = {}
     for fact in facts:
-        buckets.setdefault((str(fact.get("kind", "")), _code(fact)), []).append(fact)
+        words = str(fact.get("words", ""))
+        kind = ("", None) if words else (str(fact.get("kind", "")), _code(fact))
+        buckets.setdefault((*kind, words), []).append(fact)
     groups = [_group(key, items) for key, items in buckets.items()]
     return sorted(groups, key=lambda item: (-item.last.timestamp(), item.kind))
 
 
 def kind_words(group: AlarmGroup) -> str:
     """Say what happened, in the operator's words."""
+    if group.words:
+        return group.words
     if group.kind == EXIT_ERROR:
         if group.exit_code is None:
             return "exited with an error"
@@ -122,7 +127,7 @@ def brief_summary(groups: Sequence[AlarmGroup]) -> str:
 
 
 def _group(
-    key: tuple[str, int | None], items: list[Mapping[str, object]]
+    key: tuple[str, int | None, str], items: list[Mapping[str, object]]
 ) -> AlarmGroup:
     # One replica's repeats arrive as rows with a rising count: take its highest.
     peaks: dict[tuple[str, str, str], int] = {}
@@ -144,6 +149,7 @@ def _group(
         last=_moment(ordered[-1]),
         why=str(latest.get("error_line", "")),
         why_app=str(latest.get("app", "")),
+        words=key[2],
     )
 
 

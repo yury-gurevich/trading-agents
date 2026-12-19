@@ -14,6 +14,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from orchestration.container_alarm_text import brief_summary, group_events
+from orchestration.container_refusals import open_refusals, worded
 from orchestration.container_sensor_graph import CONTAINER_EVENT, READ_OK, SENSOR_READ
 from orchestration.daily_brief_fills import parse_instant
 from orchestration.daily_brief_text import local_stamp
@@ -52,7 +53,7 @@ def container_line(graph: GraphStore, *, now: datetime, timezone: str) -> str | 
     ]
     if not recorded:
         return "Containers: no alarm in 24 hours"
-    groups = group_events(recorded)
+    groups = group_events(worded(recorded, open_refusals(graph)))
     total = sum(group.times for group in groups)
     noun = "alarm" if total == 1 else "alarms"
     return f"Containers: {total} {noun} in 24 hours: {brief_summary(groups)}"

@@ -75,6 +75,7 @@ COPY orchestration/container_events.py orchestration/container_events.py
 COPY orchestration/container_lines.py orchestration/container_lines.py
 COPY orchestration/container_logs.py orchestration/container_logs.py
 COPY orchestration/container_queries.py orchestration/container_queries.py
+COPY orchestration/container_refusals.py orchestration/container_refusals.py
 COPY orchestration/container_sensor.py orchestration/container_sensor.py
 COPY orchestration/container_sensor_graph.py orchestration/container_sensor_graph.py
 COPY orchestration/container_sensor_guard.py orchestration/container_sensor_guard.py

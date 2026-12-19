@@ -106,6 +106,8 @@ def _told(graph: GraphStore, outcome: SensorOutcome) -> str:
         f"container-sensor read {outcome.rows} rows: {outcome.recorded} new events, "
         f"{outcome.alarms} alarms, told {outcome.told}"
     )
+    if outcome.repeats:
+        line += f", {outcome.repeats} of a refusal already told"
     if outcome.send_error:
         _record(graph, f"container alarm not sent: {outcome.send_error}")
         line += f", send failed ({outcome.send_error})"

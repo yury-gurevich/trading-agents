@@ -19,6 +19,7 @@ from orchestration.container_alarm_text import alarm_message, group_events
 from orchestration.container_events import ContainerEvent, classify
 from orchestration.container_lines import LINE_WINDOW, choose_line, platform_why
 from orchestration.container_queries import EVENT_ROWS_MAX
+from orchestration.container_refusals import join_told, open_refusals, worded
 from orchestration.container_sensor_graph import (
     CONTAINER_EVENT,
     READ_OK,
@@ -39,6 +40,7 @@ if TYPE_CHECKING:
     from kernel import GraphStore, Node
     from orchestration.container_logs import LogReader
     from orchestration.container_queries import Row
+    from orchestration.container_refusals import Refusals
     from orchestration.settings import OrchestratorSettings
 
 _Lines = dict[str, list[tuple["datetime", str]]]
@@ -64,6 +66,7 @@ class SensorOutcome:
     alarms: int
     told: int
     send_error: str
+    repeats: int = 0
 
 
 def sense_containers(
@@ -87,9 +90,13 @@ def sense_containers(
             CONTAINER_EVENT, event.key, event_props(event, why, key, until)
         )
     lookback = until - timedelta(hours=settings.container_sensor_max_lookback_hours)
-    untold = untold_alarms(graph, lookback)
+    pending, refusals = untold_alarms(graph, lookback), open_refusals(graph)
+    untold = join_told(graph, pending, refusals, until)
+    repeats = len(pending) - len(untold)
     cap = settings.container_sensor_max_lookback_hours if capped else None
-    message_id, send_error = _tell(port, untold, settings=settings, capped_hours=cap)
+    message_id, send_error = _tell(
+        port, untold, refusals, settings=settings, capped_hours=cap
+    )
     alarms = sum(1 for event in events if event.alarm)
     told = len(untold) if message_id is not None else 0
     props: dict[str, object] = {
@@ -113,7 +120,7 @@ def sense_containers(
     if message_id is not None:
         for node in untold:
             graph.add_edge(read, node, TOLD)
-    return SensorOutcome(key, len(rows), len(events), alarms, told, send_error)
+    return SensorOutcome(key, len(rows), len(events), alarms, told, send_error, repeats)
 
 
 def _new_events(graph: GraphStore, rows: Sequence[Row]) -> list[ContainerEvent]:
@@ -157,6 +164,7 @@ def _why(event: ContainerEvent, lines: _Lines) -> str:
 def _tell(
     port: AlarmPort,
     untold: Sequence[Node],
+    refusals: Refusals,
     *,
     settings: OrchestratorSettings,
     capped_hours: int | None,
@@ -164,7 +172,7 @@ def _tell(
     if not untold:
         return None, ""
     text = alarm_message(
-        group_events(node.props for node in untold),
+        group_events(worded([node.props for node in untold], refusals)),
         timezone=settings.operator_timezone,
         limit=settings.container_sensor_alarm_groups_max,
         capped_hours=capped_hours,

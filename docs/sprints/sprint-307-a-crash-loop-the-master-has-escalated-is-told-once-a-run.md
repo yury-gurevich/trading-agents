@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-307-a-crash-loop-the-master-has-escalated-is-told-once-a-run`
-**Status:** SPEC — for Codex, 2026-12-19
+**Status:** BUILT — 2026-12-19; local implementation proven; dependency audit not done (network forbidden)
 **Version:** `0.138.01` → **`0.139.00`** (feat: the sensor gains a guarantee it did not make)
 **Effort:** S
 **Decisions:** [DL-347](../design-log.md) (seven decisions, each with what it ruled out) · [DL-301](../design-log-archive/DL-274-to-301.md) (the container sensor, S275) · work-queue 151
@@ -161,7 +161,7 @@ escalation is resolved" (none ever is, so it would be silent for good), and leav
 
 | What | Detail |
 | --- | --- |
-| Files changed | `orchestration/container_refusals.py` (new, 128 lines); `container_sensor.py` (179 → 187); `container_alarm_text.py` (183 → 189); `container_brief.py` (58 → 59); `container_sensor_guard.py` (160 → 162); `Dockerfile`; dispatcher `laws.md`, `test-plan.md`; `docs/laws/ledger.md`, `INDEX.md`; `pyproject.toml`, `uv.lock`; the tests |
+| Files changed | `orchestration/container_refusals.py` (new, 132 lines); `container_sensor.py` (179 → 187); `container_alarm_text.py` (183 → 189); `container_brief.py` (58 → 59); `container_sensor_guard.py` (160 → 162); `Dockerfile`; dispatcher `laws.md`, `test-plan.md`; `docs/laws/ledger.md`, `INDEX.md`; `pyproject.toml`, `uv.lock`; the tests |
 | Agents affected | none: `orchestration` only |
 | Contract change? | no |
 | Graph vocabulary change? | no: `Escalation`, `TOLD` and both its ends are in the pack already |
@@ -229,12 +229,12 @@ Appendix B, the two new files with `test_container_vocabulary.py` and `test_disp
 
 ## Success factors
 
-- [ ] R1 to R6 and the module test red on the unchanged code, all green after Appendix B (both outputs pasted).
-- [ ] The twelve files equal Appendix B's blob ids after `git apply`.
-- [ ] Every existing test passes with its expectations unchanged.
-- [ ] Law cycle: `DSP-IDM-06` proven, v1.16, 70 / 73 (Appendix B).
-- [ ] Appendix C's twenty-four breaks each red on their named test, each restored.
-- [ ] Every touched module < 200 lines.
+- [x] R1 to R6 and the module test red on the unchanged code, all green after Appendix B (both outputs pasted).
+- [x] The twelve files equal Appendix B's blob ids after `git apply`.
+- [x] Every existing test passes with its expectations unchanged.
+- [x] Law cycle: `DSP-IDM-06` proven, v1.16, 70 / 73 (Appendix B).
+- [x] Appendix C's twenty-four breaks each red on their named test, each restored.
+- [x] Every touched module < 200 lines.
 - [ ] `make ci` exit 0, 100.00 % coverage (a step the sandbox cannot run named "not done").
 
 ---
@@ -259,7 +259,7 @@ with little room: do not grow them past Appendix B.
 ## Guardrails (every sprint)
 
 - No agent imports another agent; kernel imports nothing above it (`import-linter`).
-- Every module < 200 lines (warn at 150). 📌 `container_refusals.py` **128**, `container_sensor.py`
+- Every module < 200 lines (warn at 150). 📌 `container_refusals.py` **132**, `container_sensor.py`
   **187**, `container_alarm_text.py` **189**.
 - Module docstring declares `Agent:` / `Role:` / `External I/O:`.
 - `make ci` **every step** green, **100.00 %**. **Never measure the gate through a pipe.**
@@ -392,7 +392,7 @@ An incomplete handback is returned, not repaired (DL-48).
 
 **Laws found silent where a decision was needed:** No undecided silence; DL-347 D1-D7 and Appendix B settle the new guarantee.
 
-**Clauses that were ⬜ and are now proven:** *(the builder)*
+**Clauses that were ⬜ and are now proven:** New DSP-IDM-06 is proven by R1-R5 and M1-M4. Amended DSP-OUT-07, DSP-OUT-08, DSP-IDM-04 and DSP-OBS-03 are re-proven. DSP-DEP-01 retains its existing gray row for the unproven dependency envelope.
 
 ---
 
@@ -400,28 +400,28 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| R1 | *(the builder)* | | | |
-| R2 | *(the builder)* | | | |
-| R3 | *(the builder)* | | | |
-| R4 | *(the builder)* | | | |
-| R5 | *(the builder)* | | | |
-| R6 | *(the builder)* | | | |
-| M1 | *(the builder)* | | | |
-| M2 | *(the builder)* | | | |
-| M3 | *(the builder)* | | | |
-| M4 | *(the builder)* | | | |
+| R1 | `test_a_nights_refused_app_is_told_once_and_named` | `orchestration/tests/test_container_refusals.py` | PASS | DSP-IDM-06, DSP-OBS-03 |
+| R2 | `test_the_next_run_and_another_credential_are_told` | `orchestration/tests/test_container_refusals.py` | PASS | DSP-IDM-06 |
+| R3 | `test_a_refusal_not_sent_is_told_by_the_next_fire` | `orchestration/tests/test_container_refusals.py` | PASS | DSP-IDM-06, DSP-IDM-04 |
+| R4 | `test_another_alarm_is_told_at_once_beside_a_told_refusal` | `orchestration/tests/test_container_refusals.py` | PASS | DSP-IDM-06 |
+| R5 | `test_an_alarm_first_seen_with_a_refusal_keeps_its_own_line` | `orchestration/tests/test_container_refusals.py` | PASS | DSP-OUT-07, DSP-IDM-06 |
+| R6 | `test_the_brief_names_the_cause_apart_from_other_failures` | `orchestration/tests/test_container_refusals.py` | PASS | DSP-OUT-08 |
+| M1 | `test_a_refused_start_leaves_these_alarms` | `orchestration/tests/test_container_refusal_match.py` | PASS | DSP-IDM-06 |
+| M2 | `test_every_other_alarm_keeps_its_own_cause` | `orchestration/tests/test_container_refusal_match.py` | PASS | DSP-IDM-06 |
+| M3 | `test_only_an_open_dated_escalation_that_names_a_credential_counts` | `orchestration/tests/test_container_refusal_match.py` | PASS | DSP-IDM-06 |
+| M4 | `test_the_latest_refusal_names_the_credentials` | `orchestration/tests/test_container_refusal_match.py` | PASS | DSP-IDM-06 |
 
-**Tests added beyond the plan:** *(the builder)*
+**Tests added beyond the plan:** None. Ten exact names; M1 has five cases and M2 ten cases. Assertions also pin the original read's told count, every TOLD edge and the absence of pending alarms.
 
 ---
 
 ## Closeout — evidence
 
-**Status:** *(the builder: BUILT)*
+**Status:** BUILT; implementation/proof checkpoint committed as `841026fe3303825189e8fa2c11856a9ac2354134`. Final handback is a subsequent docs commit on this branch; its SHA is returned with the handback.
 
-**Tree the proofs ran in (and `.env` present?):** *(the builder)*
+**Tree the proofs ran in (and `.env` present?):** `C:/Users/yury_/Downloads/project/ta-s307`, branch `sprint-307-a-crash-loop-the-master-has-escalated-is-told-once-a-run`. `Test-Path .env` returned `False`, verified again at closeout. Production and tests at checkpoint `841026fe3303825189e8fa2c11856a9ac2354134`; only this spec and the README status change afterward.
 
-**Result:** *(the builder)*
+**Result:** 12 / 12 exact Appendix B blobs; 28 focused tests passed; 24 / 24 named breaks red and restored with git checkout; full pytest passed at 100.00% coverage. Full `make ci` is verified failing, exit 2, because dependency audit is not done under the no-network instruction. Both remaining security checks passed separately. Push, remote gate, merge, deployment and live proof are not done.
 
 **Files changed:** all 12 production blobs match Appendix B after git apply:
 
@@ -440,7 +440,29 @@ d8d699931ca54c0c60bcac68c19a764916d89748  pyproject.toml
 47357686586ba2f12200528eec0b5dce7d1c7960  uv.lock
 ```
 
-Final base diff stat follows after the proofs.
+Base `0363c64a810016a568ed4753e20b735cbb994fd6`; exactly the 18 authorized files. Actual `git diff --stat 0363c64a810016a568ed4753e20b735cbb994fd6` snapshot before inserting this evidence block (only this spec's evidence-line count changes afterward):
+
+```text
+ docs/laws/INDEX.md                                 |   2 +-
+ docs/laws/ledger.md                                |   2 +-
+ docs/sprints/README.md                             |   2 +-
+ ...-the-master-has-escalated-is-told-once-a-run.md | 305 ++++++++++++++++++---
+ orchestration/Dockerfile                           |   1 +
+ orchestration/container_alarm_text.py              |  16 +-
+ orchestration/container_brief.py                   |   3 +-
+ orchestration/container_refusals.py                | 132 +++++++++
+ orchestration/container_sensor.py                  |  16 +-
+ orchestration/container_sensor_guard.py            |   2 +
+ orchestration/laws/dispatcher/laws.md              |  47 +++-
+ orchestration/laws/dispatcher/test-plan.md         |  15 +-
+ orchestration/tests/container_refusal_helpers.py   |  93 +++++++
+ .../tests/test_container_refusal_match.py          | 101 +++++++
+ orchestration/tests/test_container_refusals.py     | 151 ++++++++++
+ orchestration/tests/test_container_vocabulary.py   |   5 +-
+ pyproject.toml                                     |   2 +-
+ uv.lock                                            |   2 +-
+ 18 files changed, 824 insertions(+), 73 deletions(-)
+```
 
 **Design decisions:** recorded as [`DL-347`](../design-log.md) by the planner; nothing new.
 
@@ -567,15 +589,101 @@ ERROR orchestration/tests/test_container_refusal_match.py
 
 ```
 
-**Guards planted:** *(the builder)*
+**Guards planted:** each on its named test, exit 1, restored before the next. Individual outputs are `../s307-evidence/break-1.txt` through `break-24.txt`.
 
-**Module line counts:** *(the builder)*
+```text
+B1: test_a_nights_refused_app_is_told_once_and_named - RED (exit 1); restored with git checkout
+B2: test_a_nights_refused_app_is_told_once_and_named - RED (exit 1); restored with git checkout
+B3: test_the_next_run_and_another_credential_are_told - RED (exit 1); restored with git checkout
+B4: test_the_next_run_and_another_credential_are_told - RED (exit 1); restored with git checkout
+B5: test_every_other_alarm_keeps_its_own_cause - RED (exit 1); restored with git checkout
+B6: test_every_other_alarm_keeps_its_own_cause - RED (exit 1); restored with git checkout
+B7: test_every_other_alarm_keeps_its_own_cause - RED (exit 1); restored with git checkout
+B8: test_every_other_alarm_keeps_its_own_cause - RED (exit 1); restored with git checkout
+B9: test_every_other_alarm_keeps_its_own_cause - RED (exit 1); restored with git checkout
+B10: test_a_refused_start_leaves_these_alarms - RED (exit 1); restored with git checkout
+B11: test_every_other_alarm_keeps_its_own_cause - RED (exit 1); restored with git checkout
+B12: test_only_an_open_dated_escalation_that_names_a_credential_counts - RED (exit 1); restored with git checkout
+B13: test_only_an_open_dated_escalation_that_names_a_credential_counts - RED (exit 1); restored with git checkout
+B14: test_the_latest_refusal_names_the_credentials - RED (exit 1); restored with git checkout
+B15: test_a_nights_refused_app_is_told_once_and_named - RED (exit 1); restored with git checkout
+B16: test_the_brief_names_the_cause_apart_from_other_failures - RED (exit 1); restored with git checkout
+B17: test_a_nights_refused_app_is_told_once_and_named - RED (exit 1); restored with git checkout
+B18: test_image_copies_all_sensor_modules - RED (exit 1); restored with git checkout
+B19: test_every_fire_stays_inside_the_declared_capability - RED (exit 1); restored with git checkout
+B20: test_every_other_alarm_keeps_its_own_cause - RED (exit 1); restored with git checkout
+B21: test_a_refusal_not_sent_is_told_by_the_next_fire - RED (exit 1); restored with git checkout
+B22: test_a_nights_refused_app_is_told_once_and_named - RED (exit 1); restored with git checkout
+B23: test_a_nights_refused_app_is_told_once_and_named - RED (exit 1); restored with git checkout
+B24: test_only_an_open_dated_escalation_that_names_a_credential_counts - RED (exit 1); restored with git checkout
+```
 
-**`make ci`:** *(the builder)*
+**Module line counts:**
 
-**`make gate-ran`:** the planner's, after push.
+```text
+orchestration/container_refusals.py: 132
+orchestration/container_sensor.py: 187
+orchestration/container_alarm_text.py: 189
+orchestration/container_brief.py: 59
+orchestration/container_sensor_guard.py: 162
+orchestration/tests/container_refusal_helpers.py: 93
+orchestration/tests/test_container_refusals.py: 151
+orchestration/tests/test_container_refusal_match.py: 101
+```
 
-**Not met / verified failing:** *(the builder)*
+**`make ci`:** redirected directly to `C:/Users/yury_/Downloads/project/s307-evidence/make-ci.txt`, exit **2** (`make-ci.exit`); never measured through a pipe. Environment: `PYTHON_DOTENV_DISABLED=1`, `UV_NO_SYNC=1`, `UV_OFFLINE=1`, `PYTHONUTF8=1`; an external `PYTHONPATH` guard blocks audit entry and external Python sockets/DNS. Make probes of the exact audit recipe and pip-audit each exited 2 / child 86 before entry (`probe-audit.txt`, `probe-pip.txt`, re-proven after guard narrowing in `probe-audit-final.txt`, `probe-pip-final.txt`). No lock or sync command ran.
+
+| Step | Verdict | Printed evidence / exit proof |
+| --- | --- | --- |
+| 1 ruff | PASS | `uv run ruff check . --output-format=github` completed silently; step 2 reached |
+| 2 format | PASS | `1928 files already formatted` |
+| 3 mypy | PASS | `Success: no issues found in 1351 source files` |
+| 4 import-linter | PASS | `Contracts: 5 kept, 0 broken.` |
+| 5 module size | PASS | recipe completed, existing WARN/LEGACY lines only; step 6 reached |
+| 6 module header | PASS | `uv run python scripts/check_module_header.py kernel contracts agents orchestration surfaces scripts` completed silently; step 7 reached |
+| 7 law coverage | PASS | `uv run python scripts/check_law_coverage.py` completed silently; step 8 reached |
+| 8 PARAM/settings | PASS | recipe completed, existing envelope warnings only; step 9 reached |
+| 9 sprint status | PASS | `docs_seen=313 SPEC=11 BUILT=0 MERGED=302 UNMAPPED=0 MISSING=0` (before final BUILT docs edit) |
+| 10 tracker size | PASS | all trackers within limits; existing functionality-checks warning at 93% |
+| 11 markdown links | PASS | `uv run python scripts/check_markdown_links.py` completed silently; step 12 reached |
+| 12 version scheme | PASS | `uv run python scripts/check_version_scheme.py` completed silently; pytest reached |
+| 13 pytest | PASS | exact totals and coverage below |
+| 14 dependency audit | not done | blocked before entry, child 86, make exit 2; exact lines below |
+| 15 detect-secrets | PASS separately | not reached by make after step 14; same recipe run separately, exit 0 (`security-final.txt`) |
+| 16 untracked secrets | PASS separately | not reached by make after step 14; same recipe run separately, exit 0 (`security-final.txt`) |
+
+```text
+========= 5848 passed, 9 skipped, 2471 warnings in 742.78s (0:12:22) ==========
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+uv run python scripts/check_dependency_audit.py
+S307: dependency audit not done: network forbidden; blocked before audit entry.
+make: *** [Makefile:60: ci] Error 86
+```
+
+Separately run remaining recipes, actual output:
+
+```text
+uv run pre-commit run detect-secrets --all-files
+Detect secrets...........................................................Passed
+DETECT_SECRETS_EXIT=0
+uv run python scripts/check_untracked_secrets.py
+detect-secrets (untracked): no untracked files to scan
+UNTRACKED_SECRETS_EXIT=0
+```
+
+Initial separate detect-secrets was verified failing: the external guard matched an audit filename in the scanner's file arguments (child 86; `security.txt`). The guard was narrowed to the actual launched entry point, both audit probes remained blocked, and the successful retry above scanned all files. Repository code and tests did not change.
+
+Final doc checks: sprint status, tracker size and Markdown links each exited 0 after the BUILT edits (`post-closeout-status.txt`, `post-closeout-tracker.txt`, `post-closeout-links.txt`). Printed status verdict:
+
+```text
+docs_seen=313 SPEC=10 BUILT=1 MERGED=302 UNMAPPED=0 MISSING=0
+```
+
+Full CI success is not claimed.
+
+**`make gate-ran`:** not done; the planner's after push, which is forbidden in this build. Remote CI, CodeQL comparison, merge, F1 replay, deploy and F2 live proof are not done.
+
+**Not met / verified failing:** Full `make ci` is verified failing (exit 2); dependency audit not done because network is forbidden. No other local gate remains failing. Remote and live steps are not done, as listed above.
 
 ---
 
@@ -583,6 +691,11 @@ ERROR orchestration/tests/test_container_refusal_match.py
 
 - Red-count correction: 8 failed, 2 passed (not 7 / 3): adding the missing module to MODULES makes both the source-read test A29 and image-copy test fail, as well as R1-R6. Both are intentional missing-module failures; no existing expectation was changed. Appendix B supplies the module and image copy.
 - Initial clean base: 0363c64a810016a568ed4753e20b735cbb994fd6; no network, sync, live graph, Azure or Telegram calls authorized.
+
+- Count correction: Appendix B's new module is 132 stored lines, not the prose's 128; its blob is still exactly faaae546f73e0a9f02ab57f88d0606b547a999b4. Sensor 187 and alarm text 189 remain exact.
+- Path correction: Appendix C B19's file is `orchestration/laws/dispatcher/laws.md`, not `orchestration/dispatcher/laws.md`; the intended CAP deletion went red on its named existing test, then was restored.
+- Initial commit hooks caught annotations in the new tests, corrected before checkpoint and mutation proof. Successful checkpoint hooks include mypy, Markdown, detect-secrets and law coverage. No existing test expectation changed.
+- The audit needs a network-enabled planner run; no substitute audit report was used. The external guard and evidence are outside the repo. Nothing changed in contracts, STATE, work-queue, design-log or other existing tests; no network, lock, sync, live graph, Azure or Telegram call was made.
 
 ---
 
@@ -1188,7 +1301,7 @@ path are in `orchestration/`.
 | B16 | `container_brief.py` | `worded(recorded, open_refusals(graph))` | `recorded` | `test_the_brief_names_the_cause_apart_from_other_failures` |
 | B17 | `container_sensor_guard.py` | `if outcome.repeats:` | `if False:` | `test_a_nights_refused_app_is_told_once_and_named` |
 | B18 | `Dockerfile` | `COPY orchestration/container_refusals.py orchestration/container_refusals.py⏎` | *(nothing: delete it)* | `test_image_copies_all_sensor_modules` |
-| B19 | `dispatcher/laws.md` | `"StatusRequest", "Escalation"` | `"StatusRequest"` | `test_every_fire_stays_inside_the_declared_capability` |
+| B19 | `laws/dispatcher/laws.md` | `"StatusRequest", "Escalation"` | `"StatusRequest"` | `test_every_fire_stays_inside_the_declared_capability` |
 | B20 | `container_refusals.py` | `refusals.get(str(fact.get("app", "")), [])` | `[one for each in refusals.values() for one in each]` | `test_every_other_alarm_keeps_its_own_cause` |
 | B21 | `container_sensor.py` | `if message_id is not None:⏎        for node in untold:` | `if untold:⏎        for node in untold:` | `test_a_refusal_not_sent_is_told_by_the_next_fire` |
 | B22 | `container_alarm_text.py` | `kind = ("", None) if words else (str(fact.get("kind", "")), _code(fact))` | `kind = (str(fact.get("kind", "")), _code(fact))` | `test_a_nights_refused_app_is_told_once_and_named` |

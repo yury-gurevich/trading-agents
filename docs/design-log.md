@@ -12,6 +12,32 @@ and is marked CLOSED here.
 
 **Older entries are in [design-log-archive/](design-log-archive/INDEX.md)** (tracker trim, [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM): this file keeps the newest forty entries and every older entry that the work queue or STATE links.
 
+## DL-347 - one refused credential gave the operator two to four alarm messages a night for seven nights; a crash loop the master has escalated is told once a run, under its cause, and everything else is told at once as before - status: MEASURED and DECIDED (planner, delegated, 2026-12-19); the operator, 2026-12-15: one line per run, not a stream, and 2026-12-19: *"yes"* (to speccing it); specced as [S307](sprints/sprint-307-a-crash-loop-the-master-has-escalated-is-told-once-a-run.md); work-queue 151
+
+**Why.** The OpenAI account has had no credit since 2026-12-10. At each activation the master tests the `operator` app's key, refuses the app, writes an `Escalation` and answers 422; the app exits and the platform restarts it until the fleet sleeps. The container sensor ([DL-301](design-log-archive/DL-274-to-301.md)) promises that each alarm is told once, and keeps the promise; nothing promises that one *cause* is told once.
+
+**Measured, 2026-12-19, the live graph, read-only** (kit OneDrive `s307-2026-12-19/`).
+
+- *The noise.* 2026-12-10 to 12-18, seven runs: 483 alarms, 457 of them the `operator` app's crash loop, in 24 of the 26 messages, and no message names the cause. On `sched-2026-12-16` the one different event, a failed read of `deliberator-opponent`'s image-pull secret, arrived inside a message of 18 repeats.
+- *What a refused start leaves.* 181 back-offs (*Persistent Failure to start container*), 138 exits with code 1, 138 failed revisions; 318 of the 457 carry the app's last line, `HTTP Error 422`, and 139 carry none. All 457 happened after, and at most 295 s after, the app's latest `Escalation`: the platform's restart wait is capped near five minutes.
+- *`Escalation`s.* 129 since 2026-09-24, every one open: nothing has ever resolved one.
+- *A trap.* An image-pull failure is a `start-failed` with the same platform reason (`status-cron`, 2026-12-18); only its message tells the two apart.
+- *The prototype on those seven nights.* The recorded events replayed read by read: 26 messages become 10, one a night for the refusal and the three others unchanged, the `deliberator-opponent` one now alone; 0 alarms left untold.
+
+**Decided (technical, delegated).**
+
+1. **D1 — four facts tie an alarm to a refusal:** the app (an `Escalation` of its `agent_type` that names credentials and is not resolved), the time (at or within ten minutes after it), the kind (one of the three above), and the why line (empty, or the 422). Any one that differs leaves the alarm as it was, told at once.
+2. **D2 — a repeat gets its `TOLD` edge from the read that told the first.** True to the edge's meaning (the read whose message told it), and the label and edge are in the pack already, so no vocabulary deploy. The read's own `told` count stays what its message carried.
+3. **D3 — once a run, and a run is the UTC date of its fires:** the twelve fires of a night share one.
+4. **D4 — the cause is the app and the set of credentials.** A second credential refused the same night is told.
+5. **D5 — the brief's container line uses the same words and still counts every alarm.** On 2026-12-19 it read *failed to start ×38 (operator, status-cron)*: the explained failure hid the unexplained one.
+6. **D6 — the ten minutes are a constant,** like the sensor's fifteen minutes for a why line: twice the platform's own cap, not a preference of the operator's.
+7. **D7 — `0.139.00`, a feature** (a new clause, `DSP-IDM-06`); the deploy retags `dispatcher-cron` and `status-cron`, since `/status` composes the same brief.
+
+**Ruled out.** *Muting the app's alarms while its credential is refused:* hides its next, different failure. *Once until the `Escalation` is resolved:* none ever is, so one message and then silence for good. *A rolling window of hours:* a number with no meaning to the operator; the run is the unit the brief and the notices already use. *Leaving the repeats untold:* each fire would weigh up to a week of them again (about 450 rows), and the next night's message would count them. *A new edge or property for "covered":* the same fact at the price of a vocabulary deploy on 18 targets. *Matching on time alone:* an image-pull failure or a memory kill inside the ten minutes would vanish into the refusal. *Matching on the 422 alone:* 139 of 457 carry no line. *Closing the `Escalation`s, or a fallback vendor for the `operator` app:* other questions, about the master's law and the app.
+
+**Next.** Codex builds it; the planner verifies, merges on GATE PROVEN, replays the seven nights on merged `main` (F1, $0), and deploys the two jobs on the operator's word. If the OpenAI top-up comes first, the next refused credential is the first live proof of the one message.
+
 ## DL-346 - three orjson advisories have no fixed release; DSPy imports orjson, so the deliberator image carries it, but no served turn calls it; accepted, held by a test that makes orjson fail under all 132 recorded turns - status: MEASURED and DECIDED (planner, delegated, 2026-12-11); the operator, 2026-12-11: *"yes, fixes come first"*; `chore-orjson-unreached`
 
 **Why.** `main`'s CI went red at the dependency audit on `90f7ecc7`, a docs commit (run 48681412298): `orjson 3.11.9: PYSEC-2026-4403 / 4405 / 4406 is not accepted (fix versions: none)`. The advisories were published 2026-12-08 and 2026-12-10, after `cf74c04a`'s green run, so any commit would have failed.

@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING
 
 from agents.provider.finnhub_http import FinnhubHttpClient
 from agents.provider.finnhub_resilience import FeedFailureCollector
+from agents.provider.fundamentals_dating import FigureAgeLimits, RecentFigures
 from agents.provider.fundamentals_parse import (
-    _parse_metrics,
     _parse_news,
     _parse_next_earnings,
     _parse_sector,
@@ -42,6 +42,7 @@ class FinnhubDataSource:
         earnings_lookahead_days: int = 30,
         request_budget_per_minute: int = 55,
         degraded_note_ticker_cap: int = 5,
+        figure_ages: FigureAgeLimits | None = None,
         clock: Callable[[], float] | None = None,
         sleep: Callable[[float], None] | None = None,
     ) -> None:
@@ -58,6 +59,7 @@ class FinnhubDataSource:
         self._max_news_per_ticker = max_news_per_ticker
         self._earnings_lookahead_days = earnings_lookahead_days
         self._degraded_note_ticker_cap = degraded_note_ticker_cap
+        self._figure_ages = figure_ages or FigureAgeLimits()
         self._degraded_notes: list[str] = []
 
     def fetch_ohlcv(
@@ -75,18 +77,20 @@ class FinnhubDataSource:
     def fetch_fundamentals(
         self,
         tickers: tuple[str, ...],
-        window: Window,  # noqa: ARG002 - port signature; metric endpoint is point-in-time.
+        window: Window,
     ) -> dict[str, dict[str, float]]:
-        """Fetch key metrics per ticker; skip tickers with no usable metric."""
+        """Fetch key metrics per ticker; withhold a figure with no recent period."""
         out: dict[str, dict[str, float]] = {}
         failures = self._failures("fundamentals")
+        figures = RecentFigures(window.end, self._figure_ages)
         for ticker in tickers:
             metrics = failures.capture(
-                ticker, lambda t: _parse_metrics(self._download(t))
+                ticker, lambda t: figures.read(t, self._download(t))
             )
             if metrics:
                 out[ticker] = metrics
-        self._record_failures(failures)
+        self._record(failures.note())
+        self._record(figures.note(self._degraded_note_ticker_cap))
         return out
 
     def fetch_news(
@@ -109,7 +113,7 @@ class FinnhubDataSource:
             )
             if headlines:
                 out[ticker] = headlines
-        self._record_failures(failures)
+        self._record(failures.note())
         return out
 
     def fetch_sentiment(
@@ -129,7 +133,7 @@ class FinnhubDataSource:
             )
             if sector is not None:
                 out[ticker] = sector
-        self._record_failures(failures)
+        self._record(failures.note())
         return out
 
     def fetch_earnings(
@@ -149,7 +153,7 @@ class FinnhubDataSource:
             )
             if next_date is not None:
                 out[ticker] = next_date
-        self._record_failures(failures)
+        self._record(failures.note())
         return out
 
     def consume_degraded_feed_notes(self) -> tuple[str, ...]:
@@ -158,8 +162,7 @@ class FinnhubDataSource:
         self._degraded_notes.clear()
         return notes
 
-    def _record_failures(self, failures: FeedFailureCollector) -> None:
-        note = failures.note()
+    def _record(self, note: str | None) -> None:
         if note is not None:
             self._degraded_notes.append(note)
 

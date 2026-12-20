@@ -60,6 +60,26 @@ class ProviderSettings(ProviderFeedSettings):
         le=30,
         unit="sessions",
     )
+    max_quarterly_figure_age_days: int = tunable(
+        270,
+        why=(
+            "Oldest quarter a vendor fundamental may belong to: a quarter, 75 days to "
+            "file the next and one late quarter make 255 (PROV-OUT-10, DL-348)."
+        ),
+        ge=170,
+        le=400,
+        unit="days",
+    )
+    max_annual_figure_age_days: int = tunable(
+        550,
+        why=(
+            "Oldest fiscal year a vendor fundamental may belong to: a year, 75 days to "
+            "file the next and one late quarter make 530 (PROV-OUT-10, DL-348)."
+        ),
+        ge=440,
+        le=800,
+        unit="days",
+    )
     barrier_history_sessions: int = tunable(
         760,
         why=(

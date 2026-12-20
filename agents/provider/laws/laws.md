@@ -2,7 +2,7 @@
 
 # Provider — Laws
 
-**Prefix:** `PROV` · **status:** LOCKED v1.11 · **Owner:** Yury Gurevich
+**Prefix:** `PROV` · **status:** LOCKED v1.12 · **Owner:** Yury Gurevich
 
 > The provider is the system's **single sealed boundary to the outside market**: it turns raw external
 > feeds into clean, validated, provenance-stamped facts so that every other agent can reason on data
@@ -143,6 +143,17 @@ IDs are append-only (conventions §2). A clause is green only when a functional 
   history, `PROV-OUT-08`). A pool of *n* moves cannot put one beyond √(n−1) σ, so the guard can
   exclude only on a session of more than `max_daily_move_sigma`² + 1 moves (66 at 8 σ).
   *(DRIFT-014, DRIFT-088, DRIFT-090, DL-247.)*
+- `PROV-OUT-10` — A vendor **fundamental is served only while it is recent**, and the vendor's own
+  history in the same answer says whether it is. A figure's period is the newest one that holds a
+  number in the quarterly history that dates it; it may end at most `max_quarterly_figure_age_days`
+  before the run's as-of. An **annual ratio** needs that of its quarterly history, and of its own
+  year at most `max_annual_figure_age_days`, so an older year never stands in for a withheld
+  quarter. A figure **no history dates** is withheld, but for the P/E, the net margin and the EPS
+  growth, which were measured right against the filings of the banks the vendor sends no history for.
+  A withheld figure is left out, never replaced (`PROV-NEV-07`); a served one is the vendor's,
+  unchanged. The quality record names the tickers in one bounded note a fetch (one a chunk when the
+  ingest is chunked), `fundamentals_withheld:<count>:<first tickers>:no_recent_period`: the feed
+  answered, so it is not a degraded feed and taints nothing. *(DRIFT-119, DL-348.)*
 
 ## Prohibitions (`NEV`)
 
@@ -334,6 +345,8 @@ semantic contract. **Non-tunable** = structural; changing the value changes what
 | --- | --- | --- | --- | --- |
 | `max_daily_move_sigma` | `8.0` | `float sigma [0.1, 20.0]` | YES | Exclude a ticker whose **newest** session's open-to-close move is extreme against that session's pooled cross-section (`PROV-OUT-09`); an older session is never re-judged. 8, not 4, since DRIFT-012 (legitimate movers). Reachable only on a session of more than 65 names (√(n−1), DRIFT-090). |
 | `max_staleness_days` | `3` | `int days [0, 30]` | YES | Market data older than three sessions flagged as stale. |
+| `max_quarterly_figure_age_days` | `270` | `int days [170, 400]` | YES | Oldest quarter a vendor fundamental may belong to (`PROV-OUT-10`). A quarter, 75 days to file the next and one late quarter make 255. |
+| `max_annual_figure_age_days` | `550` | `int days [440, 800]` | YES | Oldest fiscal year a vendor fundamental may belong to (`PROV-OUT-10`). A year, 75 days to file the next and one late quarter make 530. |
 
 **VIX regime thresholds:**
 
@@ -405,6 +418,8 @@ status:
   is downstream → `PROV-NEV-08`; `mission.md` corrected), DRIFT-003 (FRED/EDGAR in-law deferred →
   `PROV-IN-06`), DRIFT-004 (regime policy inputs → `PROV-OUT-02`), DRIFT-005 (degraded event →
   `PROV-OUT-06`), DRIFT-067 (FMP `^VIX` regime freshness → `PROV-OUT-02`/`PROV-OUT-03`).
+- **CORRECTED (S308)** — DRIFT-119 (`PROV-STA-04` never lets a stale datum pass as fresh, and the
+  provider served vendor fundamentals up to 18 years old as the latest → new `PROV-OUT-10`).
 - **CORRECTED (S243)** — DRIFT-088 (no clause said which bars the extreme-move guard judges; the
   PARAM row said "the requested window", so a real extreme day anywhere in it dropped a name → new
   `PROV-OUT-09`, newest session only; `PROV-OUT-08`'s "unchanged" → "shared"; the PARAM default cell
@@ -527,3 +542,7 @@ status:
   with or without a barrier buy; a run with no recommendation set never does); `PROV-OUT-08` amended
   (one request for the barrier buys, then each held name, once each; the guard's reach restated:
   fewer than 66 tickers cannot fire it). No new clause, contract or tunable; 24 / 67 unchanged.
+- v1.12 — S308 / DL-348 (2026-12-20): `PROV-OUT-10` added and proven: a vendor fundamental is served
+  only while the vendor's own history dates it as recent, and a withheld one is named on the quality
+  record (DRIFT-119). `PROV-STA-04` re-proven for fundamentals. Two `PARAM` rows. No contract, graph
+  property or event changed: 24 / 67 → 25 / 68.

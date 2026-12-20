@@ -369,15 +369,17 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| | | | |
+| `fundamentals_dating.py` | Provider laws v1.11 and test plan, law conventions, drift register, DL-348 | `PROV-OUT-10` (Appendix B), `PROV-STA-04`, `PROV-NEV-07`, `PROV-NEV-08`, `PROV-FAIL-01` | The vendor's period decides eligibility and its number passes through unchanged. |
+| `fundamentals.py`, `composite.py`, `settings.py` | Same sources | `PROV-OUT-10`, `PROV-TRG-05`, `PROV-FAIL-01/02`, PARAM | Use the request window's end to enforce both declared limits and record omissions separately from fetch failures. |
+| `ingest_chunked.py` | Same sources | `PROV-OUT-10`, `PROV-OUT-01`, `PROV-STA-04` | Preserve the withheld-figure note on the merged quality record. |
 
-**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?**
+**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** Yes. One new guarantee, `PROV-OUT-10`, defines when vendor fundamentals are withheld and how the record names affected tickers. `PROV-STA-04` is re-proven for fundamentals. No contracts change. Appendix B supplies v1.12 and the planned 25 / 68 rollup.
 
-**Contradictions found between a law and this spec:**
+**Contradictions found between a law and this spec:** None. `PROV-TRG-05` describes the vendor's latest values and disclaims point-in-time replay. The window end is used to assess the value received in the answer.
 
-**Laws found silent where a decision was needed:**
+**Laws found silent where a decision was needed:** The freshness law left the period source, cutoffs, undated exceptions and disclosure unspecified. DL-348 decides them and Appendix B records DRIFT-119.
 
-**Clauses that were ⬜ and are now proven:**
+**Clauses that were ⬜ and are now proven:** Proof pending at the time of this record. `PROV-OUT-10` is new and `PROV-STA-04` was already green for bars.
 
 ---
 
@@ -404,6 +406,19 @@ An incomplete handback is returned, not repaired (DL-48).
 **Design decisions:** recorded as [`DL-348`](../design-log.md) by the planner; nothing new.
 
 **Proof — the red run first:**
+
+Withheld tests (exit 1) and dating collection (exit 2).
+
+```text
+FAILED agents/provider/tests/test_fundamentals_withheld.py::test_the_withheld_tickers_are_named_once_and_bounded
+FAILED agents/provider/tests/test_fundamentals_withheld.py::test_a_ticker_left_with_no_figure_is_named
+FAILED agents/provider/tests/test_fundamentals_withheld.py::test_the_windows_end_is_the_as_of
+FAILED agents/provider/tests/test_fundamentals_withheld.py::test_the_response_carries_the_note_and_is_not_degraded
+FAILED agents/provider/tests/test_fundamentals_withheld.py::test_the_chunked_ingest_keeps_the_note
+FAILED agents/provider/tests/test_fundamentals_withheld.py::test_the_settings_set_the_limits
+6 failed, 1 passed, 1 warning in 1.96s
+E   ModuleNotFoundError: No module named 'agents.provider.fundamentals_dating'
+```
 
 **Proof — the green run:**
 

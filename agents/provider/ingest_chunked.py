@@ -17,6 +17,7 @@ from itertools import chain
 from typing import TYPE_CHECKING
 
 from agents.provider.domain.integrity import validate_bars
+from agents.provider.fundamentals_dating import is_withheld_note
 from agents.provider.ingest import (
     MARKET_FIELDS,
     _run_window,
@@ -44,17 +45,18 @@ def _chunks(universe: tuple[str, ...], size: int) -> tuple[tuple[str, ...], ...]
 
 
 def _optional_notes(parts: tuple[MarketData, ...]) -> tuple[str, ...]:
-    """Per-chunk optional-field fault notes (`*_degraded`) — kept across the merge.
+    """Per-chunk optional-field notes (`*_degraded`, withheld) — kept across the merge.
 
-    These are real fetch faults. OHLCV-side notes are NOT kept here: they are recomputed
-    on the full batch (per-chunk validation saw only partial data — DL-17).
+    These are fetch faults and withheld figures (PROV-OUT-10). OHLCV-side notes are NOT
+    kept here: they are recomputed on the full batch (per-chunk validation saw only
+    partial data — DL-17).
     """
     return tuple(
         dict.fromkeys(
             note
             for part in parts
             for note in part.quality.notes
-            if is_degraded_feed_note(note)
+            if is_degraded_feed_note(note) or is_withheld_note(note)
         )
     )
 

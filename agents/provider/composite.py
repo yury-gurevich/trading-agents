@@ -91,6 +91,7 @@ def market_source_from_settings(settings: ProviderSettings) -> CompositeDataSour
     from agents.provider.av_sentiment import AlphaVantageSentimentSource
     from agents.provider.fmp_vix import FMPVixSource
     from agents.provider.fundamentals import FinnhubDataSource
+    from agents.provider.fundamentals_dating import FigureAgeLimits
 
     return CompositeDataSource(
         price_source=AlpacaDataSource(
@@ -109,6 +110,10 @@ def market_source_from_settings(settings: ProviderSettings) -> CompositeDataSour
             earnings_lookahead_days=settings.finnhub_earnings_lookahead_days,
             request_budget_per_minute=settings.finnhub_request_budget_per_minute,
             degraded_note_ticker_cap=settings.finnhub_degraded_note_ticker_cap,
+            figure_ages=FigureAgeLimits(
+                quarterly=settings.max_quarterly_figure_age_days,
+                annual=settings.max_annual_figure_age_days,
+            ),
         ),
         sentiment_source=AlphaVantageSentimentSource(
             api_key=settings.alphavantage_api_key,

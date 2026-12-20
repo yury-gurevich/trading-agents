@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-308-a-vendor-figure-is-served-only-while-its-period-is-recent`
-**Status:** SPEC
+**Status:** BUILT
 **Version:** `0.139.00` → **`0.139.01`** (fix: `PROV-STA-04` promises it and the code does not deliver it)
 **Effort:** S
 **Decisions:** [DL-348](../design-log.md) (seven decisions, each with what it ruled out) · DRIFT-119 · work-queue 150
@@ -226,12 +226,12 @@ The seventh, `test_recent_answers_leave_no_note`, passes on both sides: it holds
 
 ## Success factors
 
-- [ ] W1, W2, W3, W5, W6 and W7 red on the unchanged code, all green after Appendix B (both outputs pasted).
-- [ ] The twelve files equal Appendix B's blob ids after `git apply`.
-- [ ] Every existing test passes unedited.
-- [ ] Law cycle: `PROV-OUT-10` proven, v1.12, 25 / 68 (Appendix B).
-- [ ] Appendix C's twenty-three breaks each red on their named test, each restored.
-- [ ] Every touched module < 200 lines.
+- [x] W1, W2, W3, W5, W6 and W7 red on the unchanged code, all green after Appendix B (both outputs pasted).
+- [x] The twelve files equal Appendix B's blob ids after `git apply`.
+- [x] Every existing test passes unedited.
+- [x] Law cycle: `PROV-OUT-10` proven, v1.12, 25 / 68 (Appendix B).
+- [x] Appendix C's twenty-three breaks each red on their named test, each restored.
+- [x] Every touched module < 200 lines.
 - [ ] `make ci` exit 0, 100.00 % coverage (a step the sandbox cannot run named "not done").
 
 ---
@@ -379,7 +379,7 @@ An incomplete handback is returned, not repaired (DL-48).
 
 **Laws found silent where a decision was needed:** The freshness law left the period source, cutoffs, undated exceptions and disclosure unspecified. DL-348 decides them and Appendix B records DRIFT-119.
 
-**Clauses that were ⬜ and are now proven:** Proof pending at the time of this record. `PROV-OUT-10` is new and `PROV-STA-04` was already green for bars.
+**Clauses that were ⬜ and are now proven:** `PROV-OUT-10` is new and proven. W5 re-proves the already-green `PROV-STA-04` for fundamentals.
 
 ---
 
@@ -387,21 +387,84 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| A1 | `test_a_negative_equity_companys_last_positive_figures_are_withheld` | `test_fundamentals_dating.py` | Passed | `PROV-OUT-10` |
+| A2 | `test_an_insurers_2008_current_ratio_is_withheld` | `test_fundamentals_dating.py` | Passed | `PROV-OUT-10` |
+| A3 | `test_a_banks_undated_revenue_growth_is_withheld` | `test_fundamentals_dating.py` | Passed | `PROV-OUT-10` |
+| A4 | `test_figures_of_a_statement_that_stopped_in_2012_are_withheld` | `test_fundamentals_dating.py` | Passed | `PROV-OUT-10` |
+| A5 | `test_an_annual_ratio_does_not_stand_in_for_a_withheld_quarter` | `test_fundamentals_dating.py` | Passed | `PROV-OUT-10` |
+| A6 | `test_an_old_annual_ratio_is_withheld_beside_a_recent_quarter` | `test_fundamentals_dating.py` | Passed | `PROV-OUT-10` |
+| A7 | `test_recent_figures_are_served_unchanged` | `test_fundamentals_dating.py` | Passed | `PROV-OUT-10`, `PROV-NEV-07` |
+| A8 | `test_the_as_of_dates_a_figure_not_the_clock` | `test_fundamentals_dating.py` | Passed | `PROV-OUT-10` |
+| A9 | `test_the_limit_is_inclusive_and_the_newest_period_counts` | `test_fundamentals_dating.py` | Passed (11 cases) | `PROV-OUT-10` |
+| A10 | `test_the_annual_limit_is_inclusive` | `test_fundamentals_dating.py` | Passed (2 cases) | `PROV-OUT-10` |
+| A11 | `test_an_undated_figure_is_withheld_but_for_the_four_measured` | `test_fundamentals_dating.py` | Passed (5 cases) | `PROV-OUT-10`, `PROV-FAIL-01` |
+| A12 | `test_an_answer_that_is_not_an_object_serves_nothing` | `test_fundamentals_dating.py` | Passed | `PROV-FAIL-01` |
+| A13 | `test_every_figure_has_a_history_that_dates_it` | `test_fundamentals_dating.py` | Passed | `PROV-OUT-10` |
+| W1 | `test_the_withheld_tickers_are_named_once_and_bounded` | `test_fundamentals_withheld.py` | Passed | `PROV-OUT-10` |
+| W2 | `test_a_ticker_left_with_no_figure_is_named` | `test_fundamentals_withheld.py` | Passed | `PROV-OUT-10`, `PROV-FAIL-02` |
+| W3 | `test_the_windows_end_is_the_as_of` | `test_fundamentals_withheld.py` | Passed | `PROV-OUT-10` |
+| W4 | `test_recent_answers_leave_no_note` | `test_fundamentals_withheld.py` | Passed | `PROV-OUT-10` |
+| W5 | `test_the_response_carries_the_note_and_is_not_degraded` | `test_fundamentals_withheld.py` | Passed | `PROV-OUT-10`, `PROV-STA-04` |
+| W6 | `test_the_chunked_ingest_keeps_the_note` | `test_fundamentals_withheld.py` | Passed | `PROV-OUT-10` |
+| W7 | `test_the_settings_set_the_limits` | `test_fundamentals_withheld.py` | Passed | `PROV-OUT-10` |
 
-**Tests added beyond the plan:**
+**Tests added beyond the plan:** None. The plan has 35 cases.
 
 ---
 
 ## Closeout — evidence
 
-**Status:**
+**Status:** BUILT in this spec and in the Sprint 308 row of [README.md](README.md). Build and
+mutation checkpoint `f87c8cc33cceaba6e35fa9183a88eb12d515e619`.
 
-**Tree the proofs ran in (and `.env` present?):**
+**Tree the proofs ran in (and `.env` present?):** `C:\Users\yury_\Downloads\project\ta-s308`, branch
+`sprint-308-a-vendor-figure-is-served-only-while-its-period-is-recent`, base `fe846fae5c7f9af5b6013dd32a07b6586dcac5bd`. Root `.env` absent. Pytest ran with
+`PYTHON_DOTENV_DISABLED=1`.
 
-**Result:**
+**Result:** Finnhub fundamentals retain the vendor's values when their histories qualify.
+The 270-day quarter and 550-day fiscal year limits are inclusive. Withheld tickers appear in a
+bounded quality note that survives the chunk merge. Provider laws are v1.12, with 25 of 68 clauses
+proven. Package version is `0.139.01`.
 
-**Files changed:**
+**Files changed:** The 12 Appendix B files, two new test files, this spec and the sprint README.
+`git diff --stat fe846fae` printed:
+
+```text
+ agents/provider/composite.py                       |   5 +
+ agents/provider/fundamentals.py                    |  23 ++-
+ agents/provider/fundamentals_dating.py             | 117 +++++++++++
+ agents/provider/ingest_chunked.py                  |  10 +-
+ agents/provider/laws/laws.md                       |  21 +-
+ agents/provider/laws/test-plan.md                  |   3 +-
+ agents/provider/settings.py                        |  20 ++
+ agents/provider/tests/test_fundamentals_dating.py  | 197 ++++++++++++++++++
+ .../provider/tests/test_fundamentals_withheld.py   | 171 ++++++++++++++++
+ docs/laws/INDEX.md                                 |   2 +-
+ docs/laws/drift-register.md                        |   1 +
+ docs/laws/ledger.md                                |   2 +-
+ docs/sprints/README.md                             |   2 +-
+ ...re-is-served-only-while-its-period-is-recent.md | 228 ++++++++++++++++++---
+ pyproject.toml                                     |   2 +-
+ uv.lock                                            |   2 +-
+ 16 files changed, 761 insertions(+), 45 deletions(-)
+```
+
+`git apply` exit 0. The 12 blob IDs from `git hash-object`:
+
+```text
+82e48e2facbaccb4c32a6f23f473f3c3216419f1  agents/provider/composite.py
+be7e029595545ca6f06a758cf26d88ad9c93f7aa  agents/provider/fundamentals.py
+05f7d95c2cf45e6dfe3ebd896af723a4dd9b698c  agents/provider/fundamentals_dating.py
+3f1a28568213dc0fdc4108f5ddf7bf3e98cbeede  agents/provider/ingest_chunked.py
+34873ba845c221f70c125ba2a631c5a3a2026ce1  agents/provider/laws/laws.md
+32d42af94fb15f248de2e873cd1bf8c1b1dc54dd  agents/provider/laws/test-plan.md
+4f6e90f488d5a1aa88a3de535c135bfbd5946bc5  agents/provider/settings.py
+dc5790bca0706d943887538019bfa0a37dd5c901  docs/laws/INDEX.md
+0a960217891eb8437d49dcc095fe81a3b3ea529b  docs/laws/drift-register.md
+b2bf6897d5bfd27c4723084a7434adb86364973a  docs/laws/ledger.md
+07a88a9bd96c4b339b366780a21d4d83b5d10973  pyproject.toml
+1957505f61dc7821ec6f7edcd6909fdb7ec3fe12  uv.lock
+```
 
 **Design decisions:** recorded as [`DL-348`](../design-log.md) by the planner; nothing new.
 
@@ -420,23 +483,125 @@ FAILED agents/provider/tests/test_fundamentals_withheld.py::test_the_settings_se
 E   ModuleNotFoundError: No module named 'agents.provider.fundamentals_dating'
 ```
 
-**Proof — the green run:**
+**Proof — the green run:** Provider and glossary tests (exit 0).
 
-**Guards planted:**
+```text
+SKIPPED [1] agents\provider\tests\test_sources.py:159: FINNHUB_TEST_NETWORK=1 is not set
+SKIPPED [1] agents\provider\tests\test_stooq.py:66: STOOQ_TEST_NETWORK=1 is not set
+350 passed, 2 skipped, 1 warning in 5.50s
+```
+
+**Guards planted:** Each break failed on its named test. Git checkout restored the file after each run and byte comparison passed.
+
+```text
+B1 test_a_negative_equity_companys_last_positive_figures_are_withheld: red (pytest exit 1), restored
+B2 test_a_banks_undated_revenue_growth_is_withheld: red (pytest exit 1), restored
+B3 test_an_undated_figure_is_withheld_but_for_the_four_measured: red (pytest exit 1), restored
+B4 test_an_annual_ratio_does_not_stand_in_for_a_withheld_quarter: red (pytest exit 1), restored
+B5 test_an_old_annual_ratio_is_withheld_beside_a_recent_quarter: red (pytest exit 1), restored
+B6 test_the_limit_is_inclusive_and_the_newest_period_counts: red (pytest exit 1), restored
+B7 test_the_annual_limit_is_inclusive: red (pytest exit 1), restored
+B8 test_the_limit_is_inclusive_and_the_newest_period_counts: red (pytest exit 1), restored
+B9 test_the_limit_is_inclusive_and_the_newest_period_counts: red (pytest exit 1), restored
+B10 test_figures_of_a_statement_that_stopped_in_2012_are_withheld: red (pytest exit 1), restored
+B11 test_figures_of_a_statement_that_stopped_in_2012_are_withheld: red (pytest exit 1), restored
+B12 test_an_insurers_2008_current_ratio_is_withheld: red (pytest exit 1), restored
+B13 test_the_windows_end_is_the_as_of: red (pytest exit 1), restored
+B14 test_the_chunked_ingest_keeps_the_note: red (pytest exit 1), restored
+B15 test_the_withheld_tickers_are_named_once_and_bounded: red (pytest exit 1), restored
+B16 test_the_settings_set_the_limits: red (pytest exit 1), restored
+B17 test_the_response_carries_the_note_and_is_not_degraded: red (pytest exit 1), restored
+B18 test_an_undated_figure_is_withheld_but_for_the_four_measured: red (pytest exit 1), restored
+B19 test_the_withheld_tickers_are_named_once_and_bounded: red (pytest exit 1), restored
+B20 test_the_settings_set_the_limits: red (pytest exit 1), restored
+B21 test_the_withheld_tickers_are_named_once_and_bounded: red (pytest exit 1), restored
+B22 test_the_settings_set_the_limits: red (pytest exit 1), restored
+B23 test_every_figure_has_a_history_that_dates_it: red (pytest exit 1), restored
+```
 
 **Module line counts:**
 
-**`make ci`:**
+```text
+128  agents/provider/composite.py
+186  agents/provider/fundamentals.py
+117  agents/provider/fundamentals_dating.py
+164  agents/provider/ingest_chunked.py
+116  agents/provider/settings.py
+197  agents/provider/tests/test_fundamentals_dating.py
+171  agents/provider/tests/test_fundamentals_withheld.py
+```
+
+**`make ci`:** Exit 2. Log at `C:\Users\yury_\AppData\Local\Temp\ta-s308-proof-fe846fae\make-ci.txt`.
+
+The Make-launched probes verified the external Python socket and audit guard. The audit stopped before requests. The two checks after it passed separately.
+
+```text
+01. Ruff lint — passed
+    uv run ruff check . --output-format=github
+02. Ruff format — passed
+    uv run ruff format --check .
+    1931 files already formatted
+03. mypy — passed
+    uv run mypy kernel contracts agents orchestration surfaces
+    pyproject.toml: note: unused section(s): module = ['azure.core', 'azure.identity.*', 'azure.keyvault', 'celery.*', 'redis', 'redis.*']
+    Success: no issues found in 1354 source files
+04. import-linter — passed
+    uv run lint-imports
+    Contracts declare schemas only — never import agents or runtime layers KEPT
+    Contracts: 5 kept, 0 broken.
+05. Module size — passed
+    uv run python scripts/check_module_size.py kernel contracts agents orchestration surfaces tests scripts
+    [LEGACY] scripts/vocabulary_resolution.py: 268 lines (ceiling 268)
+    [WARN] scripts/vocabulary_signatures.py: 152 lines (warn 150, hard block 200)
+06. Module headers — passed
+    uv run python scripts/check_module_header.py kernel contracts agents orchestration surfaces scripts
+07. Law coverage — passed
+    uv run python scripts/check_law_coverage.py
+08. PARAM/settings sync — passed
+    uv run python scripts/check_param_law_sync.py
+    [WARN] portfolio_manager.max_position_pct declared_default=0.10 envelope=(0.01, 0.05) source=FCA COLL 5.2 — UCITS investment powers and limits
+    [WARN] portfolio_manager.max_positions declared_default=10 envelope=(30.0, 60.0) source=Evans and Archer, forty years later
+09. Sprint status — passed
+    uv run python scripts/check_sprint_status.py
+    docs/sprints/sprint-99-control-plane-serve-forecaster-curator-researcher.md: MERGED | **Status:** MERGED — shipped (handover refreshed 2026-07-03 for the 0.50.00 codebase; supersedes the pre-S104 draft)
+    docs_seen=314 SPEC=11 BUILT=0 MERGED=303 UNMAPPED=0 MISSING=0
+10. Tracker size — passed
+    uv run python scripts/check_tracker_size.py
+    [OK] docs/laws/functionality-checks.md: 96,131 of 160,000 bytes (60 %)
+    [OK] docs/laws/drift-register.md: 138,048 of 160,000 bytes (86 %)
+11. Markdown links — passed
+    uv run python scripts/check_markdown_links.py
+12. Version scheme — passed
+    uv run python scripts/check_version_scheme.py
+13. pytest — passed
+    uv run pytest
+    Required test coverage of 100.0% reached. Total coverage: 100.00%
+    ========= 5884 passed, 8 skipped, 2471 warnings in 644.05s (0:10:44) ==========
+14. Dependency audit — not done
+    uv run python scripts/check_dependency_audit.py
+    S308 no-network guard: dependency audit not done (network calls forbidden).
+    make: *** [Makefile:60: ci] Error 73
+15. Detect-secrets — not reached by make ci, passed separately (exit 0)
+    Detect secrets...........................................................Passed
+16. Untracked secrets — not reached by make ci, passed separately (exit 0)
+    detect-secrets (untracked): no untracked files to scan
+```
 
 **`make gate-ran`:** the planner's, after the push.
 
-**Not met / verified failing:**
+**Not met / verified failing:** Overall `make ci` is verified failing at step 14. Dependency audit, push, remote gates, merge, deployment, F1 and F2 are not done.
 
 ---
 
 ## Return notes
 
--
+- The checkpoint commit required formatted Python. Ruff formatted the two new tests before
+  that commit, and the prescribed post-mutation formatter reported `2 files left unchanged`.
+- The dependency audit was stopped to honor the no-network handover. The two later checks
+  ran on their own under the same offline environment. Full CI remains incomplete.
+- All 12 blobs match Appendix B and all 23 planned breaks failed on their named tests.
+  The builder proof ran on the checkpoint recorded above. The handback commit records the
+  evidence and the README status.
 
 ---
 

@@ -1,0 +1,51 @@
+{
+  "AAPL": {
+    "metric": {"peBasicExclExtraTTM": 37.1355, "peTTM": 37.1355, "roeTTM": 127.61, "netProfitMarginTTM": 27.6, "currentRatioQuarterly": 1.0232, "pbQuarterly": 44.0587, "pbAnnual": 44.0587, "totalDebt/totalEquityQuarterly": 0.7147, "totalDebt/totalEquityAnnual": 0.7277, "epsGrowthTTMYoy": 20.31, "revenueGrowthTTMYoy": 15.06},
+    "series": {
+      "quarterly": {"peTTM": [{"period": "2026-09-26", "v": 37.3646}, {"period": "2026-06-27", "v": 32.0951}], "roeTTM": [{"period": "2026-09-26", "v": 1.2761}, {"period": "2026-06-27", "v": 1.3718}], "netMargin": [{"period": "2026-09-26", "v": 0.2683}, {"period": "2026-06-27", "v": 0.2723}], "currentRatio": [{"period": "2026-09-26", "v": 1.0232}, {"period": "2026-06-27", "v": 1.0033}], "pb": [{"period": "2026-09-26", "v": 44.0587}, {"period": "2026-06-27", "v": 38.486}], "totalDebtToEquity": [{"period": "2026-09-26", "v": 0.7147}, {"period": "2026-06-27", "v": 0.7844}], "eps": [{"period": "2026-09-26", "v": 2.0991}, {"period": "2026-06-27", "v": 2.0244}], "salesPerShare": [{"period": "2026-09-26", "v": 7.8246}, {"period": "2026-06-27", "v": 7.4359}]},
+      "annual": {"pb": [{"period": "2026-09-26", "v": 44.0587}, {"period": "2025-09-27", "v": 50.978}], "totalDebtToEquity": [{"period": "2026-09-26", "v": 0.7277}, {"period": "2025-09-27", "v": 1.3547}]}
+    }
+  },
+  "AFL": {
+    "metric": {"peBasicExclExtraTTM": 15.9394, "peTTM": 15.9394, "roeTTM": 11.85, "netProfitMarginTTM": 21.23, "currentRatioQuarterly": 0.1096, "pbQuarterly": 1.9137, "pbAnnual": 1.9598, "totalDebt/totalEquityQuarterly": 0.3014, "totalDebt/totalEquityAnnual": 0.2827, "epsGrowthTTMYoy": -10.58, "revenueGrowthTTMYoy": -6.15},
+    "series": {
+      "quarterly": {"peTTM": [{"period": "2026-09-30", "v": 15.8934}, {"period": "2026-06-30", "v": 12.2745}], "roeTTM": [{"period": "2026-09-30", "v": 0.1185}, {"period": "2026-06-30", "v": 0.1642}], "netMargin": [{"period": "2026-09-30", "v": 0.0926}, {"period": "2026-06-30", "v": 0.1999}], "currentRatio": [{"period": "2008-06-30", "v": 0.1096}, {"period": "2006-06-30", "v": 0.0005}], "pb": [{"period": "2026-09-30", "v": 1.9137}, {"period": "2026-06-30", "v": 1.9688}], "totalDebtToEquity": [{"period": "2026-09-30", "v": 0.3014}, {"period": "2026-06-30", "v": 0.2854}], "eps": [{"period": "2026-09-30", "v": 0.6076}, {"period": "2026-06-30", "v": 1.6318}], "salesPerShare": [{"period": "2026-09-30", "v": 6.5613}, {"period": "2026-06-30", "v": 8.1649}]},
+      "annual": {"pb": [{"period": "2025-12-31", "v": 1.9598}, {"period": "2024-12-31", "v": 2.2018}], "totalDebtToEquity": [{"period": "2025-12-31", "v": 0.2827}, {"period": "2024-12-31", "v": 0.2838}]}
+    }
+  },
+  "CRH": {
+    "metric": {"peBasicExclExtraTTM": 15.9488, "peTTM": 15.9488, "roeTTM": 14.899999999999999, "netProfitMarginTTM": 9.19, "currentRatioQuarterly": 1.4591, "pbQuarterly": 2.2037, "pbAnnual": 2.902, "totalDebt/totalEquityQuarterly": 0.8104, "totalDebt/totalEquityAnnual": 0.6584, "epsGrowthTTMYoy": 5.81, "revenueGrowthTTMYoy": 5.58},
+    "series": {
+      "quarterly": {"peTTM": [{"period": "2026-09-30", "v": 15.387}, {"period": "2026-06-30", "v": 18.6288}], "roeTTM": [{"period": "2026-09-30", "v": 0.149}, {"period": "2026-06-30", "v": 0.1626}], "netMargin": [{"period": "2026-09-30", "v": 0.1092}, {"period": "2026-06-30", "v": 0.1379}], "currentRatio": [{"period": "2026-09-30", "v": 1.4591}, {"period": "2026-06-30", "v": 1.5788}], "pb": [{"period": "2026-09-30", "v": 2.2037}, {"period": "2026-06-30", "v": 2.9747}], "totalDebtToEquity": [{"period": "2026-09-30", "v": 0.8104}, {"period": "2026-06-30", "v": 0.7691}], "eps": [{"period": "2026-09-30", "v": 1.8668}, {"period": "2026-06-30", "v": 2.2219}], "salesPerShare": [{"period": "2026-09-30", "v": 17.088}, {"period": "2026-06-30", "v": 16.1139}]},
+      "annual": {"pb": [{"period": "2024-12-31", "v": 2.902}, {"period": "2023-12-31", "v": 2.2821}], "totalDebtToEquity": [{"period": "2024-12-31", "v": 0.6584}, {"period": "2023-12-31", "v": 0.5639}]}
+    }
+  },
+  "JPM": {
+    "metric": {"peBasicExclExtraTTM": 12.245, "peTTM": 12.245, "roeTTM": 17.91, "netProfitMarginTTM": 33.26454, "pbQuarterly": 2.3617, "pbAnnual": 2.4202, "totalDebt/totalEquityQuarterly": 3.3163, "totalDebt/totalEquityAnnual": 2.55, "epsGrowthTTMYoy": 17.88, "revenueGrowthTTMYoy": 108.9793},
+    "series": {
+      "quarterly": {"peTTM": [{"period": "2026-09-30", "v": 13.3286}, {"period": "2026-06-30", "v": 13.3725}], "roeTTM": [{"period": "2026-09-30", "v": 0.1791}, {"period": "2026-06-30", "v": 0.1781}], "pb": [{"period": "2026-09-30", "v": 2.3617}, {"period": "2026-06-30", "v": 2.3228}], "totalDebtToEquity": [{"period": "2026-09-30", "v": 3.3163}, {"period": "2026-06-30", "v": 3.2577}]},
+      "annual": {"pb": [{"period": "2025-12-31", "v": 2.4202}, {"period": "2024-12-31", "v": 1.9575}], "totalDebtToEquity": [{"period": "2025-12-31", "v": 2.55}, {"period": "2024-12-31", "v": 2.0939}]}
+    }
+  },
+  "OKE": {
+    "metric": {"peBasicExclExtraTTM": 13.9111, "peTTM": 13.9111, "roeTTM": 17.86, "netProfitMarginTTM": 2.85, "currentRatioQuarterly": 0.8426, "pbQuarterly": 2.3055, "pbAnnual": 2.0569, "totalDebt/totalEquityQuarterly": 1.2232, "totalDebt/totalEquityAnnual": 1.4595, "epsGrowthTTMYoy": 18.41, "revenueGrowthTTMYoy": -14.68},
+    "series": {
+      "quarterly": {"peTTM": [{"period": "2026-09-30", "v": 13.2174}, {"period": "2026-06-30", "v": 14.9822}], "roeTTM": [{"period": "2026-09-30", "v": 0.1786}, {"period": "2026-06-30", "v": 0.1627}], "netMargin": [{"period": "2012-12-31", "v": 0.0305}, {"period": "2012-09-30", "v": 0.0215}], "currentRatio": [{"period": "2026-09-30", "v": 0.8426}, {"period": "2026-06-30", "v": 0.7371}], "pb": [{"period": "2026-09-30", "v": 2.3055}, {"period": "2026-06-30", "v": 2.3881}], "totalDebtToEquity": [{"period": "2026-09-30", "v": 1.2232}, {"period": "2026-06-30", "v": 1.4397}], "eps": [{"period": "2026-09-30", "v": 2.134}, {"period": "2026-06-30", "v": 1.5285}], "salesPerShare": [{"period": "2012-12-31", "v": 17.4913}, {"period": "2012-09-30", "v": 14.4255}]},
+      "annual": {"pb": [{"period": "2025-12-31", "v": 2.0569}, {"period": "2024-12-31", "v": 3.4356}], "totalDebtToEquity": [{"period": "2025-12-31", "v": 1.4595}, {"period": "2024-12-31", "v": 1.8829}]}
+    }
+  },
+  "PM": {
+    "metric": {"peBasicExclExtraTTM": 26.3352, "peTTM": 26.3352, "roeTTM": 575.44, "netProfitMarginTTM": 24.82, "currentRatioQuarterly": 1.0235, "pbQuarterly": 1368.8571, "pbAnnual": 592.31, "totalDebt/totalEquityQuarterly": 186.0804, "totalDebt/totalEquityAnnual": 80.9825, "epsGrowthTTMYoy": 24.01, "revenueGrowthTTMYoy": 7.87},
+    "series": {
+      "quarterly": {"peTTM": [{"period": "2026-09-30", "v": 27.7724}, {"period": "2026-06-30", "v": 25.9296}], "roeTTM": [{"period": "2012-03-31", "v": 5.7544}, {"period": "2011-12-31", "v": 3.4295}], "netMargin": [{"period": "2026-09-30", "v": 0.2896}, {"period": "2026-06-30", "v": 0.2517}], "currentRatio": [{"period": "2026-09-30", "v": 1.0235}, {"period": "2026-06-30", "v": 0.9798}], "pb": [{"period": "2012-03-31", "v": 1368.8571}, {"period": "2011-12-31", "v": 592.31}], "totalDebtToEquity": [{"period": "2012-03-31", "v": 186.0804}, {"period": "2011-12-31", "v": 80.9825}], "eps": [{"period": "2026-09-30", "v": 2.1237}, {"period": "2026-06-30", "v": 1.8058}], "salesPerShare": [{"period": "2026-09-30", "v": 7.3321}, {"period": "2026-06-30", "v": 7.1744}]},
+      "annual": {"pb": [{"period": "2011-12-31", "v": 592.31}, {"period": "2010-12-31", "v": 30.2898}], "totalDebtToEquity": [{"period": "2011-12-31", "v": 80.9825}, {"period": "2010-12-31", "v": 4.7068}]}
+    }
+  },
+  "VRSK": {
+    "metric": {"peBasicExclExtraTTM": 32.7541, "peTTM": 32.7541, "roeTTM": 324.28, "netProfitMarginTTM": 27.68, "currentRatioQuarterly": 1.0688, "pbQuarterly": 100.894, "pbAnnual": 100.894, "totalDebt/totalEquityQuarterly": 15.3307, "totalDebt/totalEquityAnnual": 15.3307, "epsGrowthTTMYoy": 0.65, "revenueGrowthTTMYoy": 4.86},
+    "series": {
+      "quarterly": {"peTTM": [{"period": "2026-09-30", "v": 24.8484}, {"period": "2026-06-30", "v": 26.5639}], "roeTTM": [{"period": "2025-12-31", "v": 3.2428}, {"period": "2025-09-30", "v": 4.0439}], "netMargin": [{"period": "2026-09-30", "v": 0.271}, {"period": "2026-06-30", "v": 0.2835}], "currentRatio": [{"period": "2026-09-30", "v": 1.0688}, {"period": "2026-06-30", "v": 1.0055}], "pb": [{"period": "2025-12-31", "v": 100.894}, {"period": "2025-09-30", "v": 93.053}], "totalDebtToEquity": [{"period": "2025-12-31", "v": 15.3307}, {"period": "2025-09-30", "v": 12.5248}], "eps": [{"period": "2026-09-30", "v": 1.6962}, {"period": "2026-06-30", "v": 1.747}], "salesPerShare": [{"period": "2026-09-30", "v": 6.2603}, {"period": "2026-06-30", "v": 6.162}]},
+      "annual": {"pb": [{"period": "2025-12-31", "v": 100.894}, {"period": "2024-12-31", "v": 388.5479}], "totalDebtToEquity": [{"period": "2025-12-31", "v": 15.3307}, {"period": "2024-12-31", "v": 30.5804}]}
+    }
+  }
+}

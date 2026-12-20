@@ -27,11 +27,16 @@ from contracts.broker_stops import active_broker_stop_refs
 from contracts.common import Money
 from kernel import InMemoryGraphStore
 
-# `find_pending` reads the wall clock, so the grace window is measured from real now.
-# A pinned date expired 900 s after it was written: from 2026-09-24 22:45 UTC the
-# normal-run test failed and the degraded-run test passed without exercising the
-# bypass it exists to prove.
-_NOW = datetime.now(tz=UTC)
+
+def _created_at(*, seconds_ago: int = 0) -> str:
+    """Return a PMRun creation time measured from the moment a test runs.
+
+    `find_pending` reads the wall clock and the grace window is 900 s. A time fixed
+    earlier than the test expires: a pinned date did from 2026-09-24, and a clock read
+    at import did on 2026-12-20, in a suite that took 22 minutes. The normal-run test
+    then fails, and the degraded-run test passes without exercising its bypass.
+    """
+    return (datetime.now(tz=UTC) - timedelta(seconds=seconds_ago)).isoformat()
 
 
 def test_degraded_run_drops_buys_without_waiting_and_submits_sell() -> None:
@@ -53,7 +58,7 @@ def test_degraded_run_drops_buys_without_waiting_and_submits_sell() -> None:
         },
     )
     node = _seed_pm_run(graph, payload)
-    graph.merge_node("PMRun", node.key, {"created_at": _NOW.isoformat()})
+    graph.merge_node("PMRun", node.key, {"created_at": _created_at()})
     settings = ExecutionSettings(
         deliberation_posture="binding", deliberation_grace_seconds=900
     )
@@ -82,7 +87,7 @@ def test_normal_run_still_waits_then_blocks_buy_after_grace() -> None:
     payload = order_set(order("AAPL"))
     graph = InMemoryGraphStore()
     node = _seed_pm_run(graph, payload)
-    graph.merge_node("PMRun", node.key, {"created_at": _NOW.isoformat()})
+    graph.merge_node("PMRun", node.key, {"created_at": _created_at()})
     settings = ExecutionSettings(
         deliberation_posture="binding", deliberation_grace_seconds=900
     )
@@ -94,7 +99,7 @@ def test_normal_run_still_waits_then_blocks_buy_after_grace() -> None:
     expired.merge_node(
         "PMRun",
         expired_node.key,
-        {"created_at": (_NOW - timedelta(seconds=901)).isoformat()},
+        {"created_at": _created_at(seconds_ago=901)},
     )
     execute_pm_node(
         expired_node, graph=expired, broker=PaperBroker(), settings=settings

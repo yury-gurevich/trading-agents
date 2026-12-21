@@ -12,7 +12,7 @@ and is marked CLOSED here.
 
 **Older entries are in [design-log-archive/](design-log-archive/INDEX.md)** (tracker trim, [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM): this file keeps the newest forty entries and every older entry that the work queue or STATE links.
 
-## DL-348 - the provider served vendor fundamentals up to 18 years old as the latest, and bank revenue growth that nothing in the answer supports; a figure is now served only while the vendor's own history dates it as recent - status: MEASURED and DECIDED (planner, delegated, 2026-12-20); the operator, 2026-12-20, on the planner's recommendation of work-queue 150: *"fintab it is"* (read as Finnhub); built as [S308](sprints/sprint-308-a-vendor-figure-is-served-only-while-its-period-is-recent.md), merged 2026-12-21 (`0.139.01`); work-queue 150; DRIFT-119
+## DL-348 - the provider served vendor fundamentals up to 18 years old as the latest, and bank revenue growth that nothing in the answer supports; a figure is now served only while the vendor's own history dates it as recent - status: MEASURED and DECIDED (planner, delegated, 2026-12-20); the operator, 2026-12-20, on the planner's recommendation of work-queue 150: *"fintab it is"* (read as Finnhub); built as [S308](sprints/sprint-308-a-vendor-figure-is-served-only-while-its-period-is-recent.md), merged and deployed 2026-12-21 (`0.139.01`, `s308`); work-queue 150; DRIFT-119
 
 **Why.** DL-345 amendments 5 and 9 found wrong bank revenue growth on five names and years-old ratios on four, on 69 tickers. `PROV-STA-04` already says the provider never serves a stale datum as fresh. No code read the period the vendor sends with each figure.
 
@@ -40,7 +40,7 @@ and is marked CLOSED here.
 
 **Left open.** Of the 305 comparable growth figures still served, 19 land in another scoring band than the filing. Some are the vendor's (DLTR 46 % against 8, a sold business), some the comparison's (a filer that changed its revenue tag). Nothing in the answer tells them apart.
 
-**Next.** Merged as `0.139.01` (`09e42822`, GATE PROVEN); F1 on the merged code: the 503 saved answers give the same 70 names and 192 figures, and a live call serves AAPL whole and names AFL, JPM and PM. The deploy is the operator's word, an image-only retag; F2 is the first `sched-` run after it, and the first debated order after it shows whether a role leans on the note.
+**Next.** Merged as `0.139.01` (`09e42822`, GATE PROVEN); F1 on the merged code: the 503 saved answers give the same 70 names and 192 figures, and a live call serves AAPL whole and names AFL, JPM and PM. Deployed 2026-12-21 on the operator's word (*"deploy"*), an image-only retag of the whole fleet to `s308`; F2 is the first `sched-` run on it, and the first debated order after it shows whether a role leans on the note.
 
 ## DL-347 - one refused credential gave the operator two to four alarm messages a night for seven nights; a crash loop the master has escalated is told once a run, under its cause, and everything else is told at once as before - status: MEASURED and DECIDED (planner, delegated, 2026-12-19); the operator, 2026-12-15: one line per run, not a stream, and 2026-12-19: *"yes"* (to speccing it); built as [S307](sprints/sprint-307-a-crash-loop-the-master-has-escalated-is-told-once-a-run.md), merged and deployed 2026-12-19; work-queue 151
 

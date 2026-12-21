@@ -75,7 +75,7 @@ Only sprints that are not merged are listed here. A merged sprint's record is it
 | [sprint-305](sprint-305-the-debate-packet-states-what-every-source-owned-key-means.md) | The debate packet states what every source-owned key means (work-queue 97 (c), DL-342) | MERGED 2026-12-09 (`25b762a5`, GATE PROVEN, `0.138.00`), F1 PASS; DEPLOYED 2026-12-09 (the whole fleet on `s305`); F2 owed (the first debated order on `s305`) |
 | [sprint-306](sprint-306-the-code-names-every-package-it-imports.md) | The code names every package it imports, so DSPy 3.5 lands (work-queue 148, DL-344) | MERGED 2026-12-09 (`99fcfb3a`, GATE PROVEN, `0.138.01`), F1 PASS; DEPLOYED 2026-12-09 (the whole fleet on `s306`, built from `49892779`); F2 PASS 2026-12-11 |
 | [sprint-307](sprint-307-a-crash-loop-the-master-has-escalated-is-told-once-a-run.md) | A crash loop the master has escalated is told once a run (work-queue 151, DL-347) | MERGED 2026-12-19 (`08a2140f`, GATE PROVEN, `0.139.00`), F1 PASS; DEPLOYED 2026-12-19 (the whole fleet on `s307`); F2 (a) owed |
-| [sprint-308](sprint-308-a-vendor-figure-is-served-only-while-its-period-is-recent.md) | A vendor figure is served only while its period is recent (work-queue 150, DL-348) | MERGED 2026-12-21 (`09e42822`, GATE PROVEN, `0.139.01`), F1 PASS; deploy owed (the operator's word) |
+| [sprint-308](sprint-308-a-vendor-figure-is-served-only-while-its-period-is-recent.md) | A vendor figure is served only while its period is recent (work-queue 150, DL-348) | MERGED 2026-12-21 (`09e42822`, GATE PROVEN, `0.139.01`), F1 PASS; DEPLOYED 2026-12-21 (the whole fleet on `s308`); F2 owed |
 
 ---
 

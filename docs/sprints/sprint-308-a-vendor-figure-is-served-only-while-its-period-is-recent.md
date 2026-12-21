@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-308-a-vendor-figure-is-served-only-while-its-period-is-recent`
-**Status:** BUILT
+**Status:** MERGED 2026-12-21 — `0.139.01`, fast-forwarded to `09e42822` (GATE PROVEN), tag `v0.139.01`; built by Codex (`f87c8cc3`, closeout `09e42822`), 23 / 23 breaks red against its tests; the planner's tests 350 passed in place of the builder's; 12 of 12 Appendix B blobs as the spec names them; the dependency audit, which the builder's sandbox could not run, clean; CodeQL 151 against 151, 0 errors; F1 PASS (the 503 saved answers: 70 names lose 192 figures, equal to the prototype's; a live call: AAPL whole, AFL, JPM and PM named in one note); deploy owed, on the operator's word
 **Version:** `0.139.00` → **`0.139.01`** (fix: `PROV-STA-04` promises it and the code does not deliver it)
 **Effort:** S
 **Decisions:** [DL-348](../design-log.md) (seven decisions, each with what it ruled out) · DRIFT-119 · work-queue 150
@@ -1136,3 +1136,20 @@ Each old text occurs exactly once in its file after Appendix B. `⏎` is a line 
 | B21 | `fundamentals_dating.py` | `if len(served) < len(metrics):` | `if not served:` | `test_the_withheld_tickers_are_named_once_and_bounded` *W* |
 | B22 | `fundamentals.py` | `figure_ages or FigureAgeLimits()` | `FigureAgeLimits()` | `test_the_settings_set_the_limits` *W* |
 | B23 | `fundamentals_dating.py` | `"epsGrowthTTMYoy": (("quarterly", "eps"),),⏎` | *(nothing: delete it)* | `test_every_figure_has_a_history_that_dates_it` |
+
+---
+
+## Planner's verification — 2026-12-21
+
+Kit OneDrive `wq150-2026-12-20/handback/`.
+
+- **Blobs:** each of the 12 Appendix B files on `09e42822` has the blob this spec names (read with `git rev-parse HEAD:<path>` against the spec on `fe846fae`). The branch changes those twelve, the two new test files, this spec and the sprint README, nothing else; no existing test and not the fixture. In this spec the builder changed only its own sections, the Status line and the success factors. No file of the branch has CRLF line ends.
+- **Breaks:** the kit's `s308_breaks.py` against the builder's tests: 23 of 23 red, each on its named test, the tree clean after (`breaks_builder.txt`).
+- **The planner's tests in place** of the builder's, with the provider's suite and `tests/test_glossary_pins_analyst.py`: 350 passed, 2 skipped (the two network tests); the builder's files restored after (`planner_tests.txt`).
+- **The step the builder could not run:** `scripts/check_dependency_audit.py` in `../ta-s308`, exit 0, only the four accepted advisories (`audit.txt`). The planner did not repeat the rest of `make ci`: the remote gate ran all 16 steps on the same commit.
+- **Gate:** `make gate-ran` from `../ta-s308`, `HEAD` checked first: GATE PROVEN for `09e42822` (CI, CodeQL, Security Findings, attempt 1; `gate.txt`).
+- **CodeQL:** 151 open on the branch against S307's 151, the same alert numbers, rule, severity and path; 0 errors (`codeql_open_sprint308.txt`, now the baseline).
+- **`main`:** fast-forwarded `fe846fae` → `09e42822`, tag `v0.139.01`.
+- **F1 (a), $0:** the kit's `effect.py` pointed at the merged code (`effect_merged.py`), on the 503 answers saved 2026-12-20: *70 names lose 192 figures; no score left: []*, its whole output equal to the prototype's `effect.txt` (`f1_effect.txt`).
+- **F1 (b), $0:** the live Finnhub source on the merged code, built by `market_source_from_settings` from `main`'s `.env` (limits 270 and 550), asked for AAPL, AFL, JPM and PM as of 2026-12-21 (`f1_live.py`, `f1_live.txt`): AAPL 11 figures, whole; AFL 10, without `currentRatioQuarterly`; JPM 9, without `currentRatioQuarterly` and `revenueGrowthTTMYoy`; PM 6, without the five book figures; one note, `fundamentals_withheld:3:AFL,JPM,PM:no_recent_period`, and no `*_degraded` one.
+- **Not done:** the deploy (the operator's word: an image-only retag, rollback `s307`); F2, the first `sched-` run after it (one withheld note, no new `*_degraded` one, PM without `pbQuarterly`, ACCEPTANCE PASS; the first debated order after it: no role rests its case on the note).

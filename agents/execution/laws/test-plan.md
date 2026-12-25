@@ -49,7 +49,7 @@ Status: ⬜ gray (no passing test) · 🟩 green (≥1 passing test cites the ID
 | EXEC-NEV-04 | promote_stage without evidence gate passes → blocked. | gate | `test_promote_stage.py::test_promote_stage_blocked_without_evidence` | 🟩 |
 | EXEC-NEV-05 | Credentials never appear in any response or graph node. | security | _tbd_ | ⬜ |
 | EXEC-NEV-06 | Binding posture never opens buy exposure without an arrived DeliberationRun after grace; exits are never delayed or dropped by posture, and arrived vetoes stay honoured. | boundary | `test_deliberation_posture.py::test_binding_posture_blocks_unvetoed_buy_and_records_error`; `::test_binding_posture_does_not_block_sell_only_run`; `test_deliberation_posture_degraded.py::test_normal_run_still_waits_then_blocks_buy_after_grace`; `test_deliberation_posture.py::test_arrived_veto_is_honored_identically_under_both_postures` | 🟩 |
-| EXEC-NEV-07 | Degraded RunRequests never submit buys or wait for deliberation before holding them, and degraded posture never delays exits or protective stops. | boundary | `test_deliberation_posture_degraded.py::test_degraded_run_drops_buys_without_waiting_and_submits_sell`; `::test_degraded_run_still_places_protective_stops` | 🟩 |
+| EXEC-NEV-07 | Degraded RunRequests never submit buys or wait for deliberation before holding them, and degraded posture never delays exits or protective stops. | boundary | Demoted 2026-12-25 (DRIFT-120): these tests seed a `RunRequest` key production never writes. `test_deliberation_posture_degraded.py::test_degraded_run_drops_buys_without_waiting_and_submits_sell`; `::test_degraded_run_still_places_protective_stops` | ⬜ |
 
 ## State & effects
 

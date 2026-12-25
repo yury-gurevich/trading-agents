@@ -12,6 +12,36 @@ and is marked CLOSED here.
 
 **Older entries are in [design-log-archive/](design-log-archive/INDEX.md)** (tracker trim, [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM): this file keeps the newest forty entries and every older entry that the work queue or STATE links.
 
+## DL-350 - the rule that a degraded night places no buy has never worked: its lookup matches no real run, and it is asked only when the debate is missing; nine buys went out on nights the operator was told there would be none - status: MEASURED (planner, 2026-12-25); one question is the operator's (which nights hold buys), the rest DECIDED (planner, delegated); found while starting work-queue 83; work-queue 152; DRIFT-120
+
+**Why it was looked at.** Work-queue 83 ends with 20 sessions in a row and no human command. Completion is there (21 of 21 sessions to 2026-12-24); the unattended clock reads 0. The one thing that breaks it is `Escalation`, on every session since 2026-12-11: the `operator` app's OpenAI key is refused, it has no fallback, and each refusal also marks the night degraded. So the first question was what a degraded night does.
+
+**Measured, 2026-12-25** ($0; live graph read-only, code run offline; scripts in the kit, `wq152-2026-12-25/`).
+
+- *The guard finds no run.* `is_degraded_run` (`agents/execution/deliberation_gate.py`) reads `run-request:<order_set.run_id>`. On the live graph that id is `pm-run-...`, the PM's own; the dispatcher's key is `run-request:sched-...`. The lookup matches **0 of 145** `PMRun`s, and no `ExecutionRun` has ever carried `held_degraded`. S227's tests seed the `RunRequest` under the PM's id, a shape production never writes, so they pass.
+- *It is also asked too late.* `deliberation_status` returns `applied` as soon as a `DeliberationRun` exists. With a lookup that worked, a night whose debate ran but whose `operator` app was refused would still buy.
+- *What went out.* 11 runs were ever placed degraded, `sched-2026-12-10` to `sched-2026-12-24`, each on the `operator` app alone. Execution submitted **9 buys on 5 of them** (ACN, MET, GD, IBM, AVGO, DHR, EMR, MET, GM; about $8,134, paper), all filled. Each of the 11 nights Telegram had said *"No new buys tonight; sync, stops and the monitor run."* `EXEC-NEV-07` says execution never submits one.
+- *What held.* Every one of the nine was debated on `claude-opus-5`, 0 failed open. With the debate missing, the binding posture (`EXEC-NEV-06`) still drops the buys, after the 900-second grace; the cost of the dead guard there is that a sell in the same order set waits those 15 minutes too (reproduced offline). No unreviewed buy was possible.
+- *Why nobody saw it.* The acceptance check asks whether the run finished, not whether it did what the notice said. The planner read all 11 nights and reported them as passing without comparing the two.
+- *The fallback needs no new code.* With `operator` under `roles` in `trading_llm.json` and `candidate_paths` on its two probes, the master's present code hands it `anthropic/claude-opus-5/max` when OpenAI answers 429, the fleet check passes, and it is refused only when both vendors refuse.
+- *"Acknowledge" has no object.* All 219 `Flag`s are resolved, 0 incidents are open, `/status` says nothing needs the operator.
+
+**The operator's question: which nights hold buys?** It is capital risk, and it changes a locked `NEV` clause.
+
+- **A (recommended): only a night whose debate cannot run.** The `operator` app is chat; it takes no part in a trade, and the reason S227 gave for the hold is the missing veto. The posture pack says for each app whether its loss holds buys; the law, the notice and the dashboard banner then say what happens. It is what the fleet has done since 2026-12-10.
+- **B: every degraded night, as the law reads today.** Simpler to state; a refused chat key stops the book from buying until it is mended.
+
+**Decided (technical, delegated).**
+
+1. **The guard finds its run by walking up from the `PMRun`** to its `RunRequest`. *[measured]* Each of the 67 `PMRun`s since 2026-09-24 has exactly one, four edges up. Its tests use the ids production writes.
+2. **The notice says only what the run will do**, from the same declaration the guard reads.
+3. **The `operator` app joins the declared candidates** ([DL-289](design-log-archive/DL-274-to-301.md) left it open), so a refused first vendor no longer marks the night degraded, crash-loops the app or breaks the unattended clock. `OPR-DEP-01` is amended for it.
+4. **Order of work: these three as S309, then `/pause` and `/resume` as S310.** A fix outranks a feature, and a pause that says "no buys" must not rest on a guard that does not work.
+5. **E19.2 loses "acknowledge"**: nothing is ever left to acknowledge.
+6. **`EXEC-NEV-07` goes back to unproven** (44 / 70) until S309.
+
+**Ruled out.** *Leaving escalations out of the scorecard:* it would show a green clock over a real nightly fault, and moving that goalpost is the operator's. *Making the `operator` probe optional:* a dead key would pass unnoticed, against DL-36. *Dropping the key from the app because the fleet binds the fake client:* right today, wrong the day the chat is served there. *Correcting the notice alone:* the law and the code would still disagree. *Stopping buys at once:* each buy is debated or dropped, so nothing unreviewed can go out while the question is open.
+
 ## DL-349 - two new advisories turned `main` red: Transformers is upgraded to its fixed release; LightGBM has none, reaches no image, and is accepted while that and the absence of any SHAP call hold - status: MEASURED and DECIDED (planner, delegated, 2026-12-25); `chore-lightgbm-transformers-advisories`
 
 **Why.** `main`'s CI went red at the dependency audit on `cbc83eca`, a docs commit (run 51765489383): `lightgbm 4.7.0: CVE-2026-92786 is not accepted (fix versions: none)` and `transformers 5.24.1: CVE-2026-145808 is not accepted (fix versions: 5.25.0)`. The last run before it, `0d44d7b6` on 2026-12-21, was green on the same lock, so any commit would have failed.

@@ -1,6 +1,6 @@
 # Project State
 
-**Last updated:** 2026-12-25 21:27 AEDT · **Version:** **0.139.02 on `main`** (tag `v0.139.02`, `75402365`), the whole fleet on `s308` (`0.139.01`; no image installs what `0.139.02` changes) · **S307's and S308's F2s passed, so work-queue 150 and 151 are closed; two new advisories are settled ([DL-349](design-log.md)). The fleet's debate is unchanged: nothing of the DSPy sub-project `dspy-lab` goes live before it is complete ([DL-345](design-log.md) amendments 6 to 9).**
+**Last updated:** 2026-12-25 22:20 AEDT · **Version:** **0.139.02 on `main`** (tag `v0.139.02`, `75402365`), the whole fleet on `s308` (`0.139.01`; no image installs what `0.139.02` changes) · **🔴 A degraded night's "no new buys" is false: 9 debated buys went out on 5 of the 11 nights so marked since 2026-12-10 ([DL-350](design-log.md), work-queue 152); the operator is asked which nights hold buys. The fleet's debate is unchanged: nothing of the DSPy sub-project `dspy-lab` goes live before it is complete ([DL-345](design-log.md) amendments 6 to 9).**
 
 **How to read.** *Now* = active · *Next* = queued · *Recent* = last few shipped (older detail lives in
 each `docs/sprints/sprint-NN-*.md` + [`state-archive/`](state-archive/INDEX.md) `STATE-01…25.md` + git). **LAW-02:** an item is "shipped" only when
@@ -42,7 +42,7 @@ Layer-2 choreography 🟩 on a distributed run (S102).
   the 2026-12-11 09:30 AEDT activation chose it for all seven deliberator instances (OpenAI passed
   over on `http_429`); `sched-2026-12-10`'s two debates ran on it, 0 failed open. That night's
   pre-run check failed on the operator agent's OpenAI probe alone (it has no fallback), so the run
-  was placed degraded, as designed. So
+  was placed degraded (its buys were not held: [DL-350](design-log.md)). So
   every debate until the top-up runs on Claude: S305's, S306's and S291's F2 reads name the vendor
   each debated order ran on. The dashboard's operator explain is on OpenAI with no fallback. Lifts:
   the top-up, and an activation that chooses `openai/gpt-5.5` again.
@@ -85,6 +85,8 @@ Layer-2 choreography 🟩 on a distributed run (S102).
   interrupted** at 31 of 52 calls; $2.80 is approved for the rest, on Opus, after 2026-10-11.
 
 ## Now
+
+🔴 **2026-12-25 — Work-queue 83 started; it found work-queue 152 ([DL-350](design-log.md), DRIFT-120).** INTENT: learn what keeps the 20-session unattended clock at 0 and in what order to mend it. PROVEN RESULT: one cause, the `operator` app's refused OpenAI key with no fallback; and the nights it marks degraded do not hold their buys as `EXEC-NEV-07` and the notice say (the guard matches 0 of 145 real runs; reproduced offline). `EXEC-NEV-07` is unproven again (execution 44 / 70). OWED: the operator's answer, then S309 (the guard, the notice, the fallback), then S310 (`/pause`, `/resume`).
 
 🟩 **2026-12-25 — `fix: transformers 5.25.0`, LightGBM's advisory accepted ([DL-349](design-log.md)) merged as `0.139.02` (`75402365`, tag `v0.139.02`); no deploy needed.** INTENT: `main`'s dependency audit green again after CVE-2026-145808 and CVE-2026-92786 turned it red on the docs commit `cbc83eca`; neither package is in an image. PROVEN RESULT: the audit passes with 5 accepted advisories re-checked; `tests/test_lightgbm_unshipped.py` holds the acceptance's two premises; every gate step passed locally, the suite in three parts with the combined coverage at 100 % (two import-wall tests failed under a launcher that hid `lint-imports` and passed under `uv run`); **GATE PROVEN `75402365`**; CodeQL 151 against 151, 0 errors.
 

@@ -12,7 +12,7 @@ and is marked CLOSED here.
 
 **Older entries are in [design-log-archive/](design-log-archive/INDEX.md)** (tracker trim, [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM): this file keeps the newest forty entries and every older entry that the work queue or STATE links.
 
-## DL-350 - the rule that a degraded night places no buy has never worked: its lookup matches no real run, and it is asked only when the debate is missing; nine buys went out on nights the operator was told there would be none - status: MEASURED (planner, 2026-12-25); one question is the operator's (which nights hold buys), the rest DECIDED (planner, delegated); found while starting work-queue 83; work-queue 152; DRIFT-120
+## DL-350 - the rule that a degraded night places no buy has never worked: its lookup matches no real run, and it is asked only when the debate is missing; nine buys went out on nights the operator was told there would be none - status: MEASURED and DECIDED (planner, delegated, 2026-12-25); which nights hold buys is the operator's, 2026-12-25: *"a"* (only a night whose debate cannot run); amendment 1 below; specced as [S309](sprints/sprint-309-a-degraded-night-does-what-its-notice-says.md); found while starting work-queue 83; work-queue 152; DRIFT-120
 
 **Why it was looked at.** Work-queue 83 ends with 20 sessions in a row and no human command. Completion is there (21 of 21 sessions to 2026-12-24); the unattended clock reads 0. The one thing that breaks it is `Escalation`, on every session since 2026-12-11: the `operator` app's OpenAI key is refused, it has no fallback, and each refusal also marks the night degraded. So the first question was what a degraded night does.
 
@@ -41,6 +41,19 @@ and is marked CLOSED here.
 6. **`EXEC-NEV-07` goes back to unproven** (44 / 70) until S309.
 
 **Ruled out.** *Leaving escalations out of the scorecard:* it would show a green clock over a real nightly fault, and moving that goalpost is the operator's. *Making the `operator` probe optional:* a dead key would pass unnoticed, against DL-36. *Dropping the key from the app because the fleet binds the fake client:* right today, wrong the day the chat is served there. *Correcting the notice alone:* the law and the code would still disagree. *Stopping buys at once:* each buy is debated or dropped, so nothing unreviewed can go out while the question is open.
+
+**Amendment 1, 2026-12-25: the operator chose A, and what the prototype changed.** The question was which nights should hold back buys, A or B above; the answer was *"a"*. Built as a prototype and specced as [S309](sprints/sprint-309-a-degraded-night-does-what-its-notice-says.md).
+
+1. **Decision 1 is replaced: the PM writes the run's id on its `PMRun` (`request_run_id`), and nothing walks the graph.** *[measured]* The walk up passes through `MarketData`, about 2.4 MB each, and execution asks on every poll of the 900-second grace. The PM already holds the id when it writes the `PMRun`.
+2. **The dispatcher decides once, and writes it down.** A degraded `RunRequest` records `buys_held`; the guard, the notice and acceptance read that record. The dashboard banner, which speaks before a run exists, reads the same pack rows.
+3. **Silence holds.** An app the pack does not list, a row that does not say, and a degraded run with no record all hold the buys.
+4. **A held run holds even when its debate arrived.** An app can fail the check at 22:30 and answer at 22:40; the operator was told no buy goes out.
+5. **Acceptance now asks what the run did.** On a held run `buys_while_held` must be 0, so the next breach fails the night by itself. This is what was missing: eleven nights were read by hand and passed.
+6. **A run free to buy is no longer forgiven a missing debate.** The skip was written for nights that place no buy.
+7. **A resumed run is judged on its own request.** A resume is a person's act, and its buys still wait for a debate.
+8. **S309 restarts the fidelity count** (`contracts/` and `agents/portfolio_manager/` change). Accepted: no decision of a normal night changes.
+
+**Ruled out in the amendment.** *Execution reading the pack or `degraded_by`:* an agent knows no pack. *Holding the buys when the `PMRun` names no run:* one lookup miss would stop the book from buying, and `EXEC-NEV-06` already drops an unreviewed buy.
 
 ## DL-349 - two new advisories turned `main` red: Transformers is upgraded to its fixed release; LightGBM has none, reaches no image, and is accepted while that and the absence of any SHAP call hold - status: MEASURED and DECIDED (planner, delegated, 2026-12-25); `chore-lightgbm-transformers-advisories`
 

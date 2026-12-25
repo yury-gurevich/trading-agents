@@ -74,6 +74,26 @@ ACCEPTED: tuple[AcceptedAdvisory, ...] = (
         reachable_only_via_extra="optimizer",
         also_in_dev_group=True,
     ),
+    # DL-349: LightGBM writes out of bounds while computing SHAP values for a
+    # crafted text model; 4.7.0, the latest release, is affected.
+    # tests/test_lightgbm_unshipped.py holds both premises: no image installs it
+    # and no first-party module asks for SHAP values.
+    AcceptedAdvisory(
+        vuln_id="CVE-2026-92786",
+        package="lightgbm",
+        aliases=("GHSA-fhjh-xqqj-cjf5",),
+        decision="DL-349",
+        reason=(
+            "no fix release exists; it needs a crafted model file and a SHAP "
+            "prediction, and the offline scripts load only boosters trained here "
+            "and never ask for SHAP values"
+        ),
+        retire_when=(
+            "LightGBM publishes a fixed release (the gate then names it), or the "
+            "forecaster extra drops it"
+        ),
+        reachable_only_via_extra="forecaster",
+    ),
     *(
         AcceptedAdvisory(
             vuln_id=vuln_id,

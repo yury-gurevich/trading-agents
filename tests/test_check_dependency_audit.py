@@ -182,10 +182,13 @@ def test_the_cli_reads_a_recorded_report_and_reports_the_acceptance(tmp_path, ca
         _report(_vuln(vuln_id), name="orjson", version="3.11.9")["dependencies"][0]
         for vuln_id in orjson
     )
+    lightgbm = _report(_vuln("CVE-2026-92786"), name="lightgbm", version="4.7.0")
+    report["dependencies"].extend(lightgbm["dependencies"])
     recorded.write_text(json.dumps(report), encoding="utf-8")
 
     assert main(["--audit-json", str(recorded)]) == 0
     output = capsys.readouterr().out
     assert "accepted: PYSEC-2026-2447" in output
     assert all(f"accepted: {vuln_id} (orjson 3.11.9)" in output for vuln_id in orjson)
-    assert "4 accepted advisory re-checked" in output
+    assert "accepted: CVE-2026-92786 (lightgbm 4.7.0)" in output
+    assert "5 accepted advisory re-checked" in output

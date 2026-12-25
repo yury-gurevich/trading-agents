@@ -12,6 +12,25 @@ and is marked CLOSED here.
 
 **Older entries are in [design-log-archive/](design-log-archive/INDEX.md)** (tracker trim, [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM): this file keeps the newest forty entries and every older entry that the work queue or STATE links.
 
+## DL-349 - two new advisories turned `main` red: Transformers is upgraded to its fixed release; LightGBM has none, reaches no image, and is accepted while that and the absence of any SHAP call hold - status: MEASURED and DECIDED (planner, delegated, 2026-12-25); `chore-lightgbm-transformers-advisories`
+
+**Why.** `main`'s CI went red at the dependency audit on `cbc83eca`, a docs commit (run 51765489383): `lightgbm 4.7.0: CVE-2026-92786 is not accepted (fix versions: none)` and `transformers 5.24.1: CVE-2026-145808 is not accepted (fix versions: 5.25.0)`. The last run before it, `0d44d7b6` on 2026-12-21, was green on the same lock, so any commit would have failed.
+
+**Measured, 2026-12-25.**
+
+- *The advisories* (OSV). CVE-2026-145808 (GHSA-p9cj-vqc4-6qf6): the `transformers serve` command lets an unauthenticated client load any model; fixed in 5.25.0. CVE-2026-92786 (GHSA-fhjh-xqqj-cjf5): a crafted text model makes LightGBM write out of bounds during a SHAP prediction; 4.7.0, the latest release, is the last affected, so no upgrade fixes it.
+- *Neither is in the fleet.* Both come in through the `forecaster` extra alone, and none of the 15 Dockerfiles installs it: the deployed forecaster installs `barrier` (`arch`). They run offline, on the planner's machine.
+- *Neither fault is reachable offline.* No code runs `transformers serve`; `agents/forecaster/finbert.py` builds one local pipeline. The boosters loaded by `agents/forecaster/lightgbm_model.py` and the EXP-015 scripts are trained here, and no first-party module passes `pred_contrib`, the argument that asks for SHAP values.
+
+**Decided (technical, delegated).**
+
+1. **Transformers 5.24.1 to 5.25.0**, the release that fixes it and the one Dependabot's #102 proposes; the lock equals that branch's but for this repo's own version. It brings two new packages, `kernels` 0.19.3 and `tomlkit` 0.15.3, into the same extra. #102 could not merge itself: LightGBM's advisory fails its audit too.
+2. **LightGBM's advisory is accepted** in `scripts/dependency_audit_baseline.py` with `reachable_only_via_extra="forecaster"`: the gate fails the day an image installs that extra without excluding it, a fix ships, or the advisory disappears.
+3. **`tests/test_lightgbm_unshipped.py` holds both premises**: no tracked Dockerfile installs it, and no first-party module asks for SHAP values.
+4. **`0.139.02`**, a PATCH for a CVE (as filelock's `0.136.01` was). No image installs a changed package, so no deploy is needed.
+
+**Ruled out.** *Transformers 5.27.1*, the latest: the fix is in 5.25.0 and the newer releases add change with no gain here. *Accepting Transformers' advisory too:* a fix exists, and the gate refuses an acceptance once one does. *Dropping LightGBM from the extra:* the offline return model and EXP-015's scripts need it. *Waiting:* every push would fail the gate.
+
 ## DL-348 - the provider served vendor fundamentals up to 18 years old as the latest, and bank revenue growth that nothing in the answer supports; a figure is now served only while the vendor's own history dates it as recent - status: MEASURED and DECIDED (planner, delegated, 2026-12-20); the operator, 2026-12-20, on the planner's recommendation of work-queue 150: *"fintab it is"* (read as Finnhub); built as [S308](sprints/sprint-308-a-vendor-figure-is-served-only-while-its-period-is-recent.md), merged and deployed 2026-12-21 (`0.139.01`, `s308`); work-queue 150; DRIFT-119
 
 **Why.** DL-345 amendments 5 and 9 found wrong bank revenue growth on five names and years-old ratios on four, on 69 tickers. `PROV-STA-04` already says the provider never serves a stale datum as fresh. No code read the period the vendor sends with each figure.

@@ -12,7 +12,7 @@ and is marked CLOSED here.
 
 **Older entries are in [design-log-archive/](design-log-archive/INDEX.md)** (tracker trim, [housekeeping charter](../ops/departments/housekeeping/charter.md), OPS-TRIM): this file keeps the newest forty entries and every older entry that the work queue or STATE links.
 
-## DL-350 - the rule that a degraded night places no buy has never worked: its lookup matches no real run, and it is asked only when the debate is missing; nine buys went out on nights the operator was told there would be none - status: MEASURED and DECIDED (planner, delegated, 2026-12-25); which nights hold buys is the operator's, 2026-12-25: *"a"* (only a night whose debate cannot run); amendment 1 below; specced as [S309](sprints/sprint-309-a-degraded-night-does-what-its-notice-says.md); found while starting work-queue 83; work-queue 152; DRIFT-120
+## DL-350 - the rule that a degraded night places no buy has never worked: its lookup matches no real run, and it is asked only when the debate is missing; nine buys went out on nights the operator was told there would be none - status: MEASURED and DECIDED (planner, delegated, 2026-12-25); which nights hold buys is the operator's, 2026-12-25: *"a"* (only a night whose debate cannot run); amendments 1 and 2 below; specced as [S309](sprints/sprint-309-a-degraded-night-does-what-its-notice-says.md); found while starting work-queue 83; work-queue 152; DRIFT-120
 
 **Why it was looked at.** Work-queue 83 ends with 20 sessions in a row and no human command. Completion is there (21 of 21 sessions to 2026-12-24); the unattended clock reads 0. The one thing that breaks it is `Escalation`, on every session since 2026-12-11: the `operator` app's OpenAI key is refused, it has no fallback, and each refusal also marks the night degraded. So the first question was what a degraded night does.
 
@@ -54,6 +54,14 @@ and is marked CLOSED here.
 8. **S309 restarts the fidelity count** (`contracts/` and `agents/portfolio_manager/` change). Accepted: no decision of a normal night changes.
 
 **Ruled out in the amendment.** *Execution reading the pack or `degraded_by`:* an agent knows no pack. *Holding the buys when the `PMRun` names no run:* one lookup miss would stop the book from buying, and `EXEC-NEV-06` already drops an unreviewed buy.
+
+**Amendment 2, 2026-12-26: no agent's law book names another agent; S309's law text is corrected before the build.** Codex stopped at the law-reading gate: the new `OPR-DEP-01` said the declared provider is *"the one the master hands over at activation"*, and [conventions](laws/conventions.md) section 5 forbids an agent's book to name another agent or say what it does. It was right to stop, and the fault was the planner's.
+
+1. **`OPR-DEP-01` speaks of the operator's own activation configuration**: the declared provider is the one it names, and the running agent never moves to another. Who chooses that vendor is already `MST-OUT-05`'s guarantee, so nothing is lost.
+2. **The same fault stood in five more places of the change**, corrected together: the `llm_provider` row, the changelog and the test-plan row of the operator's book, and the new changelog lines of the execution and portfolio manager books. The ledger and the law INDEX repeat the clause, so they changed too. Six of 45 blob ids; no code, pack, test or planted break.
+3. **Older text breaks the same rule** *(read 2026-12-26)*: execution (`EXEC-TRG-01`, `EXEC-NEV-01`), portfolio manager (`PM-NEV-01`), deliberator (the `llm_provider` and `llm_fallbacks` rows) and provider (its activation section). It is not S309's. It goes to the [drift register](laws/drift-register.md) after S309 merges, because that file is one of the 45.
+
+**Ruled out (amendment 2).** *Excusing the sentence because four books already do it:* older drift is not a licence. *Relaxing section 5 for the activation handover:* the rule costs one rewording here, and an operator law that states the master's behaviour would go stale the day the master's changes. *Letting the builder reword it:* the blob ids prove the build is the measured one.
 
 ## DL-349 - two new advisories turned `main` red: Transformers is upgraded to its fixed release; LightGBM has none, reaches no image, and is accepted while that and the absence of any SHAP call hold - status: MEASURED and DECIDED (planner, delegated, 2026-12-25); `chore-lightgbm-transformers-advisories`
 

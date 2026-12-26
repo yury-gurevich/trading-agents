@@ -11,6 +11,15 @@
 > operator. Nine buys went out on five such nights. The sprint makes the rule work, narrows it to the
 > nights the operator chose, and stops one refused chat key from degrading every night. Full cycle:
 > Python and packs change.
+>
+> **Corrected 2026-12-26: go on from step 2 of the handover; the law reading record stands.** The builder
+> stopped at the law-reading gate, rightly: the operator book's new text named another agent, against
+> [conventions §5](../laws/conventions.md). Appendix B is regenerated with **six** new blob ids, all law
+> text: the `laws.md` of operator, execution and portfolio manager, operator's `test-plan.md`,
+> `docs/laws/INDEX.md` and `docs/laws/ledger.md`. The other 39 files, the six tests, Appendix C and every
+> expected count are unchanged ([DL-350](../design-log.md) amendment 2). Four books already name other
+> agents in text this sprint does not touch (execution, portfolio manager, deliberator, provider): that is
+> older drift, not a contradiction with this spec, and no reason to stop.
 
 ---
 
@@ -52,7 +61,7 @@ No clause is added; five are amended, all in Appendix B:
 | execution v1.17 | `EXEC-NEV-07` | the run is the one its `PMRun` names; only a run placed with its buys held places none, debate or no debate. ⬜ → 🟩, 44 → **45 / 70** |
 | portfolio manager v1.13 | `PM-OBS-01` | the `PMRun` names `request_run_id`, the run it serves |
 | dispatcher v1.17 | `DSP-OUT-04`, `DSP-OUT-05` | a degraded `RunRequest` records `buys_held`; the notice says what it records |
-| operator v1.11 | `OPR-DEP-01` | the master starts the app on the first declared vendor that works; the running agent never moves |
+| operator v1.11 | `OPR-DEP-01` | the vendor is the one the activation configuration names, and the running agent never moves to another. Who chooses it is `MST-OUT-05`'s, unchanged |
 
 ### Element → law map
 
@@ -475,14 +484,18 @@ An incomplete handback is returned, not repaired (DL-48).
 
 ---
 
-## Closeout of the planner's prototype — measured 2026-12-25
+## Closeout of the planner's prototype — measured 2026-12-25, law text corrected 2026-12-26
 
-Prototype `../proto-s309`, local branch `proto-s309` (never pushed), on `main` `92cba201`, commit `31fcc57a`.
+Prototype `../proto-s309`, local branch `proto-s309` (never pushed), on `main` `92cba201`: `31fcc57a`, then
+`2c01ad1b`, which changes the text of six law files and nothing else.
 Kit OneDrive `wq152-2026-12-25/`.
 
 - **Red**, the planner's six files on the unchanged code: **26 failed, 9 passed** (kit `s309_red.txt`).
-- **Green** on `31fcc57a`: the same six files, **35 passed**.
+- **Green** on `2c01ad1b`: the same six files, **35 passed**.
 - **`make ci`** on `31fcc57a` (kit `proto_make_ci_31fcc57a.txt`): **exit 0**, all 16 steps, 5,923 passed, 8 skipped, 100.00 %, 15 minutes.
+- **On `2c01ad1b`**, not the whole gate again: ruff, format, import-linter, law coverage, PARAM sync, sprint status,
+  tracker size, markdown links, version scheme and untracked secrets exit 0; 478 tests passed (the six
+  files, the operator and PM suites, and the tests of the law checks).
 - **Breaks: 24 of 24 red** on `31fcc57a`, each on its named test, the tree clean after (kit
   `s309_breaks_proto.txt`).
 - **Found by the gate, and mended before this spec:** the chat app's test imported `agents.operator`
@@ -498,7 +511,7 @@ Kit OneDrive `wq152-2026-12-25/`.
 ```text
 8790bf0b68fa5a16038d1292b3d926a27c87228e  agents/execution/deliberation_faults.py
 e6c4c34a032832e68b2f2ac96c6c0de9a7d97e64  agents/execution/deliberation_gate.py
-52a5df3cf632d1a9064032ba0355d94a685db2bd  agents/execution/laws/laws.md
+e975084a8aaa207b67cb2ef4714b76ec3c4d41b3  agents/execution/laws/laws.md
 7372131e5404e0e149dfd66bfe5992f728ab5227  agents/execution/laws/test-plan.md
 0900c86a6528c585761eafcea35991a246d4cace  agents/execution/tests/test_deliberation_posture_degraded.py
 9ee69d56e9c89c4e8be934b04fb6de6e486a7997  agents/master/tests/candidate_testkit.py
@@ -508,17 +521,17 @@ e6c4c34a032832e68b2f2ac96c6c0de9a7d97e64  agents/execution/deliberation_gate.py
 aaccfdc7cc2de5f800138cf1084d93d8209e01e6  agents/master/tests/test_candidate_fleet.py
 d35ad28638298c6e2dde21adca7793650789da20  agents/master/tests/test_fallback_declaration.py
 854ae32ff8e04c2f165dfdd4c2434b4aa2c6935a  agents/master/tests/test_fallback_handover.py
-9d08c1866fea8d7acfd83beec645461b3940b152  agents/operator/laws/laws.md
-f23c8e50423e7242f43721a7f9f5e8b508ef5295  agents/operator/laws/test-plan.md
+dec708d96b8fd2653605875fca46ff8191a664bd  agents/operator/laws/laws.md
+951ce36454f743f86401c9f7f699dfdc99a420ae  agents/operator/laws/test-plan.md
 71bade8da22a688b1b15f79fbab55852955ec4d8  agents/operator/settings.py
-28fa0fd95f4dcaa39d464a2bbf089b76fb8f24c8  agents/portfolio_manager/laws/laws.md
+c3ac0cdd67abc5bd9bd09da77fb55d040dd20620  agents/portfolio_manager/laws/laws.md
 5548b30007cdf9adccecc9aeda1043d4fc0ae476  agents/portfolio_manager/laws/test-plan.md
 a51198ff20b86346bb7f852903e6bbff180f47c1  agents/portfolio_manager/poll.py
 4042ce9780f7c7f257faed8903d9ef39d142f900  agents/portfolio_manager/tests/test_pm_run_record.py
 6c8731614571277ab078b60a9c27ed4fc8a1cd57  contracts/run_posture.py
-3883aa3d86494593482629c579daf71067ac4e50  docs/laws/INDEX.md
+97153757db04074df2b25b92059581b891c54ca5  docs/laws/INDEX.md
 30677772c590c2ee3d3d687f99137907d33e0b9c  docs/laws/drift-register.md
-a7adaa4961ead428f4159454d30978727d6d4cdb  docs/laws/ledger.md
+74a445d471b2b55597c5aaf2150c88fabf0c647a  docs/laws/ledger.md
 602a1018b84c1ec80db25575e5b4a4cf81ede102  orchestration/laws/dispatcher/laws.md
 2fcb956e064c7a7429a211c80003f2fee49ce035  orchestration/laws/dispatcher/test-plan.md
 d9f565189946c8be91d70c2eeff184ce0f68d636  orchestration/packs/trading_credential_tests.json
@@ -543,7 +556,7 @@ db6ae270b174a0596cb17eeb4e25995283d86291  tests/test_fallback_delivery.py
 f2e0bf7cf506e5b429673b557a900b495d361297  uv.lock
 ```
 
-The block (`git diff` from `main` `92cba201` to the prototype's `31fcc57a`, these 45 files only; four backticks fence it, because the docs hold code blocks):
+The block (`git diff` from `main` `92cba201` to the prototype's `2c01ad1b`, these 45 files only; four backticks fence it, because the docs hold code blocks):
 
 ````diff
 diff --git a/agents/execution/deliberation_faults.py b/agents/execution/deliberation_faults.py
@@ -628,7 +641,7 @@ index a86d4de6d904cf416fb4a1c87eeca965995b4895..e6c4c34a032832e68b2f2ac96c6c0de9
 
  def _age_seconds(pm_run: Node, *, now: datetime) -> float | None:
 diff --git a/agents/execution/laws/laws.md b/agents/execution/laws/laws.md
-index b6456dce56263385744be6b81c1d4236c9a28559..52a5df3cf632d1a9064032ba0355d94a685db2bd 100644
+index b6456dce56263385744be6b81c1d4236c9a28559..e975084a8aaa207b67cb2ef4714b76ec3c4d41b3 100644
 --- a/agents/execution/laws/laws.md
 +++ b/agents/execution/laws/laws.md
 @@ -1,6 +1,6 @@
@@ -663,10 +676,10 @@ index b6456dce56263385744be6b81c1d4236c9a28559..52a5df3cf632d1a9064032ba0355d94a
    was the newest 500 of an account at 353 orders and three more a day. No drop, cancel, stop or
    reconciliation decision changes; 43 / 68 -> 45 / 70.
 +- **v1.17 — S309 / DL-350 (2026-12-25).** `EXEC-NEV-07` amended and proven again: the run is found by
-+  the id its `PMRun` carries, and only a run whose failed agents do the debating holds its buys
-+  (operator, 2026-12-25). Why: the guard read `run-request:<the PM's own run id>`, a key production
-+  never writes, so it matched 0 of 145 `PMRun`s and 9 buys went out on 5 of the 11 degraded nights
-+  whose notice said none would (DRIFT-120). 44 / 70 -> 45 / 70.
++  the id its `PMRun` carries, and only a run placed with its buys held holds them
++  (operator, 2026-12-25). Why: the guard looked for the `RunRequest` under the `PMRun`'s own id, a key
++  production never writes, so it matched 0 of 145 `PMRun`s and 9 buys went out on 5 of the 11
++  degraded nights the operator had been told would place none (DRIFT-120). 44 / 70 -> 45 / 70.
 diff --git a/agents/execution/laws/test-plan.md b/agents/execution/laws/test-plan.md
 index 1cd80b968dccea17500b8142d51a1597fe09a39a..7372131e5404e0e149dfd66bfe5992f728ab5227 100644
 --- a/agents/execution/laws/test-plan.md
@@ -890,7 +903,7 @@ index 64a4cc4234625f44670cfb09a6672ec49ea26830..854ae32ff8e04c2f165dfdd4c2434b4a
      assert "DELIBERATOR_LLM_FALLBACKS" not in reply.config
      assert "OPENAI_API_KEY" in reply.config
 diff --git a/agents/operator/laws/laws.md b/agents/operator/laws/laws.md
-index b5e217601fc01ef80175963c3745e3fc145e9dfa..9d08c1866fea8d7acfd83beec645461b3940b152 100644
+index b5e217601fc01ef80175963c3745e3fc145e9dfa..dec708d96b8fd2653605875fca46ff8191a664bd 100644
 --- a/agents/operator/laws/laws.md
 +++ b/agents/operator/laws/laws.md
 @@ -1,6 +1,6 @@
@@ -901,43 +914,41 @@ index b5e217601fc01ef80175963c3745e3fc145e9dfa..9d08c1866fea8d7acfd83beec645461b
 
  > Translate the operator's human-language commands into typed, policy-bound intents;
  > explain system state from stored evidence; refuse or escalate anything ambiguous or unsafe.
-@@ -168,8 +168,10 @@ green only when a functional test cites its ID (conventions §3). Tests + status
+@@ -168,8 +168,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
  ## Dependencies (`DEP`)
 
  - **OPR-DEP-01** — `DEP-LLM` — the declared LLM provider (or injected FakeLLMClient);
 -  sole external call. Provider selection never falls back to another vendor; an empty model
 -  and an empty effort resolve that provider's defaults, while explicit values are passed as set.
-+  sole external call. The declared provider is the one the master hands over at activation, from the
-+  pack's candidates; the running agent never moves to another vendor, whatever its
-+  own refuses. An empty model and an empty effort resolve that provider's defaults, while explicit
-+  values are passed as set.
++  sole external call. The declared provider is the one the agent's activation configuration names;
++  the running agent keeps it and never moves to another vendor, whatever its own refuses. An empty
++  model and an empty effort resolve that provider's defaults, while explicit values are passed as set.
    An explicit model whose name belongs to another provider's family is refused before any call.
  - **OPR-DEP-02** — `DEP-POSTGRES` — graph for `CommandAudit`, `Intent`, `LLMCall` writes and
    evidence reads for `explain`.
-@@ -218,7 +220,7 @@ green only when a functional test cites its ID (conventions §3). Tests + status
+@@ -218,7 +219,7 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 
  | Name | Value | Type | Tunable | Rationale |
  | --- | --- | --- | --- | --- |
 -| `llm_provider` | `"anthropic"` | `str` | YES | Operator-declared provider; selection is an operator act, never an automatic fallback |
-+| `llm_provider` | `"anthropic"` | `str` | YES | Declared provider, handed over by the master at activation from the pack's candidates; the agent never moves to another during a run |
++| `llm_provider` | `"anthropic"` | `str` | YES | Declared provider, read from the activation configuration; the agent never moves to another during a run |
  | `model` | `""` | `str` | YES | Empty resolves `default_model_for(llm_provider)` (`claude-opus-5` or `gpt-5.5`); an explicit model wins; every call records the resolved value |
  | `effort` | `""` | `""\|none\|low\|medium\|high\|xhigh\|max` | YES | Empty resolves the provider's deepest operator effort (`max` on Anthropic, `xhigh` on OpenAI); explicit values pass as set for the vendor's model to accept or refuse, without translating the effort ladder |
  | `max_tokens` | `4096` | `int ≥ 64 ≤ 4096` | YES | Caps thinking plus structured output together; too tight and the parse refuses before emitting a tool call |
-@@ -233,6 +235,12 @@ green only when a functional test cites its ID (conventions §3). Tests + status
+@@ -233,6 +234,11 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 
  ## Changelog
 
-+- v1.11 — S309 / DL-350 (2026-12-25): the operator is a choosing role in the pack's LLM declaration,
-+  so the master starts it on the first candidate that works. `OPR-DEP-01` and the `llm_provider`
-+  row reworded: the vendor is chosen at activation, never moved by the running agent. Why: one
-+  refused key kept the app down and every night degraded from 2026-12-10 to 12-24 while the other
-+  vendor's key passed. No clause added; 20 / 51 unchanged.
++- v1.11 — S309 / DL-350 (2026-12-25): `OPR-DEP-01` and the `llm_provider` row reworded: the
++  vendor is the one the activation configuration names, so it may differ from one start to the next,
++  and the running agent never moves to another. Why: with one vendor fixed for good, a refused key
++  kept the app down from 2026-12-10 to 12-24 while the other vendor's key passed. No clause added; 20 / 51 unchanged.
 +
  - v1.10 — S269 / DL-292 (2026-10-11): rewords OPR-FAIL-02
 
  - v1.9 — S268 / DL-290 (2026-10-11): rewords OPR-FAIL-02
 diff --git a/agents/operator/laws/test-plan.md b/agents/operator/laws/test-plan.md
-index fc140eee402ead53fcf1b7d921e9325e26544c9f..f23c8e50423e7242f43721a7f9f5e8b508ef5295 100644
+index fc140eee402ead53fcf1b7d921e9325e26544c9f..951ce36454f743f86401c9f7f699dfdc99a420ae 100644
 --- a/agents/operator/laws/test-plan.md
 +++ b/agents/operator/laws/test-plan.md
 @@ -44,7 +44,7 @@
@@ -945,7 +956,7 @@ index fc140eee402ead53fcf1b7d921e9325e26544c9f..f23c8e50423e7242f43721a7f9f5e8b5
  | OPR-SEC-04 | ⬜ | — |
  | OPR-SEC-05 | ⬜ | — |
 -| OPR-DEP-01 | 🟩 | Declared provider or injected fake is the sole external call, never a fallback; empty model and effort resolve the provider defaults, explicit values pass as set, and another provider's model family is refused before any call: `tests/test_operator_llm_factory.py::test_b4_factory_builds_exactly_selected_vendor`; `test_b4_selected_failure_never_builds_other_vendor`; `test_b4_unknown_provider_refuses`; `test_provider_model.py::test_b1_model_follows_provider_and_override`; `tests/test_operator_provider_guards.py::test_b1_effort_follows_provider`; `test_b2_unknown_provider_effort`; `test_b3_mismatched_model_builds_nothing`; `test_b4_unknown_model_family_is_vendors_to_judge`; `tests/test_operator_responses_wire.py::test_a8_captured_wire_replay`; `tests/test_openai_operator_security.py::test_b6_openai_key_never_escapes_operator`; existing Anthropic constructor proof remains applicable to that selection |
-+| OPR-DEP-01 | 🟩 | The provider the master handed over, or an injected fake, is the sole external call and never moves during a run (`tests/test_operator_candidates.py::test_the_operator_starts_on_the_first_vendor_that_works`); empty model and effort resolve the provider defaults, explicit values pass as set, and another provider's model family is refused before any call: `tests/test_operator_llm_factory.py::test_b4_factory_builds_exactly_selected_vendor`; `test_b4_selected_failure_never_builds_other_vendor`; `test_b4_unknown_provider_refuses`; `test_provider_model.py::test_b1_model_follows_provider_and_override`; `tests/test_operator_provider_guards.py::test_b1_effort_follows_provider`; `test_b2_unknown_provider_effort`; `test_b3_mismatched_model_builds_nothing`; `test_b4_unknown_model_family_is_vendors_to_judge`; `tests/test_operator_responses_wire.py::test_a8_captured_wire_replay`; `tests/test_openai_operator_security.py::test_b6_openai_key_never_escapes_operator`; existing Anthropic constructor proof remains applicable to that selection |
++| OPR-DEP-01 | 🟩 | The provider the activation configuration names, or an injected fake, is the sole external call and never moves during a run (`tests/test_operator_candidates.py::test_the_operator_starts_on_the_first_vendor_that_works`); empty model and effort resolve the provider defaults, explicit values pass as set, and another provider's model family is refused before any call: `tests/test_operator_llm_factory.py::test_b4_factory_builds_exactly_selected_vendor`; `test_b4_selected_failure_never_builds_other_vendor`; `test_b4_unknown_provider_refuses`; `test_provider_model.py::test_b1_model_follows_provider_and_override`; `tests/test_operator_provider_guards.py::test_b1_effort_follows_provider`; `test_b2_unknown_provider_effort`; `test_b3_mismatched_model_builds_nothing`; `test_b4_unknown_model_family_is_vendors_to_judge`; `tests/test_operator_responses_wire.py::test_a8_captured_wire_replay`; `tests/test_openai_operator_security.py::test_b6_openai_key_never_escapes_operator`; existing Anthropic constructor proof remains applicable to that selection |
  | OPR-DEP-02 | ⬜ | — |
  | OPR-DEP-03 | ⬜ | — |
  | OPR-OBS-01 | ⬜ | — |
@@ -963,7 +974,7 @@ index 92d42e6e382d1a0b5c94fb79fe1269e01ccb4d77..71bade8da22a688b1b15f79fbab55852
      model: str = tunable(
          "",
 diff --git a/agents/portfolio_manager/laws/laws.md b/agents/portfolio_manager/laws/laws.md
-index 903d5d19a3e49d644aadc00b30c3cbf6e38d424f..28fa0fd95f4dcaa39d464a2bbf089b76fb8f24c8 100644
+index 903d5d19a3e49d644aadc00b30c3cbf6e38d424f..c3ac0cdd67abc5bd9bd09da77fb55d040dd20620 100644
 --- a/agents/portfolio_manager/laws/laws.md
 +++ b/agents/portfolio_manager/laws/laws.md
 @@ -1,6 +1,6 @@
@@ -992,8 +1003,8 @@ index 903d5d19a3e49d644aadc00b30c3cbf6e38d424f..28fa0fd95f4dcaa39d464a2bbf089b76
    `price_lookback_days` state the bounds the settings enforce; S258 had recorded them as excused.
    No clause, default or code bound changes; 33 / 51 unchanged.
 +- v1.13 — amendment (S309 / DL-350, 2026-12-25). `PM-OBS-01` names `request_run_id`, the id of the run a
-+  `PMRun` serves. Why: a `PMRun`'s own id names no `RunRequest`, and execution's degraded-night guard
-+  read it as if it did (DRIFT-120). No clause added; 33 / 51 unchanged.
++  `PMRun` serves. Why: a `PMRun`'s own id names no `RunRequest`, and it had been
++  read as if it did (DRIFT-120). No clause added; 33 / 51 unchanged.
 diff --git a/agents/portfolio_manager/laws/test-plan.md b/agents/portfolio_manager/laws/test-plan.md
 index 5f2a960ef58ee869078cf146a45a26e47615a347..5548b30007cdf9adccecc9aeda1043d4fc0ae476 100644
 --- a/agents/portfolio_manager/laws/test-plan.md
@@ -1065,7 +1076,7 @@ index d9b5d452866d3990d94fdccffc7e5bb064d50233..6c8731614571277ab078b60a9c27ed4f
 +        return False
 +    return props.get(BUYS_HELD_KEY) is not False
 diff --git a/docs/laws/INDEX.md b/docs/laws/INDEX.md
-index 337ac76529da1497ec3674c5eff0ba30714ff149..3883aa3d86494593482629c579daf71067ac4e50 100644
+index 337ac76529da1497ec3674c5eff0ba30714ff149..97153757db04074df2b25b92059581b891c54ca5 100644
 --- a/docs/laws/INDEX.md
 +++ b/docs/laws/INDEX.md
 @@ -41,18 +41,18 @@ Each agent's law files live at `agents/<name>/laws/`:
@@ -1081,7 +1092,7 @@ index 337ac76529da1497ec3674c5eff0ba30714ff149..3883aa3d86494593482629c579daf710
  | reporter | ✅ LOCKED v1.5 (S253, DL-262, DL-263) | 26 / 43 | S253 rewrites `RPT-OUT-02` (book counts from the broker's fills in the run's window, outcomes since the inception; DRIFT-099), amends `RPT-IN-01` and `RPT-NEV-03` (DRIFT-101), and adds and proves `RPT-IDM-04`; S251 names the run's own benchmark lineage in `RPT-OUT-07` (DRIFT-087) and the graph-pull trigger in `RPT-TRG-02` (DRIFT-086); v1.3 (DL-224) latest-per-date snapshot; S226 adds benchmark-relative `performance_metrics`, as-of bounded graph reads, contained performance failure, and backward-compatible snapshots; S205 rewrites `RPT-TYP-01`; S156 removed orphan `RPT-OBS-03`; S204 gives every clause a row and makes rowless clauses a hard gate |
  | forecaster | ✅ LOCKED v1.14 (S292, work-queue 142) | 30 / 57 | S292 (DRIFT-117) amends `FORE-IDN-01`: the return leg scores with the injected model or the fixed fake, and a return `Model` node names the scorer; partial proof, 30 / 57 unchanged. The forecaster image chore (DRIFT-116) amends `FORE-IDN-01` and `FORE-PERF-01`: the sentiment leg scores with the injected model or the neutral fake, FinBERT is an offline research scorer, the image installs the `barrier` extra only, a sentiment `Model` node names the scorer; partial proofs, 30 / 57 unchanged. S288 / DL-312: each claim states, from the paths its probabilities were counted on, its expected return, the tenth close's 5th percentile and each barrier's median session, and its settlement the realised return (`FORE-OUT-11`); the scorecard's return scores (`FORE-OUT-12`); 28 / 55 → 30 / 57. Before: S286 / DL-310: a barrier claim on every held name, its live stop and declared target from the claim's close (`FORE-OUT-09`), held claims scored apart (`FORE-OUT-10`), one history read per run and open-claims-only settlement (`FORE-PERF-04`); 25 / 52 → 28 / 55. Before: S252 / DL-261: `FORE-TRG-01` bounds both current-run finders before props are read; local calls stay unbounded; 25 / 52 unchanged. S251 names the four legs (`FORE-IDN-01`), one node per prediction (`FORE-OBS-01`; DRIFT-081) and the shadow scorecards' subject (`FORE-IDM-03`; DRIFT-083); S243 amends and re-proves `FORE-FAIL-04` (a designed refusal is a `warning`, a missing input an `error`); S241 adds and proves `FORE-OUT-08`, `FORE-IDM-05`, `FORE-FAIL-05` (the settlement of each barrier claim and `barrier_scorecard`) and amends `FORE-IDN-02`/`TRG-01`/`OUT-03`; the S239 second follow-up (D10) re-words the barrier clauses for the provider-written history; the S239 follow-up amends `FORE-TRG-01`/`FORE-TRG-02` (graph-pull trigger; the deployed loop fires `forecast_barrier` only); S239 amends `FORE-IDN-02` and adds `FORE-IN-07`, `FORE-OUT-07`, `FORE-IDM-04`, `FORE-FAIL-04` (the barrier claim); DL-203 reconciled `PARAM`; S205 proved `FORE-TYP-01`; counters are clauses proven / clauses declared |
 -| operator | ✅ LOCKED v1.10 (S269, DL-292) | 20 / 51 | S269 (DL-292) rewords and re-proves `OPR-FAIL-02`: only text, a number or a boolean is a value; `null`, lists and objects are omitted from required and optional parameters, so missing required values are refused with the existing sentence and audit, while scalar text and blank-text behavior are unchanged; DRIFT-112 corrected; no clause added; before that S268 (DL-290) rewords and re-proves `OPR-FAIL-02`: an intent of no known family, or lacking a parameter its family requires under any accepted name, is refused before its audit, which reads `refused`, and no `Intent` is written; the prompt states each family's parameter names; DRIFT-109 corrected; no clause added; before that S265 (DL-286) rewords and re-proves `OPR-FAIL-01`: failed requests are audited on both capabilities, one operator fault and one plain reason, no grammar or error text in graph; malformed JSON is a fault-free refusal; DRIFT-107/108 corrected; no clause added; before that S264 (DL-285) re-proves `OPR-STA-03` for vendor stop reasons and billed counts on both reply paths and adds/proves `OPR-FAIL-04` for audited, fault-free cut-offs with one sentence and explicit grammar preserved; DRIFT-106 corrected; before that S263 (DL-284) amends and re-proves `OPR-DEP-01` for provider effort resolution and pre-call model-family refusal; PARAM effort and CAP reconciled; before that S262 (DL-282) amends and re-proves `OPR-DEP-01` for the selected vendor, model resolution and no fallback; PARAM reconciled; before that S256 (DL-272) rewrites and proves `OPR-IDM-02`: duplicate commands share the audit and intent, but every model call has its own ledger row; DRIFT-104 corrected; S222 proves `OPR-SEC-01` key containment and `OPR-DEP-01` Anthropic-only dependency; S205 rewrites and proves `OPR-TYP-01`; counters are clauses proven / clauses declared |
-+| operator | ✅ LOCKED v1.11 (S309, DL-350) | 20 / 51 | S309 (DL-350) rewords `OPR-DEP-01`: the master starts the app on the first candidate that works, and the running agent never moves. S269 (DL-292) rewords and re-proves `OPR-FAIL-02`: only text, a number or a boolean is a value; `null`, lists and objects are omitted from required and optional parameters, so missing required values are refused with the existing sentence and audit, while scalar text and blank-text behavior are unchanged; DRIFT-112 corrected; no clause added; before that S268 (DL-290) rewords and re-proves `OPR-FAIL-02`: an intent of no known family, or lacking a parameter its family requires under any accepted name, is refused before its audit, which reads `refused`, and no `Intent` is written; the prompt states each family's parameter names; DRIFT-109 corrected; no clause added; before that S265 (DL-286) rewords and re-proves `OPR-FAIL-01`: failed requests are audited on both capabilities, one operator fault and one plain reason, no grammar or error text in graph; malformed JSON is a fault-free refusal; DRIFT-107/108 corrected; no clause added; before that S264 (DL-285) re-proves `OPR-STA-03` for vendor stop reasons and billed counts on both reply paths and adds/proves `OPR-FAIL-04` for audited, fault-free cut-offs with one sentence and explicit grammar preserved; DRIFT-106 corrected; before that S263 (DL-284) amends and re-proves `OPR-DEP-01` for provider effort resolution and pre-call model-family refusal; PARAM effort and CAP reconciled; before that S262 (DL-282) amends and re-proves `OPR-DEP-01` for the selected vendor, model resolution and no fallback; PARAM reconciled; before that S256 (DL-272) rewrites and proves `OPR-IDM-02`: duplicate commands share the audit and intent, but every model call has its own ledger row; DRIFT-104 corrected; S222 proves `OPR-SEC-01` key containment and `OPR-DEP-01` Anthropic-only dependency; S205 rewrites and proves `OPR-TYP-01`; counters are clauses proven / clauses declared |
++| operator | ✅ LOCKED v1.11 (S309, DL-350) | 20 / 51 | S309 (DL-350) rewords `OPR-DEP-01`: the vendor is the one the activation configuration names, and the running agent never moves to another. S269 (DL-292) rewords and re-proves `OPR-FAIL-02`: only text, a number or a boolean is a value; `null`, lists and objects are omitted from required and optional parameters, so missing required values are refused with the existing sentence and audit, while scalar text and blank-text behavior are unchanged; DRIFT-112 corrected; no clause added; before that S268 (DL-290) rewords and re-proves `OPR-FAIL-02`: an intent of no known family, or lacking a parameter its family requires under any accepted name, is refused before its audit, which reads `refused`, and no `Intent` is written; the prompt states each family's parameter names; DRIFT-109 corrected; no clause added; before that S265 (DL-286) rewords and re-proves `OPR-FAIL-01`: failed requests are audited on both capabilities, one operator fault and one plain reason, no grammar or error text in graph; malformed JSON is a fault-free refusal; DRIFT-107/108 corrected; no clause added; before that S264 (DL-285) re-proves `OPR-STA-03` for vendor stop reasons and billed counts on both reply paths and adds/proves `OPR-FAIL-04` for audited, fault-free cut-offs with one sentence and explicit grammar preserved; DRIFT-106 corrected; before that S263 (DL-284) amends and re-proves `OPR-DEP-01` for provider effort resolution and pre-call model-family refusal; PARAM effort and CAP reconciled; before that S262 (DL-282) amends and re-proves `OPR-DEP-01` for the selected vendor, model resolution and no fallback; PARAM reconciled; before that S256 (DL-272) rewrites and proves `OPR-IDM-02`: duplicate commands share the audit and intent, but every model call has its own ledger row; DRIFT-104 corrected; S222 proves `OPR-SEC-01` key containment and `OPR-DEP-01` Anthropic-only dependency; S205 rewrites and proves `OPR-TYP-01`; counters are clauses proven / clauses declared |
  | supervisor | ✅ LOCKED v1.3 (S251, DL-260) | 23 / 48 | S251 declares the divergence-family exception in `SUP-IDN-02` (DRIFT-094) and proves `SUP-OBS-02` (DRIFT-076); v1.2 (DL-225) `last_successful_run`; S205 rewrites and proves `SUP-TYP-01`; S179 proves append-only `FaultResolution` retirement (`SUP-OBS-03`); counters are clauses proven / clauses declared |
  | curator | ✅ LOCKED v1.1 (S205) | 23 / 47 | S205 rewrites and proves `CUR-TYP-01`; counters are clauses proven / clauses declared |
  | researcher | ✅ LOCKED v1.2 (DL-203) | 20 / 43 | DL-203 reconciles `PARAM` only; S205 rewrites and proves `RES-TYP-01`; counters are clauses proven / clauses declared |
@@ -1105,7 +1116,7 @@ index bbde9f7301fb8671104893f3519880c64c3f649f..30677772c590c2ee3d3d687f99137907
 
  ## Portfolio Manager (`PM`)
 diff --git a/docs/laws/ledger.md b/docs/laws/ledger.md
-index 447eb54dc44712376f280e833aa52d911e26cd2b..a7adaa4961ead428f4159454d30978727d6d4cdb 100644
+index 447eb54dc44712376f280e833aa52d911e26cd2b..74a445d471b2b55597c5aaf2150c88fabf0c647a 100644
 --- a/docs/laws/ledger.md
 +++ b/docs/laws/ledger.md
 @@ -39,17 +39,17 @@ and torn down to zero. Historical Neo4j rows remain valid evidence for the pre-S
@@ -1122,7 +1133,7 @@ index 447eb54dc44712376f280e833aa52d911e26cd2b..a7adaa4961ead428f4159454d3097872
  | researcher | ✅ v1.2 (LOCKED) | 20 / 43 | 🟨 partial — **20 of 43 clauses proven** after S205 rewrites and proves `RES-TYP-01`; 23 have a gray row |
  | curator | ✅ v1.1 (LOCKED) | 23 / 47 | 🟨 partial — **23 of 47 clauses proven** after S205 rewrites and proves `CUR-TYP-01`; 24 have a gray row |
 -| operator | ✅ v1.10 (LOCKED) | 20 / 51 | 🟨 partial — **20 of 51 clauses proven** after S269 (DL-292) rewords and re-proves `OPR-FAIL-02`: only text, a number or a boolean is a value; `null`, lists and objects are omitted from required and optional parameters, so missing required values are refused with the existing sentence and audit, while scalar text and blank-text behavior are unchanged; DRIFT-112 corrected; no clause added; before that S268 (DL-290) rewords and re-proves `OPR-FAIL-02`: an intent of no known family, or lacking a parameter its family requires under any accepted name, is refused before its audit, which reads `refused`, and no `Intent` is written; the prompt states each family's parameter names; DRIFT-109 corrected; no clause added; before that S265 (DL-286) rewords and re-proves `OPR-FAIL-01`: failed requests are audited on both capabilities, one operator fault and one plain reason, no grammar or error text in graph; malformed JSON is a fault-free refusal; DRIFT-107/108 corrected; no clause added; before that S264 (DL-285) re-proves `OPR-STA-03` for vendor stop reasons and billed counts on both reply paths and adds/proves `OPR-FAIL-04` for audited, fault-free cut-offs with one sentence and explicit grammar preserved; DRIFT-106 corrected; before that S263 (DL-284) amends and re-proves `OPR-DEP-01` for provider effort resolution and pre-call model-family refusal; PARAM effort and CAP reconciled; before that S262 (DL-282) amends and re-proves `OPR-DEP-01` for the selected vendor, model resolution and no fallback; PARAM reconciled; before that S256 (DL-272) rewrites and proves `OPR-IDM-02`: duplicate commands share audit/intent while every model call has its own row; DRIFT-104 corrected; S222 proves `OPR-SEC-01` key containment and `OPR-DEP-01` Anthropic-only dependency; S205 rewrites and proves `OPR-TYP-01`; 31 have a gray row |
-+| operator | ✅ v1.11 (LOCKED) | 20 / 51 | 🟨 partial — **20 of 51 clauses proven**; S309 (DL-350) rewords `OPR-DEP-01`: the master starts the app on the first candidate that works, and the running agent never moves; before that S269 (DL-292) rewords and re-proves `OPR-FAIL-02`: only text, a number or a boolean is a value; `null`, lists and objects are omitted from required and optional parameters, so missing required values are refused with the existing sentence and audit, while scalar text and blank-text behavior are unchanged; DRIFT-112 corrected; no clause added; before that S268 (DL-290) rewords and re-proves `OPR-FAIL-02`: an intent of no known family, or lacking a parameter its family requires under any accepted name, is refused before its audit, which reads `refused`, and no `Intent` is written; the prompt states each family's parameter names; DRIFT-109 corrected; no clause added; before that S265 (DL-286) rewords and re-proves `OPR-FAIL-01`: failed requests are audited on both capabilities, one operator fault and one plain reason, no grammar or error text in graph; malformed JSON is a fault-free refusal; DRIFT-107/108 corrected; no clause added; before that S264 (DL-285) re-proves `OPR-STA-03` for vendor stop reasons and billed counts on both reply paths and adds/proves `OPR-FAIL-04` for audited, fault-free cut-offs with one sentence and explicit grammar preserved; DRIFT-106 corrected; before that S263 (DL-284) amends and re-proves `OPR-DEP-01` for provider effort resolution and pre-call model-family refusal; PARAM effort and CAP reconciled; before that S262 (DL-282) amends and re-proves `OPR-DEP-01` for the selected vendor, model resolution and no fallback; PARAM reconciled; before that S256 (DL-272) rewrites and proves `OPR-IDM-02`: duplicate commands share audit/intent while every model call has its own row; DRIFT-104 corrected; S222 proves `OPR-SEC-01` key containment and `OPR-DEP-01` Anthropic-only dependency; S205 rewrites and proves `OPR-TYP-01`; 31 have a gray row |
++| operator | ✅ v1.11 (LOCKED) | 20 / 51 | 🟨 partial — **20 of 51 clauses proven**; S309 (DL-350) rewords `OPR-DEP-01`: the vendor is the one the activation configuration names, and the running agent never moves to another; before that S269 (DL-292) rewords and re-proves `OPR-FAIL-02`: only text, a number or a boolean is a value; `null`, lists and objects are omitted from required and optional parameters, so missing required values are refused with the existing sentence and audit, while scalar text and blank-text behavior are unchanged; DRIFT-112 corrected; no clause added; before that S268 (DL-290) rewords and re-proves `OPR-FAIL-02`: an intent of no known family, or lacking a parameter its family requires under any accepted name, is refused before its audit, which reads `refused`, and no `Intent` is written; the prompt states each family's parameter names; DRIFT-109 corrected; no clause added; before that S265 (DL-286) rewords and re-proves `OPR-FAIL-01`: failed requests are audited on both capabilities, one operator fault and one plain reason, no grammar or error text in graph; malformed JSON is a fault-free refusal; DRIFT-107/108 corrected; no clause added; before that S264 (DL-285) re-proves `OPR-STA-03` for vendor stop reasons and billed counts on both reply paths and adds/proves `OPR-FAIL-04` for audited, fault-free cut-offs with one sentence and explicit grammar preserved; DRIFT-106 corrected; before that S263 (DL-284) amends and re-proves `OPR-DEP-01` for provider effort resolution and pre-call model-family refusal; PARAM effort and CAP reconciled; before that S262 (DL-282) amends and re-proves `OPR-DEP-01` for the selected vendor, model resolution and no fallback; PARAM reconciled; before that S256 (DL-272) rewrites and proves `OPR-IDM-02`: duplicate commands share audit/intent while every model call has its own row; DRIFT-104 corrected; S222 proves `OPR-SEC-01` key containment and `OPR-DEP-01` Anthropic-only dependency; S205 rewrites and proves `OPR-TYP-01`; 31 have a gray row |
  | supervisor | ✅ v1.3 (LOCKED) | 23 / 48 | 🟨 partial — **23 of 48 clauses proven** after S251 (DL-260) declares the divergence-family exception in `SUP-IDN-02` (DRIFT-094) and proves `SUP-OBS-02` on its real sources (live `Fault` incidents, unresolved critical Flags; DRIFT-076); v1.2 (DL-225) was never reflected here and is now; after S205 rewrites and proves `SUP-TYP-01`; S179 proves append-only `FaultResolution` retirement (`SUP-OBS-03`); 26 have a gray row |
  | master | ✅ v1.12 (LOCKED) | 33 / 58 | S277 (DL-289 amendment 4) re-proves every-candidate probing, later proven fallback/key handover, refusal and unanswered pass-over, and recorded llm_fallbacks; no clause added. S276 (DL-289 amendment 1) adds and proves MST-OUT-05, MST-NEV-08 and MST-FAIL-08; amended MST-OUT-04, MST-NEV-07 and MST-OBS-04 re-proven for ordered candidate choice, key containment and recorded passed-over outcomes. 🟨 partial — **33 of 58 clauses proven** after S272 (DL-297) adds and proves MST-TRG-03, MST-ORD-04 and MST-OBS-05 and proves amended MST-OUT-03; DRIFT-113 corrected, recovery at boot not built; before that S262 (DL-282) amends and re-proves `MST-OUT-04` for selected-vendor readiness and adds and proves `MST-NEV-07` for validated probe/key selection; DRIFT-105 corrected; before that S251 (DL-260) adds and proves `MST-FAIL-07`: master refuses to start in a remediation mode it cannot honour; attempting remediation is stated outside the constitution until DL-36 Pieces C/D (DRIFT-059); after S244 amends and proves `MST-TRG-01` (`POST /ehlo`, the agent's bounded resend with one boot id) and `MST-ORD-02` (master may be asleep or busy), re-proves `MST-STA-02`/`MST-IDM-01` on their amended text, and adds and proves `MST-IDM-03` (a repeated boot id replays), `MST-ORD-03` (concurrent EHLO service) and `MST-FAIL-06` (a spent budget exits loud); S232 adds and proves `MST-DEP-05` (substrate-only imports) and corrects `MST-NEV-01`/`MST-SEC-03`/`MST-DEP-03` to name the pack data actually consulted; S217 adds and proves `MST-OUT-04` whole-fleet readiness and `MST-FAIL-05` classification; S205 rewrites and proves `MST-TYP-01`; S188 adds and proves credential-test handover guards; S204 gives every clause a row and promotes missing rows to a hard gate · RSA signing + Key Vault + integration clauses deferred (S73/S74) |
 -| dispatcher | ✅ v1.16 (LOCKED) | 70 / 73 | S307 (DL-347) adds and proves DSP-IDM-06 (a crash loop whose cause the master has escalated is told once a run, under that cause; every other alarm at once as before), and amends DSP-IDN-05, DSP-OUT-07, DSP-OUT-08, DSP-IDM-04, DSP-DEP-01, DSP-OBS-03 and CAP (`Escalation` read). S304 (DL-341) amends DSP-SEC-05: every ARM call is labelled `application/json` (unlabelled, ARM refused all 16 stops 415 on 2026-12-07). S302 (DL-338) adds and proves DSP-IDN-07, DSP-TRG-08, DSP-NEV-06, DSP-FAIL-07, DSP-SEC-05, DSP-DEP-03 and DSP-OBS-07 (the fleet's apps are stopped once the night's run has its Snapshot and started again after the window, as the job's identity holding read, start and stop on the resource group only; a failure is one Fault and never changes the fire), and amends the purpose line, DSP-IDN-03, DSP-SEC-03, DSP-DEP-01, DSP-OBS-05 and CAP. S301 (DL-337) adds and proves DSP-TRG-07 (status fires are the job `status-cron`, every five minutes all day, at most 240 s), DSP-SEC-04 (the job holds the graph and the bot only) and DSP-DEP-02 (every deploy path keeps it). S300 (DL-336) adds and proves the status reader's eight clauses, DSP-IDN-06, DSP-IN-06, DSP-TRG-06, DSP-OUT-11, DSP-NEV-05, DSP-IDM-05, DSP-FAIL-06 and DSP-OBS-06 (the operator's `/status` answered once, to the operator's chat only, with the newest scheduled run's brief as it reads now), and amends the purpose line, DSP-IDN-03, DSP-SEC-02, DSP-DEP-01 and CAP. S298 (DL-334) adds and proves DSP-OBS-05 (every fire leaves one `DispatchFire` record of what it did, after its dispatch and before the sensor) and DSP-FAIL-05 (a record that cannot be written is one Fault and one line, never a change to the fire), and amends the purpose line, DSP-IDN-03's scope and CAP. S297 (DL-333) amends and re-proves DSP-FAIL-01 (a refused send's fault names Telegram's own reason as one word, and no later step replaces the first failure's word) and DSP-OUT-05 (the held-run notice promises no answer cadence); no clause added; count unchanged. S296 (DL-332) adds and proves DSP-TRG-05 (a held fire stays on the operator's bot until 30 s before the next tick and acts on a press at once) and DSP-PERF-02 (a press acknowledged within seconds), and amends DSP-STA-02, DSP-OBS-04 and CAP (`wait_answer`). S287 (DL-311) adds and proves DSP-OUT-10 (the brief's book lines: the held names past their declared target and the forecast's odds, from the active Positions and the session's held claims read by key), amends DSP-DEP-01 and CAP for the Position and BarrierForecast reads, and moves DSP-OUT-09 back under Outputs. S285 (DL-309) adds and proves DSP-NEV-04 (a placed run is never held again) and DSP-OBS-04 (each fire's line says what it did), amends DSP-TRG-01 and DSP-PERF-01 (the last placing fire is the 23:10 tick) and DSP-IDM-02, and proves DSP-TYP-01 with the fourth action, `already-placed`. S278 (DL-301 amendment 7) amends and re-proves DSP-IN-05 for named platform failures, unknown warnings except the five measured deploy/wake by-products, and the platform's own safe why; A31-A37 also re-prove DSP-IDM-04 and DSP-OUT-07. No clause added; count unchanged. S277 (DL-289 amendment 4) re-proves DSP-OUT-09 with activation parts before the runs switch lines; no clause added. S276 (DL-289 amendment 1) adds and proves DSP-OUT-09 for the brief LLM line; DSP-DEP-01 and CAP include recent AgentInstance reads, dependency envelope still gray. S275 (DL-301 amendments 1 and 2) adds and proves the ten sensor clauses; A1–A30 pass and all 35 specified breaks turn a builder test red, then restore. 🟨 partial — **51 of 54 clauses proven**; S251 names the daily brief in the purpose line and `DSP-IDN-03`'s scope (DRIFT-077), count unchanged; after S234 adds and proves the daily brief (`DSP-IDN-04`, `DSP-TRG-03`, `DSP-OUT-06`, `DSP-IDM-03`, `DSP-SEC-02`, `DSP-FAIL-03`) and proves `DSP-SEC-01` across every port operation; `DSP-DEP-01` amended and still gray (partial: `CAP` conformance). S229 covered scheduled run placement, readiness holds, degraded placement, human answers and notices; names `orchestration.dispatcher.Dispatcher` out of scope by DL-221; closes DRIFT-068 and DRIFT-069. |

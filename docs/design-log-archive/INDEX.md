@@ -17,5 +17,6 @@
 | [DL-236-to-281.md](DL-236-to-281.md) | 7 | DL-236, 257, 272, 275, 276, 278, 281 | 2026-11-13 |
 | [DL-283-to-287.md](DL-283-to-287.md) | 5 | DL-283 to 287 | 2026-11-26 |
 | [DL-274-to-301.md](DL-274-to-301.md) | 15 | DL-274, 277, 279, 288 to 293, 295 to 299, 301 | 2026-12-08 |
+| [DL-294-to-309.md](DL-294-to-309.md) | 8 | DL-294, 300, 302, 303, 306, 307, 308, 309 | 2026-12-28 |
 
 🪤 **"Verbatim" means the text, not the links.** A moved entry's relative links resolved from `docs/`; here each one carries one more `../`. Text inside backticks is not a link and is not re-based.

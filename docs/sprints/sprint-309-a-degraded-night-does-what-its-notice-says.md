@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-309-a-degraded-night-does-what-its-notice-says`
-**Status:** BUILT
+**Status:** MERGED 2026-12-28 — `0.139.03`, fast-forwarded to `42717bfb` (GATE PROVEN), tag `v0.139.03`; built by Codex (`346deaa8`, closeout `42717bfb`), 24 / 24 breaks red against its tests; the planner's tests 35 passed in place of the builder's; the 45 Appendix B files equal the prototype's; the dependency audit, which the builder's sandbox could not run, clean; CodeQL 151 against 151, 0 errors; F1 PASS (offline: a held night sends its sell at once and no buy, debate or no debate; the `operator` app starts on `claude-opus-5` when OpenAI answers 429); NOT DEPLOYED: owed on the operator's word, then F2
 **Version:** `0.139.02` → **`0.139.03`** (fix: `EXEC-NEV-07` promises it and the code does not deliver it)
 **Effort:** M
 **Decisions:** [DL-350](../design-log.md) and its amendment 1 · DRIFT-120 · work-queue 152 (and the first step of 83)
@@ -284,7 +284,7 @@ whether the buys are held; it is the failure looked for.
 - [x] Law cycle: `EXEC-NEV-07` proven, execution v1.17, 45 / 70; the other three books as in Appendix B.
 - [x] Appendix C's twenty-four breaks each red on their named test, each restored.
 - [x] Every touched module < 200 lines.
-- [ ] `make ci` exit 0, 100.00 % coverage (a step the sandbox cannot run named "not done").
+- [x] `make ci` exit 0, 100.00 % coverage (a step the sandbox cannot run named "not done"): the sandbox could not run the audit; the remote gate ran every step on `42717bfb`, green.
 
 ---
 

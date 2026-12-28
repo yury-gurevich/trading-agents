@@ -1,6 +1,6 @@
 # `Portfolio Manager` — Laws
 
-**Prefix:** `PM` · **status:** LOCKED v1.12 · **Owner:** Yury Gurevich
+**Prefix:** `PM` · **status:** LOCKED v1.13 · **Owner:** Yury Gurevich
 
 > Size and risk-check analyst recommendations into concrete order intents — or reject them
 > with a documented reason. Never touch the broker.
@@ -247,8 +247,10 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   whole `OrderIntentSet` as `order_intent_set`: each approved intent with its estimated price and
   `gate_report` outcomes (gate name, value, threshold, pass/fail, detail), each rejected order with
   its originating recommendation, `reason` and `gate_report`, and the explanation and provenance.
-  Beside it are `approved_count`, `rejected_count`, `source_analyst_run_id` and `created_at`. Each
-  rejected recommendation is also a `Rejection` node with its `gate_report`. The PM writes **no**
+  Beside it are `approved_count`, `rejected_count`, `source_analyst_run_id`, `created_at` and, when
+  its `MarketData` is linked, `request_run_id`: the id of the run it serves, the `RunRequest`'s, where
+  its own key is the PM's. Each rejected recommendation is also a `Rejection` node with its
+  `gate_report`. The PM writes **no**
   pre- or post-run portfolio snapshot: the book a run was weighed against is the run's
   `BrokerPositionSnapshot` (`PM-IN-05`). *(DRIFT-039.)*
 - **PM-OBS-02** — Faults (provider degradation, per-evaluation errors) are routed to the
@@ -468,3 +470,6 @@ classes of one issuer to one key; absence means single-class, which is the commo
   `max_position_pct`, `max_positions`, `cash_buffer_pct`, `min_order_quantity` and
   `price_lookback_days` state the bounds the settings enforce; S258 had recorded them as excused.
   No clause, default or code bound changes; 33 / 51 unchanged.
+- v1.13 — amendment (S309 / DL-350, 2026-12-25). `PM-OBS-01` names `request_run_id`, the id of the run a
+  `PMRun` serves. Why: a `PMRun`'s own id names no `RunRequest`, and it had been
+  read as if it did (DRIFT-120). No clause added; 33 / 51 unchanged.

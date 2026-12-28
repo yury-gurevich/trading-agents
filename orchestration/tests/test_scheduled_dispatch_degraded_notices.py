@@ -40,6 +40,7 @@ def test_degraded_run_sends_one_informational_notice_and_no_hold() -> None:
     assert telegram.degraded_sent[0] == {
         "run_id": "sched-2026-07-08",
         "failures": _LLM_ONLY_FAILURES,
+        "buys_held": True,
     }
     run = graph.get_node(RUN_REQUEST_LABEL, "run-request:sched-2026-07-08")
     assert run is not None
@@ -78,6 +79,7 @@ def test_degraded_notice_has_no_callback_buttons() -> None:
         client.send_degraded_notice(
             run_id="sched-2026-07-08",
             failures=("unrecoverable:operator:anthropic:unrecoverable:http_400",),
+            buys_held=True,
         )
         == 42
     )
@@ -100,6 +102,7 @@ def test_degraded_notice_records_missing_message_id() -> None:
         client.send_degraded_notice(
             run_id="sched-2026-07-08",
             failures=("unrecoverable:operator:anthropic:unrecoverable:http_400",),
+            buys_held=True,
         )
         is None
     )

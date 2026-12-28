@@ -27,6 +27,9 @@ from contracts.broker_stops import active_broker_stop_refs
 from contracts.common import Money
 from kernel import InMemoryGraphStore
 
+#: The dispatcher's run id; a PMRun's own id is another one, as production writes them.
+_RUN = "sched-2026-12-21"
+
 
 def _created_at(*, seconds_ago: int = 0) -> str:
     """Return a PMRun creation time measured from the moment a test runs.
@@ -48,9 +51,9 @@ def test_degraded_run_drops_buys_without_waiting_and_submits_sell() -> None:
     graph = InMemoryGraphStore()
     graph.merge_node(
         "RunRequest",
-        f"run-request:{payload.run_id}",
+        f"run-request:{_RUN}",
         {
-            "run_id": payload.run_id,
+            "run_id": _RUN,
             "run_posture": "degraded",
             "degraded_by": [
                 "unrecoverable:deliberator-manager:anthropic:unrecoverable:http_400"
@@ -58,7 +61,9 @@ def test_degraded_run_drops_buys_without_waiting_and_submits_sell() -> None:
         },
     )
     node = _seed_pm_run(graph, payload)
-    graph.merge_node("PMRun", node.key, {"created_at": _created_at()})
+    node = graph.merge_node(
+        "PMRun", node.key, {"created_at": _created_at(), "request_run_id": _RUN}
+    )
     settings = ExecutionSettings(
         deliberation_posture="binding", deliberation_grace_seconds=900
     )
@@ -121,10 +126,11 @@ def test_degraded_run_still_places_protective_stops() -> None:
     graph = InMemoryGraphStore()
     graph.merge_node(
         "RunRequest",
-        f"run-request:{payload.run_id}",
-        {"run_id": payload.run_id, "run_posture": "degraded", "degraded_by": ["x"]},
+        f"run-request:{_RUN}",
+        {"run_id": _RUN, "run_posture": "degraded", "degraded_by": ["x"]},
     )
     node = _seed_pm_run(graph, payload)
+    node = graph.merge_node("PMRun", node.key, {"request_run_id": _RUN})
     broker_position(graph, "held:AAPL", "AAPL", 4, opened_price_cents=10000)
     broker = PaperBroker()
     broker.submit("seed:AAPL", "AAPL", "buy", 4, Money(amount=Decimal("100.00")))

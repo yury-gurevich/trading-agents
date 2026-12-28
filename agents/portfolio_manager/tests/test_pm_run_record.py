@@ -20,6 +20,7 @@ _RUN_PROPS = {
     "approved_count",
     "rejected_count",
     "source_analyst_run_id",
+    "request_run_id",
     "created_at",
 }
 

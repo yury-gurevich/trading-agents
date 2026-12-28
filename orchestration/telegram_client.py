@@ -19,6 +19,8 @@ from orchestration.telegram_updates import (
 )
 
 Sender = Callable[[str, dict[str, object], float], object]
+_BUYS_HELD = "No new buys tonight; sync, stops and the monitor run."
+_BUYS_FREE = "Buys, exits and stops run as usual."
 
 
 class TelegramClient:
@@ -60,14 +62,12 @@ class TelegramClient:
         return self._send({"text": text, "reply_markup": reply_markup})
 
     def send_degraded_notice(
-        self, *, run_id: str, failures: tuple[str, ...]
+        self, *, run_id: str, failures: tuple[str, ...], buys_held: bool
     ) -> int | None:
         """Send one degraded-run notice without answer buttons."""
         failures_text = "; ".join(failures) or "no failure detail recorded"
-        text = (
-            f"Run {run_id} is degraded. Checks: {failures_text}. "
-            "No new buys tonight; sync, stops and the monitor run."
-        )
+        outcome = _BUYS_HELD if buys_held else _BUYS_FREE
+        text = f"Run {run_id} is degraded. Checks: {failures_text}. {outcome}"
         return self._send({"text": text})
 
     def send_brief(self, *, text: str) -> int | None:

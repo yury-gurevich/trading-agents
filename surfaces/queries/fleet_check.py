@@ -10,7 +10,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from orchestration.fleet_readiness import fleet_readiness, is_active_run_hold
-from orchestration.packs.trading_run_postures import degradable_agent_types
+from orchestration.packs.trading_run_postures import (
+    degradable_agent_types,
+    failures_hold_buys,
+)
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -21,6 +24,7 @@ _HELD = "Tonight's run is held \N{EM DASH} the fleet check is failing"
 _HELD_UNKNOWN = "Tonight's run is held \N{EM DASH} no recent fleet check"
 _FAILING = "Tonight's run will be held unless the next fleet check passes"
 _DEGRADED = "Tonight's run will place no new buys unless the next fleet check passes"
+_DEGRADED_BUYS = "Tonight's run trades as usual \N{EM DASH} the fleet check is failing"
 
 #: How long a failed fleet check stays true. The master checks only inside its
 #: daily scale window (20:25-00:30 UTC), so the last result stands until the next
@@ -55,7 +59,10 @@ def readiness_override(
     if readiness.state == "failing":
         return _alert("failing", _FAILING, readiness.failures, readiness.checked_at)
     if readiness.state == "degraded":
-        return _alert("degraded", _DEGRADED, readiness.failures, readiness.checked_at)
+        held = failures_hold_buys(readiness.failures)
+        headline = _DEGRADED if held else _DEGRADED_BUYS
+        alert = _alert("degraded", headline, readiness.failures, readiness.checked_at)
+        return alert | {"buys_held": held}
     return None
 
 

@@ -73,10 +73,12 @@ def evaluate_analyst_node(
         issuer_map=issuer_map,
     )
     # Persist the full OrderIntentSet on the PMRun so execution can pull it from the
-    # graph (DL-08b) instead of receiving it as a bus payload.
-    pm_run = graph.merge_node(
-        "PMRun", result.run_id, {"order_intent_set": result.model_dump(mode="json")}
-    )
+    # graph (DL-08b) instead of receiving it as a bus payload, beside the id of the
+    # RunRequest it serves: `result.run_id` is the PM's own (DL-350).
+    props: dict[str, object] = {"order_intent_set": result.model_dump(mode="json")}
+    if source_run_id:
+        props["request_run_id"] = source_run_id
+    pm_run = graph.merge_node("PMRun", result.run_id, props)
     graph.add_edge(node, pm_run, EVALUATED_EDGE)
 
 

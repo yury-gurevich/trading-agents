@@ -72,8 +72,8 @@ def record_degraded_hold(
             error_type="DeliberationHeldDegraded",
             message=(
                 f"{pm_run_id}: posture=degraded submitted {submitted} order(s) "
-                f"and held {blocked_count} buy order(s); no DeliberationRun "
-                "is expected for this run"
+                f"and held {blocked_count} buy order(s): the run was placed "
+                "with its buys held"
             ),
             context={
                 "pm_run_id": pm_run_id,

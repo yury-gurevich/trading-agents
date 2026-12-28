@@ -46,7 +46,7 @@ def test_a5_every_candidate_refused_refuses_activation() -> None:
     (check,) = fixture.graph.list_nodes("FleetPreflight")
     assert list(check.props["llm_passed_over"]) == []
     failures = list(check.props["failures"])
-    assert len(failures) == 6
+    assert len(failures) == 8
     assert any("openai:gpt-5.5:high" in str(value) for value in failures)
     assert any("anthropic:claude-opus-5:max" in str(value) for value in failures)
 
@@ -67,6 +67,7 @@ def test_a6_passed_over_candidate_does_not_fail_fleet() -> None:
             "deliberator-manager",
             "deliberator-opponent",
             "deliberator-proponent",
+            "operator",
         )
     ]
     assert fixture.sink.faults == []

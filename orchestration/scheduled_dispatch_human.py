@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from contracts.provider import RUN_REQUEST_LABEL
-from contracts.run_posture import RUN_POSTURE_DEGRADED
+from contracts.run_posture import RUN_POSTURE_DEGRADED, holds_buys
 from orchestration.daily_brief_guard import brief_safely
 from orchestration.fleet_readiness import is_active_run_hold
 from orchestration.hold_answers import effective_answer
@@ -155,7 +155,9 @@ def _notify_degraded_run(
         graph,
         telegram,
         lambda: telegram.send_degraded_notice(
-            run_id=result.run_id, failures=result.failures
+            run_id=result.run_id,
+            failures=result.failures,
+            buys_held=holds_buys(run.props),
         ),
         None,
     )

@@ -27,7 +27,9 @@ SENDS: dict[str, Callable[[TelegramClient], int | None]] = {
     "hold": lambda client: client.send_hold_notice(
         run_id=RUN, failures=("a",), act_by="x"
     ),
-    "degraded": lambda client: client.send_degraded_notice(run_id=RUN, failures=("a",)),
+    "degraded": lambda client: client.send_degraded_notice(
+        run_id=RUN, failures=("a",), buys_held=True
+    ),
     "brief": lambda client: client.send_brief(text="b"),
     "alarm": lambda client: client.send_alarm(text="c"),
 }

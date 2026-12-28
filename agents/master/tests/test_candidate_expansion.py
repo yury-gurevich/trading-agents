@@ -54,8 +54,8 @@ def test_a10_expansion_refuses_unrunnable_roles(breakage: str) -> None:
 
 
 def test_a11_expansion_preserves_roles_keys_and_nonchoosing_probe() -> None:
-    """MST-OUT-05 / MST-NEV-07: roles keep both keys; the operator keeps one."""
-    fixture = world()
+    """MST-OUT-05 / MST-NEV-07: roles keep both keys; an undeclared role keeps one."""
+    fixture = world(nonchoosing="operator")
     candidates = [test for test in fixture.tests if test.candidate is not None]
     assert len(candidates) == 6
     for role in (
@@ -73,7 +73,7 @@ def test_a11_expansion_preserves_roles_keys_and_nonchoosing_probe() -> None:
         assert {"OPENAI_API_KEY", "ANTHROPIC_API_KEY"} <= keys
     operator = [test for test in fixture.tests if test.agent_types == ("operator",)]
     assert [test.name for test in operator] == ["openai"]
-    assert not operator[0].takes_candidate
+    assert operator[0].candidate is None
     assert "ANTHROPIC_API_KEY" not in {env for _, env in fixture.secrets["operator"]}
     assert (
         expand_llm_candidates(None, "openai", fixture.tests, fixture.secrets)

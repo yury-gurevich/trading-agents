@@ -25,6 +25,7 @@ def test_a8_real_declaration_parses_and_orders() -> None:
         "deliberator-manager",
         "deliberator-proponent",
         "deliberator-opponent",
+        "operator",
     }
     for agent_type, model_key in (
         ("deliberator-manager", "DELIBERATOR_JUDGE_MODEL"),
@@ -35,6 +36,10 @@ def test_a8_real_declaration_parses_and_orders() -> None:
         assert role.vendor_key == "DELIBERATOR_LLM_PROVIDER"
         assert role.model_key == model_key
         assert role.effort_key == "DELIBERATOR_EFFORT"
+    operator = plan.roles["operator"]
+    assert operator.vendor_key == "OPERATOR_LLM_PROVIDER"
+    assert operator.model_key == "OPERATOR_MODEL"
+    assert operator.effort_key == "OPERATOR_EFFORT"
     raw = json.loads((PACKS / "trading_llm.json").read_text("utf-8"))
     raw["candidates"].extend(
         [

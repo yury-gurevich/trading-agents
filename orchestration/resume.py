@@ -136,6 +136,7 @@ def _linked_props(
         provenance.update({"run_id": clone_key, "graph_node_id": f"PMRun:{clone_key}"})
         order_set["provenance"] = provenance
         props["order_intent_set"] = order_set
+        props["request_run_id"] = child_id
     elif artifact.chain_key == "ExecutionRun":
         props["source_pm_run_id"] = clones["PMRun"].key
     elif artifact.chain_key == "MonitorRun":

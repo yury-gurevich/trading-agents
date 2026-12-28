@@ -55,7 +55,8 @@
 
   function readinessSuffix(readiness) {
     if (!readiness) return "";
-    return readiness.state === "degraded" ? " — no new buys" : " — will be held";
+    if (readiness.state !== "degraded") return " — will be held";
+    return readiness.buys_held === false ? " — trades as usual" : " — no new buys";
   }
 
   /* The fleet check describes tonight's run, so it is a page banner, not the run verdict. */

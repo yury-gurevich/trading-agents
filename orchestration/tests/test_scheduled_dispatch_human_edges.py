@@ -44,7 +44,7 @@ class _TelegramWithError:
         return None
 
     def send_degraded_notice(
-        self, *, run_id: str, failures: tuple[str, ...]
+        self, *, run_id: str, failures: tuple[str, ...], buys_held: bool
     ) -> int | None:
         return None
 

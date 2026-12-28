@@ -23,9 +23,9 @@ class TelegramPort(Protocol):
         ...  # pragma: no cover - protocol declaration only.
 
     def send_degraded_notice(
-        self, *, run_id: str, failures: tuple[str, ...]
+        self, *, run_id: str, failures: tuple[str, ...], buys_held: bool
     ) -> int | None:
-        """Send a no-buttons notice for one degraded run."""
+        """Send a no-buttons notice for one degraded run: whether its buys are held."""
         ...  # pragma: no cover - protocol declaration only.
 
     def send_brief(self, *, text: str) -> int | None:

@@ -16,9 +16,12 @@ from agents.master.tests.candidate_testkit import PACKS
 def test_a17_every_role_names_its_fallbacks_key() -> None:
     """MST-OUT-05 / MST-NEV-08: every choosing role names the required fourth key."""
     plan = load_llm_plan(str(PACKS / "trading_llm.json"))
-    assert len(plan.roles) == 3
-    for role in plan.roles.values():
-        assert role.fallbacks_key == "DELIBERATOR_LLM_FALLBACKS"
+    assert {name: role.fallbacks_key for name, role in plan.roles.items()} == {
+        "deliberator-manager": "DELIBERATOR_LLM_FALLBACKS",
+        "deliberator-proponent": "DELIBERATOR_LLM_FALLBACKS",
+        "deliberator-opponent": "DELIBERATOR_LLM_FALLBACKS",
+        "operator": "OPERATOR_LLM_FALLBACKS",
+    }
 
 
 @pytest.mark.parametrize(

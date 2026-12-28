@@ -1,6 +1,6 @@
 # `Dispatcher` — Laws
 
-**Prefix:** `DSP` · **status:** LOCKED v1.16 · **Owner:** Yury Gurevich
+**Prefix:** `DSP` · **status:** LOCKED v1.17 · **Owner:** Yury Gurevich
 
 > Decide whether the scheduled daily graph-pull run is placed, skipped, held, or placed in degraded posture,
 > brief the operator once on each run it placed, tell the operator when a container of the
@@ -139,12 +139,15 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 - **DSP-OUT-02** — A skipped run returns a stated reason and writes no `RunRequest` or `RunHold`.
 - **DSP-OUT-03** — A readiness hold writes one active `RunHold` with run id, as-of date,
   readiness state, preflight key, and failures; repeated failing fires reuse the active hold.
-- **DSP-OUT-04** — A degraded placement writes `run_posture="degraded"` and `degraded_by` on the
-  `RunRequest`, releases any active hold, and leaves normal placements byte-compatible.
+- **DSP-OUT-04** — A degraded placement writes `run_posture="degraded"`, `degraded_by` and `buys_held`
+  on the `RunRequest`, releases any active hold, and leaves normal placements byte-compatible.
+  `buys_held` is `false` only when the pack's posture table declares `holds_buys` `false` for every
+  failed agent; an agent the table does not list, or whose row does not say, holds the buys.
 - **DSP-OUT-05** — A newly held run sends one operator notice with exactly the two legal answer
   buttons. Its text names the failed checks, the act-by time, and that an answer after it is
   recorded but starts no run; it promises no answer cadence (DL-333). A degraded placement sends
-  one informational notice and no answer buttons.
+  one informational notice and no answer buttons, and it says what the `RunRequest` records: that
+  the run places no new buys, or that buys, exits and stops run as usual.
 - **DSP-OUT-06** — A brief is plain text, with the fire's time in the operator's zone (UTC only
   without zone data). It carries the pack's acceptance verdict (`accept_run`) and a `degraded` mark
   for a degraded run; the equity the run's `Snapshot` stored and its change since the previous
@@ -579,3 +582,7 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   295 s after the app's latest `Escalation`. New `DSP-IDM-06`; `DSP-IDN-05`, `DSP-OUT-07`,
   `DSP-OUT-08`, `DSP-IDM-04`, `DSP-DEP-01`, `DSP-OBS-03` and `CAP` (`Escalation` read) amended.
   69 / 72 → 70 / 73.
+- v1.17 — S309 (DL-350, work-queue 152): a degraded night does what its notice says. Measured
+  2026-12-25: 11 runs were ever placed degraded, each for the `operator` app alone; each notice said
+  *No new buys tonight* and 9 buys went out on 5 of them. The operator chose that only a night whose
+  debate cannot run holds its buys. `DSP-OUT-04` and `DSP-OUT-05` amended; no clause added, 70 / 73.

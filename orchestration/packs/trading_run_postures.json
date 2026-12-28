@@ -4,19 +4,23 @@
       "degradable_agents": [
         {
           "agent_type": "deliberator-manager",
+          "holds_buys": true,
           "reason": "The deliberation veto gates buys only; exits and broker protection do not need this agent."
         },
         {
           "agent_type": "deliberator-opponent",
+          "holds_buys": true,
           "reason": "The deliberation veto gates buys only; exits and broker protection do not need this agent."
         },
         {
           "agent_type": "deliberator-proponent",
+          "holds_buys": true,
           "reason": "The deliberation veto gates buys only; exits and broker protection do not need this agent."
         },
         {
           "agent_type": "operator",
-          "reason": "Operator chat and explanations are not pipeline stages for sync, exits, stops, or monitoring."
+          "holds_buys": false,
+          "reason": "Operator chat and explanations are not pipeline stages: buys, exits, stops and monitoring do not need this agent."
         }
       ]
     }

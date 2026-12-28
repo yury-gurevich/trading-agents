@@ -8,7 +8,7 @@ External I/O: committed pack reads; every transport and secret is injected.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -86,7 +86,9 @@ def world(
     first: int | Exception = 200,
     second: int | Exception = 200,
     provider: str = "openai",
+    nonchoosing: str = "",
 ) -> CandidateWorld:
+    """Build a master on the real packs; ``nonchoosing`` leaves that role undeclared."""
     requests: list[HttpProbeRequest] = []
 
     def transport(request: HttpProbeRequest) -> int:
@@ -109,6 +111,8 @@ def world(
         dsn_select_1=lambda _dsn, _timeout: True,
     )
     plan = load_llm_plan(str(PACKS / "trading_llm.json"))
+    roles = {name: role for name, role in plan.roles.items() if name != nonchoosing}
+    plan = replace(plan, roles=roles)
     secrets = load_secret_map(str(PACKS / "trading_secrets.json"))
     tests, selected = select_llm_provider(provider, tests, secrets, roles=plan.roles)
     assert selected is not None

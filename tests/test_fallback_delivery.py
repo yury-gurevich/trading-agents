@@ -53,12 +53,10 @@ def test_a24_vocabulary_declares_every_fallback_property_in_sorted_lists() -> No
         assert prop in names
         assert names == sorted(names)
     declaration = json.loads((PACKS / "trading_llm.json").read_text("utf-8"))
-    assert set(declaration["roles"]) == {
-        "deliberator-manager",
-        "deliberator-proponent",
-        "deliberator-opponent",
+    fallbacks = {name: keys["fallbacks"] for name, keys in declaration["roles"].items()}
+    assert fallbacks == {
+        "deliberator-manager": "DELIBERATOR_LLM_FALLBACKS",
+        "deliberator-proponent": "DELIBERATOR_LLM_FALLBACKS",
+        "deliberator-opponent": "DELIBERATOR_LLM_FALLBACKS",
+        "operator": "OPERATOR_LLM_FALLBACKS",
     }
-    assert all(
-        role["fallbacks"] == "DELIBERATOR_LLM_FALLBACKS"
-        for role in declaration["roles"].values()
-    )

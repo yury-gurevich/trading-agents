@@ -58,6 +58,7 @@ def test_a15_refused_fallback_fails_no_fleet_check() -> None:
             "deliberator-manager",
             "deliberator-opponent",
             "deliberator-proponent",
+            "operator",
         )
     ]
     assert fixture.sink.faults == []
@@ -78,8 +79,8 @@ def test_a16_no_fallback_after_last_or_unproven_choice(first: int, second: int) 
 
 
 def test_a18_nonchoosing_type_keeps_its_one_vendor() -> None:
-    """MST-NEV-07: the operator gains no fallback config, key or recorded property."""
-    fixture = world()
+    """MST-NEV-07: an undeclared role gains no fallback config, key or record."""
+    fixture = world(nonchoosing="operator")
     reply = fixture.activate("operator")
     assert "DELIBERATOR_LLM_FALLBACKS" not in reply.config
     assert "OPENAI_API_KEY" in reply.config

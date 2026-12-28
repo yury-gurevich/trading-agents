@@ -18,6 +18,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from contracts.position_sync import RUN_REQUEST_LABEL, run_request_key
+from contracts.run_posture import holds_buys
 from orchestration.observatory import Check, StageView
 
 if TYPE_CHECKING:
@@ -79,7 +81,11 @@ def execution_view(graph: GraphStore, node: Node) -> StageView:
         "unfilled": outcomes.unfilled,
         "statuses": ", ".join(outcomes.statuses),
     }
-    checks = (Check("submitted", "required"),)
+    checks: tuple[Check, ...] = (Check("submitted", "required"),)
+    buys = _buys_on_a_held_run(graph, node)
+    if buys is not None:
+        observed["buys_while_held"] = buys
+        checks += (Check("buys_while_held", "ceiling", 0.0),)
     return StageView(
         "execution",
         "OrderIntentSet(pm)",
@@ -90,11 +96,26 @@ def execution_view(graph: GraphStore, node: Node) -> StageView:
     )
 
 
-def _run_fills(graph: GraphStore, execution_run: Node) -> tuple[Node, ...]:
-    """Return the Fill nodes for the PM run this ExecutionRun executed."""
-    pm_run = next(
+def _buys_on_a_held_run(graph: GraphStore, execution_run: Node) -> int | None:
+    """Count the buys a run sent though it was placed with its buys held, else None."""
+    pm_run = _pm_run(graph, execution_run)
+    run_id = None if pm_run is None else pm_run.props.get("request_run_id")
+    run = graph.get_node(RUN_REQUEST_LABEL, run_request_key(str(run_id)))
+    if run is None or not holds_buys(run.props):
+        return None
+    fills = _run_fills(graph, execution_run)
+    return sum(1 for fill in fills if fill.props.get("side") == "buy")
+
+
+def _pm_run(graph: GraphStore, execution_run: Node) -> Node | None:
+    return next(
         iter(graph.ancestors(execution_run, max_depth=1, edge_types={_PM_EDGE})), None
     )
+
+
+def _run_fills(graph: GraphStore, execution_run: Node) -> tuple[Node, ...]:
+    """Return the Fill nodes for the PM run this ExecutionRun executed."""
+    pm_run = _pm_run(graph, execution_run)
     if pm_run is None:
         return ()
     source = str(pm_run.props.get("linked_from_key", pm_run.key))

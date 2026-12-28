@@ -23,7 +23,8 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Literal
 
 from contracts.portfolio_manager import OrderIntentSet
-from contracts.run_posture import RUN_POSTURE_DEGRADED, run_posture
+from contracts.position_sync import RUN_REQUEST_LABEL, run_request_key
+from contracts.run_posture import holds_buys
 
 if TYPE_CHECKING:
     from agents.execution.settings import ExecutionSettings
@@ -34,8 +35,9 @@ DELIBERATED_EDGE = "DELIBERATED_BY"
 #: `applied` a real veto was present; `applied_failed_open` a DeliberationRun
 #: exists but one or more ticker reviews failed open; `not_required` nothing to
 #: veto or sells only; `waiting` a buy is held inside the grace window;
-#: `held_degraded` a degraded run holds buys without waiting; `proceeded_unvetoed`
-#: the grace expired and the run submitted without a veto.
+#: `held_degraded` the run was placed with its buys held, so they are dropped without
+#: waiting, whether or not a debate arrived; `proceeded_unvetoed` the grace expired and
+#: the run submitted without a veto.
 DeliberationStatus = Literal[
     "applied",
     "applied_failed_open",
@@ -76,6 +78,8 @@ def deliberation_status(
     grace_seconds: int,
 ) -> DeliberationStatus:
     """Classify this PMRun against its veto, without side effects."""
+    if has_buy(order_set) and buys_are_held(graph, pm_run):
+        return "held_degraded"
     delib = linked_deliberation(graph, pm_run)
     if delib is not None:
         if _failed_open_tickers(delib):
@@ -83,8 +87,6 @@ def deliberation_status(
         return "applied"
     if not has_buy(order_set):
         return "not_required"
-    if is_degraded_run(graph, order_set):
-        return "held_degraded"
     age = _age_seconds(pm_run, now=now)
     if age is None or age >= grace_seconds:
         return "proceeded_unvetoed"
@@ -116,10 +118,17 @@ def _failed_open_tickers(delib: Node) -> tuple[str, ...]:
     return tuple(item for item in raw if isinstance(item, str))
 
 
-def is_degraded_run(graph: GraphStore, order_set: OrderIntentSet) -> bool:
-    """Return whether the PMRun's RunRequest declares the degraded posture."""
-    run = graph.get_node("RunRequest", f"run-request:{order_set.run_id}")
-    return run_posture(run.props if run else None) == RUN_POSTURE_DEGRADED
+def buys_are_held(graph: GraphStore, pm_run: Node) -> bool:
+    """Return whether the run this PMRun serves was placed with its buys held.
+
+    The order set's own ``run_id`` is the PM's and names no ``RunRequest``; the PMRun
+    carries the run's id beside it (EXEC-NEV-07, DL-350).
+    """
+    run_id = pm_run.props.get("request_run_id")
+    if not isinstance(run_id, str):
+        return False
+    run = graph.get_node(RUN_REQUEST_LABEL, run_request_key(run_id))
+    return holds_buys(run.props if run else None)
 
 
 def _age_seconds(pm_run: Node, *, now: datetime) -> float | None:

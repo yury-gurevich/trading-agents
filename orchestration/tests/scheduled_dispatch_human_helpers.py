@@ -53,10 +53,12 @@ class FakeTelegram:
         return len(self.sent)
 
     def send_degraded_notice(
-        self, *, run_id: str, failures: tuple[str, ...]
+        self, *, run_id: str, failures: tuple[str, ...], buys_held: bool
     ) -> int | None:
         self._raise_if_needed()
-        self.degraded_sent.append({"run_id": run_id, "failures": failures})
+        self.degraded_sent.append(
+            {"run_id": run_id, "failures": failures, "buys_held": buys_held}
+        )
         if self.degraded_returns_none:
             return None
         return len(self.degraded_sent)

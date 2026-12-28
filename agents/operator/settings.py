@@ -20,7 +20,7 @@ class OperatorSettings(AgentSettings):
 
     llm_provider: str = tunable(
         "anthropic",
-        why="Operator-declared LLM vendor; never an automatic fallback.",
+        why="Declared LLM vendor; the agent never moves to another during a run.",
     )
     model: str = tunable(
         "",

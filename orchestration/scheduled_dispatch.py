@@ -17,9 +17,17 @@ from agents.provider.domain.market_calendar import (
 )
 from agents.scanner.universe import FileUniverse
 from contracts.provider import RUN_REQUEST_LABEL
-from contracts.run_posture import RUN_POSTURE_DEGRADED, RUN_POSTURE_NORMAL, RunPosture
+from contracts.run_posture import (
+    BUYS_HELD_KEY,
+    RUN_POSTURE_DEGRADED,
+    RUN_POSTURE_NORMAL,
+    RunPosture,
+)
 from orchestration.fleet_readiness import fleet_readiness
-from orchestration.packs.trading_run_postures import degradable_agent_types
+from orchestration.packs.trading_run_postures import (
+    degradable_agent_types,
+    failures_hold_buys,
+)
 from orchestration.scheduled_dispatch_gate import hold_unready_run
 from orchestration.settings import OrchestratorSettings
 from orchestration.start import place_run_request
@@ -166,7 +174,11 @@ def place_scheduled_run(
         graph.merge_node(
             RUN_REQUEST_LABEL,
             node.key,
-            {"run_posture": run_posture, "degraded_by": list(readiness.failures)},
+            {
+                "run_posture": run_posture,
+                "degraded_by": list(readiness.failures),
+                BUYS_HELD_KEY: failures_hold_buys(readiness.failures),
+            },
         )
     return ScheduledDispatchResult(
         "placed",

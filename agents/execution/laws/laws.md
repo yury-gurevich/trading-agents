@@ -1,6 +1,6 @@
 # `Execution` — Laws
 
-**Prefix:** `EXEC` · **status:** LOCKED v1.16 · **Owner:** Yury Gurevich
+**Prefix:** `EXEC` · **status:** LOCKED v1.17 · **Owner:** Yury Gurevich
 
 > Be the single, auditable, idempotent broker boundary. Execute only what the portfolio
 > manager has approved and the stage gate allows.
@@ -153,11 +153,14 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   are skipped with evidence instead of reaching the broker. Exits are never delayed or dropped by
   deliberation posture, and an arrived veto is still honoured exactly as an upstream block.
   *(Declares capability decided in S185 / DL-128; preserves ADR-0017 and ADR-0022.)*
-- **EXEC-NEV-07** — When the linked `RunRequest` declares `run_posture="degraded"`, execution
-  never submits a buy intent and never waits for deliberation before holding that buy. Exits and
+- **EXEC-NEV-07** — When the run a `PMRun` serves was placed with its buys held, execution never
+  submits a buy intent, whether or not its debate arrived, and never waits for deliberation before
+  holding that buy. That run is the `RunRequest` the `PMRun` names in `request_run_id`; its buys are
+  held when it declares `run_posture="degraded"` and does not record `buys_held` as `false`. A
+  degraded run that does record it trades as a normal run does, under `EXEC-NEV-06`. Exits and
   protective-stop placement are never delayed, skipped, or weakened by the degraded posture. The
-  missing deliberation review is recorded as expected degraded evidence, not as an invisible
-  omission. *(Declares capability decided in S227 / DL-217; preserves ADR-0022.)*
+  held buys are recorded as expected degraded evidence, not as an invisible omission. *(Declares
+  capability decided in S227 / DL-217, amended S309 / DL-350; preserves ADR-0022.)*
 
 ---
 
@@ -572,3 +575,8 @@ green only when a functional test cites its ID (conventions §3). Tests + status
   recent window, the waiting Fills). New PARAM row `broker_recent_order_days`. Why: the listing
   was the newest 500 of an account at 353 orders and three more a day. No drop, cancel, stop or
   reconciliation decision changes; 43 / 68 -> 45 / 70.
+- **v1.17 — S309 / DL-350 (2026-12-25).** `EXEC-NEV-07` amended and proven again: the run is found by
+  the id its `PMRun` carries, and only a run placed with its buys held holds them
+  (operator, 2026-12-25). Why: the guard looked for the `RunRequest` under the `PMRun`'s own id, a key
+  production never writes, so it matched 0 of 145 `PMRun`s and 9 buys went out on 5 of the 11
+  degraded nights the operator had been told would place none (DRIFT-120). 44 / 70 -> 45 / 70.

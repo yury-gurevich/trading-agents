@@ -78,8 +78,8 @@ def test_a3_declared_providers_candidates_go_first() -> None:
 
 
 def test_a7_nonchoosing_type_keeps_its_single_vendor() -> None:
-    """MST-NEV-07: the operator retains its single declared probe and key."""
-    fixture = world()
+    """MST-NEV-07: an undeclared role retains its single declared probe and key."""
+    fixture = world(nonchoosing="operator")
     reply = fixture.activate("operator")
     assert fixture.labels() == []
     assert len(fixture.requests) == 1

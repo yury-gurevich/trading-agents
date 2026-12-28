@@ -428,15 +428,34 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Element | Law file(s) read | Clauses that bind it | Did reading change your approach? |
 | --- | --- | --- | --- |
-| | | | |
+| Execution held-buy gate and evidence | `agents/execution/laws/laws.md`, `test-plan.md` (v1.16) | `EXEC-NEV-06`, `EXEC-NEV-07`, `EXEC-OUT-09` | The buy-hold guard must preserve the binding debate gate and record its status. |
+| PM run identity | `agents/portfolio_manager/laws/laws.md`, `test-plan.md` (v1.12) | `PM-OBS-01` | Use the request id carried by the linked market data. |
+| Run placement, notices, acceptance and resume | `orchestration/laws/dispatcher/laws.md`, `test-plan.md` (v1.16) | `DSP-OUT-01`, `DSP-OUT-04`, `DSP-OUT-05`, `DSP-OUT-06` | Keep normal placement free of degraded properties and read the pack's acceptance verdict. |
+| LLM candidates and credential probes | `agents/master/laws/laws.md`, `test-plan.md` (v1.12) | `MST-OUT-05`, `MST-FAIL-08`, `MST-NEV-06`, `MST-NEV-07` | Master already owns candidate selection and the key handover. |
+| Operator startup and runtime provider | `agents/operator/laws/laws.md`, `test-plan.md` (v1.10) | `OPR-DEP-01`, law conventions §5 | DL-350 amendment 2 resolves the conflict. The operator uses the provider in its activation configuration throughout the run. |
+| Dashboard readiness and next fire | `surfaces/laws/laws.md`, `test-plan.md` (v1.10) | `SRF-NEV-02`, `SRF-DEP-01`, `DSP-OUT-04` | Project readiness evidence in plain language. |
 
-**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?**
+Read [law conventions](../laws/conventions.md), [DRIFT-120](../laws/drift-register.md) and
+[DL-350 with amendment 1](../design-log.md) before this record and before any source or test change.
 
-**Contradictions found between a law and this spec:**
+**Law-cycle question — does this sprint change `contracts/` or add a new guarantee?** Yes.
+Appendix B specifies a property name and reader in `contracts/run_posture.py`. It amends
+`EXEC-NEV-07`, `PM-OBS-01`, `DSP-OUT-04`, `DSP-OUT-05`, and `OPR-DEP-01`. It adds no clause.
 
-**Laws found silent where a decision was needed:**
+**Contradictions found between a law and this spec:** Verified by reading. [Law conventions §5](../laws/conventions.md#5-the-independence-rule)
+forbids an agent's locked book from naming another agent or describing its behavior and assigns
+choreography to [the flow document](../laws/flow.md). Appendix B adds to `OPR-DEP-01` that the
+declared provider is “the one the master hands over at activation, from the pack's candidates.”
+That sentence both names master and specifies its behavior. `MST-OUT-05` already defines the
+selection and handover guarantee. The build stopped for this conflict. **Resolved by DL-350 amendment 2 (2026-12-26).**
+The regenerated Appendix B describes the operator's activation configuration and fixed runtime
+provider. The six updated law-document blob ids are the ones this build must match.
 
-**Clauses that were ⬜ and are now proven:**
+**Laws found silent where a decision was needed:** No additional decision identified. DL-350
+amendment 1 specifies the request id, buy-hold policy and acceptance behavior.
+
+**Clauses that were ⬜ and are now proven:** `EXEC-NEV-07` has passing tests in the focused
+and neighboring suites. Appendix B records execution v1.17 and 45 / 70 proven clauses.
 
 ---
 
@@ -444,43 +463,383 @@ An incomplete handback is returned, not repaired (DL-48).
 
 | Plan # | Final test name | File | Status | Clause(s) cited |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| N1 | `test_a_normal_night_buys_in_this_fixture` | `orchestration/tests/test_degraded_night.py` | Pass | `EXEC-NEV-07` |
+| N2 | `test_a_night_whose_debate_cannot_run_sends_no_buy` | `orchestration/tests/test_degraded_night.py` | Pass | `EXEC-NEV-07`, `DSP-OUT-04`, `DSP-OUT-05` |
+| N3 | `test_a_night_without_the_operator_app_buys_after_its_debate` | `orchestration/tests/test_degraded_night.py` | Pass | `EXEC-NEV-07`, `DSP-OUT-04`, `DSP-OUT-05` |
+| N4 | `test_a_missing_debate_is_a_skip_only_when_the_buys_were_held` | `orchestration/tests/test_degraded_night.py` | Pass | `DSP-OUT-06` |
+| N5 | `test_acceptance_fails_a_held_night_that_sent_a_buy` | `orchestration/tests/test_degraded_night.py` | Pass | `DSP-OUT-06`, `EXEC-NEV-07` |
+| N6 | `test_a_resumed_run_is_judged_on_its_own_request` | `orchestration/tests/test_degraded_night.py` | Pass | `EXEC-NEV-07` |
+| G1 | `test_a_run_placed_with_its_buys_held_sends_the_sell_at_once` | `agents/execution/tests/test_buys_held_gate.py` | Pass | `EXEC-NEV-07` |
+| G2 | `test_a_debate_that_arrived_does_not_free_a_held_run` | `agents/execution/tests/test_buys_held_gate.py` | Pass | `EXEC-NEV-07` |
+| G3 | `test_a_held_run_with_nothing_to_buy_is_not_a_held_night` | `agents/execution/tests/test_buys_held_gate.py` | Pass | `EXEC-NEV-07`, `EXEC-OUT-09` |
+| G4 | `test_a_degraded_run_whose_buys_are_free_waits_for_its_debate` | `agents/execution/tests/test_buys_held_gate.py` | Pass | `EXEC-NEV-06`, `EXEC-NEV-07` |
+| G5 | `test_a_degraded_run_whose_buys_are_free_sends_what_the_debate_leaves` | `agents/execution/tests/test_buys_held_gate.py` | Pass | `EXEC-NEV-07` |
+| G6 | `test_without_a_held_run_the_buy_waits_for_the_debate` | `agents/execution/tests/test_buys_held_gate.py` | Pass | `EXEC-NEV-06` |
+| D1 | `test_the_run_records_whether_its_buys_are_held` | `orchestration/tests/test_degraded_buys_declared.py` | Pass | `DSP-OUT-04` |
+| D2 | `test_a_normal_run_records_nothing_about_its_buys` | `orchestration/tests/test_degraded_buys_declared.py` | Pass | `DSP-OUT-01`, `DSP-OUT-04` |
+| D3 | `test_an_agent_the_pack_does_not_free_holds_the_buys` | `orchestration/tests/test_degraded_buys_declared.py` | Pass | `DSP-OUT-04` |
+| D4 | `test_the_notice_says_what_the_run_will_do` | `orchestration/tests/test_degraded_buys_declared.py` | Pass | `DSP-OUT-05` |
+| P1 | `test_a_pm_run_names_the_run_its_market_data_was_ingested_for` | `agents/portfolio_manager/tests/test_pm_run_names_its_run.py` | Pass | `PM-OBS-01` |
+| P2 | `test_a_pm_run_with_no_market_data_names_no_run` | `agents/portfolio_manager/tests/test_pm_run_names_its_run.py` | Pass | `PM-OBS-01` |
+| U1 | `test_the_alert_says_what_the_run_will_do` | `surfaces/tests/test_fleet_check_buys.py` | Pass | `DSP-OUT-04` |
+| U2 | `test_the_next_fire_note_reads_the_same_field` | `surfaces/tests/test_fleet_check_buys.py` | Pass | `DSP-OUT-04` |
+| O1 | `test_the_operator_starts_on_the_first_vendor_that_works` | `tests/test_operator_candidates.py` | Pass | `MST-OUT-05`, `MST-FAIL-08`, `OPR-DEP-01` |
+| O2 | `test_both_vendors_refused_still_refuses_the_operator` | `tests/test_operator_candidates.py` | Pass | `MST-NEV-06`, `MST-FAIL-08` |
 
-**Tests added beyond the plan:**
+**Tests added beyond the plan:** None.
 
 ---
 
 ## Closeout — evidence
 
-**Status:**
+**Status:** SPEC. Law-reading gate resolved by DL-350 amendment 2. Build in progress.
 
-**Tree the proofs ran in (and `.env` present?):**
+**Tree the proofs ran in (and `.env` present?):** Verification of the branch and worktree ran in
+`../ta-s309` on `sprint-309-a-degraded-night-does-what-its-notice-says`. The build and proofs use base `4b4568bd0f302cabb0a811d60295e7e76c976fa7`. No `.env` was present.
 
-**Result:**
+**Result:** Law reading and the law-cycle answer completed. DL-350 amendment 2 resolved the
+`OPR-DEP-01` conflict with law conventions §5 at base `4b4568bd`.
 
-**Files changed:**
+**Files changed:** This handover only. The planned build diff and its stat are not done.
 
 **Design decisions:** recorded as [`DL-350`](../design-log.md) by the planner; nothing new.
 
-**Proof — the red run first:**
+**Proof — the red run first:** The six final tests on unchanged production code at
+`4b4568bd`, with `PYTHON_DOTENV_DISABLED=1`, exited 1. All 35 cases collected.
 
-**Proof — the green run:**
+```text
+C:\Users\yury_\Downloads\project\ta-s309\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
 
-**Guards planted:**
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+FFFF......F.FFFFF.FFF.FFFFFFFFFFFFF                                      [100%]
+================================== FAILURES ===================================
+______ test_a_run_placed_with_its_buys_held_sends_the_sell_at_once[true] ______
+agents\execution\tests\test_buys_held_gate.py:79: in test_a_run_placed_with_its_buys_held_sends_the_sell_at_once
+    assert [
+E   AssertionError: assert [] == ['pm-run-fixture']
+E
+E     Right contains one more item: 'pm-run-fixture'
+E     Use -v to get more diff
+_____ test_a_run_placed_with_its_buys_held_sends_the_sell_at_once[absent] _____
+agents\execution\tests\test_buys_held_gate.py:79: in test_a_run_placed_with_its_buys_held_sends_the_sell_at_once
+    assert [
+E   AssertionError: assert [] == ['pm-run-fixture']
+E
+E     Right contains one more item: 'pm-run-fixture'
+E     Use -v to get more diff
+______ test_a_run_placed_with_its_buys_held_sends_the_sell_at_once[null] ______
+agents\execution\tests\test_buys_held_gate.py:79: in test_a_run_placed_with_its_buys_held_sends_the_sell_at_once
+    assert [
+E   AssertionError: assert [] == ['pm-run-fixture']
+E
+E     Right contains one more item: 'pm-run-fixture'
+E     Use -v to get more diff
+_____________ test_a_debate_that_arrived_does_not_free_a_held_run _____________
+agents\execution\tests\test_buys_held_gate.py:90: in test_a_debate_that_arrived_does_not_free_a_held_run
+    assert _execute(graph, pm) == ("held_degraded", {("MSFT", "sell")})
+E   AssertionError: assert ('applied', {...FT', 'sell')}) == ('held_degrad...FT', 'sell')})
+E
+E     At index 0 diff: 'applied' != 'held_degraded'
+E     Use -v to get more diff
+________ test_a_pm_run_names_the_run_its_market_data_was_ingested_for _________
+agents\portfolio_manager\tests\test_pm_run_names_its_run.py:20: in test_a_pm_run_names_the_run_its_market_data_was_ingested_for
+    assert pm.props["request_run_id"] == market.props["run_id"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'request_run_id'
+________ test_the_run_records_whether_its_buys_are_held[agents0-False] ________
+orchestration\tests\test_degraded_buys_declared.py:57: in test_the_run_records_whether_its_buys_are_held
+    assert run.props["buys_held"] is held
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'buys_held'
+________ test_the_run_records_whether_its_buys_are_held[agents1-True] _________
+orchestration\tests\test_degraded_buys_declared.py:57: in test_the_run_records_whether_its_buys_are_held
+    assert run.props["buys_held"] is held
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'buys_held'
+________ test_the_run_records_whether_its_buys_are_held[agents2-True] _________
+orchestration\tests\test_degraded_buys_declared.py:57: in test_the_run_records_whether_its_buys_are_held
+    assert run.props["buys_held"] is held
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'buys_held'
+________ test_the_run_records_whether_its_buys_are_held[agents3-True] _________
+orchestration\tests\test_degraded_buys_declared.py:57: in test_the_run_records_whether_its_buys_are_held
+    assert run.props["buys_held"] is held
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'buys_held'
+________ test_the_run_records_whether_its_buys_are_held[agents4-True] _________
+orchestration\tests\test_degraded_buys_declared.py:57: in test_the_run_records_whether_its_buys_are_held
+    assert run.props["buys_held"] is held
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'buys_held'
+_____________ test_an_agent_the_pack_does_not_free_holds_the_buys _____________
+orchestration\tests\test_degraded_buys_declared.py:86: in test_an_agent_the_pack_does_not_free_holds_the_buys
+    assert pack.failures_hold_buys((_failure("free"),)) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'orchestration.packs.trading_run_postures' has no attribute 'failures_hold_buys'
+_ test_the_notice_says_what_the_run_will_do[True-No new buys tonight; sync, stops and the monitor run.] _
+orchestration\tests\test_degraded_buys_declared.py:110: in test_the_notice_says_what_the_run_will_do
+    telegram.send_degraded_notice(
+E   TypeError: TelegramClient.send_degraded_notice() got an unexpected keyword argument 'buys_held'
+_ test_the_notice_says_what_the_run_will_do[False-Buys, exits and stops run as usual.] _
+orchestration\tests\test_degraded_buys_declared.py:110: in test_the_notice_says_what_the_run_will_do
+    telegram.send_degraded_notice(
+E   TypeError: TelegramClient.send_degraded_notice() got an unexpected keyword argument 'buys_held'
+_________ test_a_night_whose_debate_cannot_run_sends_no_buy[arrived] __________
+orchestration\tests\test_degraded_night.py:120: in test_a_night_whose_debate_cannot_run_sends_no_buy
+    assert notice["buys_held"] is True
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'buys_held'
+_________ test_a_night_whose_debate_cannot_run_sends_no_buy[missing] __________
+orchestration\tests\test_degraded_night.py:120: in test_a_night_whose_debate_cannot_run_sends_no_buy
+    assert notice["buys_held"] is True
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'buys_held'
+_________ test_a_night_without_the_operator_app_buys_after_its_debate _________
+orchestration\tests\test_degraded_night.py:139: in test_a_night_without_the_operator_app_buys_after_its_debate
+    assert notice["buys_held"] is False
+           ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'buys_held'
+________ test_a_missing_debate_is_a_skip_only_when_the_buys_were_held _________
+orchestration\tests\test_degraded_night.py:152: in test_a_missing_debate_is_a_skip_only_when_the_buys_were_held
+    assert not _stage(free, free_id, "deliberation").reached
+E   AssertionError: assert not True
+E    +  where True = StageView(name='deliberation', trigger='PMRun(pm)', observed={'reviewed': 0, 'debates': 0, 'skipped_degraded': 1}, reached=True, checks=(), outputs=('skipped - degraded run',)).reached
+E    +    where StageView(name='deliberation', trigger='PMRun(pm)', observed={'reviewed': 0, 'debates': 0, 'skipped_degraded': 1}, reached=True, checks=(), outputs=('skipped - degraded run',)) = _stage(<kernel.graph_memory.InMemoryGraphStore object at 0x00000298D4D6F700>, 'sched-2026-12-28', 'deliberation')
+_____________ test_acceptance_fails_a_held_night_that_sent_a_buy ______________
+orchestration\tests\test_degraded_night.py:167: in test_acceptance_fails_a_held_night_that_sent_a_buy
+    assert _stage(graph, run_id, "execution").observed["buys_while_held"] == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'buys_while_held'
+_______________ test_a_resumed_run_is_judged_on_its_own_request _______________
+orchestration\tests\test_degraded_night.py:179: in test_a_resumed_run_is_judged_on_its_own_request
+    assert clone.props["request_run_id"] == result.child_run_id
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'request_run_id'
+_ test_the_alert_says_what_the_run_will_do[agents0-False-Tonight's run trades as usual \u2014 the fleet check is failing] _
+surfaces\tests\test_fleet_check_buys.py:44: in test_the_alert_says_what_the_run_will_do
+    assert alert["headline"] == headline
+E   assert "Tonight's ru... check passes" == "Tonight's ru...ck is failing"
+E
+E     - Tonight's run trades as usual — the fleet check is failing
+E     + Tonight's run will place no new buys unless the next fleet check passes
+_ test_the_alert_says_what_the_run_will_do[agents1-True-Tonight's run will place no new buys unless the next fleet check passes] _
+surfaces\tests\test_fleet_check_buys.py:45: in test_the_alert_says_what_the_run_will_do
+    assert alert["buys_held"] is held
+           ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'buys_held'
+_ test_the_alert_says_what_the_run_will_do[agents2-True-Tonight's run will place no new buys unless the next fleet check passes] _
+surfaces\tests\test_fleet_check_buys.py:45: in test_the_alert_says_what_the_run_will_do
+    assert alert["buys_held"] is held
+           ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'buys_held'
+________________ test_the_next_fire_note_reads_the_same_field _________________
+surfaces\tests\test_fleet_check_buys.py:58: in test_the_next_fire_note_reads_the_same_field
+    assert 'if (readiness.state !== "degraded") return " — will be held";' in body
+E   assert 'if (readiness.state !== "degraded") return " — will be held";' in '\n    if (!readiness) return "";\n    return readiness.state === "degraded" ? " — no new buys" : " — will be held";'
+_ test_the_operator_starts_on_the_first_vendor_that_works[200-openai/gpt-5.5/high] _
+tests\test_operator_candidates.py:25: in test_the_operator_starts_on_the_first_vendor_that_works
+    assert fixture.labels() == [FIRST, SECOND]
+E   AssertionError: assert [] == ['openai/gpt-...e-opus-5/max']
+E
+E     Right contains 2 more items, first extra item: 'openai/gpt-5.5/high'
+E     Use -v to get more diff
+_ test_the_operator_starts_on_the_first_vendor_that_works[429-anthropic/claude-opus-5/max] _
+tests\test_operator_candidates.py:25: in test_the_operator_starts_on_the_first_vendor_that_works
+    assert fixture.labels() == [FIRST, SECOND]
+E   AssertionError: assert [] == ['openai/gpt-...e-opus-5/max']
+E
+E     Right contains 2 more items, first extra item: 'openai/gpt-5.5/high'
+E     Use -v to get more diff
+____________ test_both_vendors_refused_still_refuses_the_operator _____________
+tests\test_operator_candidates.py:50: in test_both_vendors_refused_still_refuses_the_operator
+    with pytest.raises(ActivationRefused):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ActivationRefused
+============================== warnings summary ===============================
+.venv\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\yury_\Downloads\project\ta-s309\.venv\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
 
-**Module line counts:**
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED agents/execution/tests/test_buys_held_gate.py::test_a_run_placed_with_its_buys_held_sends_the_sell_at_once[true]
+FAILED agents/execution/tests/test_buys_held_gate.py::test_a_run_placed_with_its_buys_held_sends_the_sell_at_once[absent]
+FAILED agents/execution/tests/test_buys_held_gate.py::test_a_run_placed_with_its_buys_held_sends_the_sell_at_once[null]
+FAILED agents/execution/tests/test_buys_held_gate.py::test_a_debate_that_arrived_does_not_free_a_held_run
+FAILED agents/portfolio_manager/tests/test_pm_run_names_its_run.py::test_a_pm_run_names_the_run_its_market_data_was_ingested_for
+FAILED orchestration/tests/test_degraded_buys_declared.py::test_the_run_records_whether_its_buys_are_held[agents0-False]
+FAILED orchestration/tests/test_degraded_buys_declared.py::test_the_run_records_whether_its_buys_are_held[agents1-True]
+FAILED orchestration/tests/test_degraded_buys_declared.py::test_the_run_records_whether_its_buys_are_held[agents2-True]
+FAILED orchestration/tests/test_degraded_buys_declared.py::test_the_run_records_whether_its_buys_are_held[agents3-True]
+FAILED orchestration/tests/test_degraded_buys_declared.py::test_the_run_records_whether_its_buys_are_held[agents4-True]
+FAILED orchestration/tests/test_degraded_buys_declared.py::test_an_agent_the_pack_does_not_free_holds_the_buys
+FAILED orchestration/tests/test_degraded_buys_declared.py::test_the_notice_says_what_the_run_will_do[True-No new buys tonight; sync, stops and the monitor run.]
+FAILED orchestration/tests/test_degraded_buys_declared.py::test_the_notice_says_what_the_run_will_do[False-Buys, exits and stops run as usual.]
+FAILED orchestration/tests/test_degraded_night.py::test_a_night_whose_debate_cannot_run_sends_no_buy[arrived]
+FAILED orchestration/tests/test_degraded_night.py::test_a_night_whose_debate_cannot_run_sends_no_buy[missing]
+FAILED orchestration/tests/test_degraded_night.py::test_a_night_without_the_operator_app_buys_after_its_debate
+FAILED orchestration/tests/test_degraded_night.py::test_a_missing_debate_is_a_skip_only_when_the_buys_were_held
+FAILED orchestration/tests/test_degraded_night.py::test_acceptance_fails_a_held_night_that_sent_a_buy
+FAILED orchestration/tests/test_degraded_night.py::test_a_resumed_run_is_judged_on_its_own_request
+FAILED surfaces/tests/test_fleet_check_buys.py::test_the_alert_says_what_the_run_will_do[agents0-False-Tonight's run trades as usual \u2014 the fleet check is failing]
+FAILED surfaces/tests/test_fleet_check_buys.py::test_the_alert_says_what_the_run_will_do[agents1-True-Tonight's run will place no new buys unless the next fleet check passes]
+FAILED surfaces/tests/test_fleet_check_buys.py::test_the_alert_says_what_the_run_will_do[agents2-True-Tonight's run will place no new buys unless the next fleet check passes]
+FAILED surfaces/tests/test_fleet_check_buys.py::test_the_next_fire_note_reads_the_same_field
+FAILED tests/test_operator_candidates.py::test_the_operator_starts_on_the_first_vendor_that_works[200-openai/gpt-5.5/high]
+FAILED tests/test_operator_candidates.py::test_the_operator_starts_on_the_first_vendor_that_works[429-anthropic/claude-opus-5/max]
+FAILED tests/test_operator_candidates.py::test_both_vendors_refused_still_refuses_the_operator
+26 failed, 9 passed, 1 warning in 5.06s
+```
 
-**`make ci`:**
+**Appendix B:** `git apply --check` and `git apply` exited 0. The 45 paths and hashes below
+are the `git hash-object` output paired with its inputs. All matched the corrected Appendix B.
+
+```text
+8790bf0b68fa5a16038d1292b3d926a27c87228e  agents/execution/deliberation_faults.py
+e6c4c34a032832e68b2f2ac96c6c0de9a7d97e64  agents/execution/deliberation_gate.py
+e975084a8aaa207b67cb2ef4714b76ec3c4d41b3  agents/execution/laws/laws.md
+7372131e5404e0e149dfd66bfe5992f728ab5227  agents/execution/laws/test-plan.md
+0900c86a6528c585761eafcea35991a246d4cace  agents/execution/tests/test_deliberation_posture_degraded.py
+9ee69d56e9c89c4e8be934b04fb6de6e486a7997  agents/master/tests/candidate_testkit.py
+4e1888df37446f2dc6f916f4f6ff3d21bebcf715  agents/master/tests/test_candidate_activation.py
+60d4c40f403612e694f6060316f9ea7f156367a0  agents/master/tests/test_candidate_declaration.py
+9d039920879beb83a36e3c21bcd2580d0a556293  agents/master/tests/test_candidate_expansion.py
+aaccfdc7cc2de5f800138cf1084d93d8209e01e6  agents/master/tests/test_candidate_fleet.py
+d35ad28638298c6e2dde21adca7793650789da20  agents/master/tests/test_fallback_declaration.py
+854ae32ff8e04c2f165dfdd4c2434b4aa2c6935a  agents/master/tests/test_fallback_handover.py
+dec708d96b8fd2653605875fca46ff8191a664bd  agents/operator/laws/laws.md
+951ce36454f743f86401c9f7f699dfdc99a420ae  agents/operator/laws/test-plan.md
+71bade8da22a688b1b15f79fbab55852955ec4d8  agents/operator/settings.py
+c3ac0cdd67abc5bd9bd09da77fb55d040dd20620  agents/portfolio_manager/laws/laws.md
+5548b30007cdf9adccecc9aeda1043d4fc0ae476  agents/portfolio_manager/laws/test-plan.md
+a51198ff20b86346bb7f852903e6bbff180f47c1  agents/portfolio_manager/poll.py
+4042ce9780f7c7f257faed8903d9ef39d142f900  agents/portfolio_manager/tests/test_pm_run_record.py
+6c8731614571277ab078b60a9c27ed4fc8a1cd57  contracts/run_posture.py
+97153757db04074df2b25b92059581b891c54ca5  docs/laws/INDEX.md
+30677772c590c2ee3d3d687f99137907d33e0b9c  docs/laws/drift-register.md
+74a445d471b2b55597c5aaf2150c88fabf0c647a  docs/laws/ledger.md
+602a1018b84c1ec80db25575e5b4a4cf81ede102  orchestration/laws/dispatcher/laws.md
+2fcb956e064c7a7429a211c80003f2fee49ce035  orchestration/laws/dispatcher/test-plan.md
+d9f565189946c8be91d70c2eeff184ce0f68d636  orchestration/packs/trading_credential_tests.json
+1f7ef76e63bea20db2f93f4ae7ecc628726fcd87  orchestration/packs/trading_deliberation_view.py
+a5d4c62dd71908f0653b67e7dbf9c4b2082633ef  orchestration/packs/trading_fill_outcomes.py
+52fa4b09290d2b4ff4ec800ce6094f323702d415  orchestration/packs/trading_llm.json
+75d2d4206c5bda1a853cdce4b1a5c189a0fc34d4  orchestration/packs/trading_run_postures.json
+783fe101222faf97cf00fb7c747c03ec59f44aa1  orchestration/packs/trading_run_postures.py
+93b8e67c8abffa4724f9b04bee7956cfb511e1cf  orchestration/resume.py
+ca40c74df9ac52b9c2bb9fe1765b39a10b81fc1d  orchestration/scheduled_dispatch.py
+1eeab8cbf213c1ecb2142ca894677de268204f60  orchestration/scheduled_dispatch_human.py
+8774d129ace3e47ee530b46dc2cb6d6419d155af  orchestration/telegram_client.py
+f96237a581150cf9bb40b2bd47b56c5adb7d2c4c  orchestration/telegram_port.py
+951f8ac3e83ebf75fdaf0243e337955c70605bd7  orchestration/tests/scheduled_dispatch_human_helpers.py
+76cde001dff3b8ef71928f5a873005add1027342  orchestration/tests/test_scheduled_dispatch_degraded_notices.py
+a37d282d38680ef79daa9f53c7303da13b8bf7ea  orchestration/tests/test_scheduled_dispatch_human_edges.py
+c63b9c118407ef6b285c99c28fcbd3d8113638d0  orchestration/tests/test_telegram_refusals.py
+ada06e3a45f54419d63b97b4fd4ecd51e472ffa1  pyproject.toml
+5bc5b303beddf29299713faaabab245ec2358f60  surfaces/dashboard/static/verdict.js
+60901bb41a92030fa0885d52dcdee6d031de4613  surfaces/queries/fleet_check.py
+db6ae270b174a0596cb17eeb4e25995283d86291  tests/test_fallback_delivery.py
+f2e0bf7cf506e5b429673b557a900b495d361297  uv.lock
+```
+
+**Proof — the green run:** Both commands used `PYTHON_DOTENV_DISABLED=1` and exited 0.
+
+Six new files.
+
+```text
+C:\Users\yury_\Downloads\project\ta-s309\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+...................................                                      [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\yury_\Downloads\project\ta-s309\.venv\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+35 passed, 1 warning in 4.16s
+```
+
+Neighboring agents, orchestration, surfaces and fallback delivery.
+
+```text
+C:\Users\yury_\Downloads\project\ta-s309\.venv\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 99%]
+....................                                                     [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\yury_\Downloads\project\ta-s309\.venv\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2108 passed, 1 warning in 59.69s
+```
+
+**Guards planted:** Not done, 0 of 24.
+
+**Module line counts:** Not done. The six new files were not written.
+
+**`make ci`:** Not done. The law-reading gate stopped the build before CI. No log, exit status,
+step verdicts, pytest totals or coverage were produced.
 
 **`make gate-ran`:** the planner's, after the push.
 
-**Not met / verified failing:**
+**Not met / verified failing:** Mutation proof, `make ci` and the final build status are not done.
 
 ---
 
 ## Return notes
 
--
+- Resumed under DL-350 amendment 2 at `4b4568bd`. The amended Appendix B's six refreshed law-document
+  hashes and the other 39 hashes matched.
+- The first post-patch run exposed two fixture API mistakes in the new tests. The notice test now
+  uses the client's `api_token` argument and the operator test reads the typed preflight failure's
+  `agent_type`. I reversed Appendix B, reran the corrected tests against unchanged production code
+  (26 failed, 9 passed), then reapplied the same patch and rechecked all 45 hashes.
+- Formatted the six tests before the pre-mutation commit to satisfy the Ruff format hook. The
+  handover's post-mutation format command is still due.
 
 ---
 

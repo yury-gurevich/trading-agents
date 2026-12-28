@@ -1,6 +1,6 @@
 # `Operator` — Laws
 
-**Prefix:** `OPR` · **status:** LOCKED v1.10 · **Owner:** Yury Gurevich
+**Prefix:** `OPR` · **status:** LOCKED v1.11 · **Owner:** Yury Gurevich
 
 > Translate the operator's human-language commands into typed, policy-bound intents;
 > explain system state from stored evidence; refuse or escalate anything ambiguous or unsafe.
@@ -168,8 +168,9 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 ## Dependencies (`DEP`)
 
 - **OPR-DEP-01** — `DEP-LLM` — the declared LLM provider (or injected FakeLLMClient);
-  sole external call. Provider selection never falls back to another vendor; an empty model
-  and an empty effort resolve that provider's defaults, while explicit values are passed as set.
+  sole external call. The declared provider is the one the agent's activation configuration names;
+  the running agent keeps it and never moves to another vendor, whatever its own refuses. An empty
+  model and an empty effort resolve that provider's defaults, while explicit values are passed as set.
   An explicit model whose name belongs to another provider's family is refused before any call.
 - **OPR-DEP-02** — `DEP-POSTGRES` — graph for `CommandAudit`, `Intent`, `LLMCall` writes and
   evidence reads for `explain`.
@@ -218,7 +219,7 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 
 | Name | Value | Type | Tunable | Rationale |
 | --- | --- | --- | --- | --- |
-| `llm_provider` | `"anthropic"` | `str` | YES | Operator-declared provider; selection is an operator act, never an automatic fallback |
+| `llm_provider` | `"anthropic"` | `str` | YES | Declared provider, read from the activation configuration; the agent never moves to another during a run |
 | `model` | `""` | `str` | YES | Empty resolves `default_model_for(llm_provider)` (`claude-opus-5` or `gpt-5.5`); an explicit model wins; every call records the resolved value |
 | `effort` | `""` | `""\|none\|low\|medium\|high\|xhigh\|max` | YES | Empty resolves the provider's deepest operator effort (`max` on Anthropic, `xhigh` on OpenAI); explicit values pass as set for the vendor's model to accept or refuse, without translating the effort ladder |
 | `max_tokens` | `4096` | `int ≥ 64 ≤ 4096` | YES | Caps thinking plus structured output together; too tight and the parse refuses before emitting a tool call |
@@ -232,6 +233,11 @@ green only when a functional test cites its ID (conventions §3). Tests + status
 | — | — | — | no known drift |
 
 ## Changelog
+
+- v1.11 — S309 / DL-350 (2026-12-25): `OPR-DEP-01` and the `llm_provider` row reworded: the
+  vendor is the one the activation configuration names, so it may differ from one start to the next,
+  and the running agent never moves to another. Why: with one vendor fixed for good, a refused key
+  kept the app down from 2026-12-10 to 12-24 while the other vendor's key passed. No clause added; 20 / 51 unchanged.
 
 - v1.10 — S269 / DL-292 (2026-10-11): rewords OPR-FAIL-02
 

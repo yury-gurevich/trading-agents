@@ -2,7 +2,7 @@
 
 **Phase:** Etalon-first continuous improvement (DL-19)
 **Branch:** `sprint-309-a-degraded-night-does-what-its-notice-says`
-**Status:** SPEC
+**Status:** BUILT
 **Version:** `0.139.02` → **`0.139.03`** (fix: `EXEC-NEV-07` promises it and the code does not deliver it)
 **Effort:** M
 **Decisions:** [DL-350](../design-log.md) and its amendment 1 · DRIFT-120 · work-queue 152 (and the first step of 83)
@@ -278,12 +278,12 @@ whether the buys are held; it is the failure looked for.
 
 ## Success factors
 
-- [ ] The red run on the unchanged code matches the one above (output pasted).
-- [ ] Every Appendix B file equals its blob id after `git apply`.
-- [ ] The six new files green, and every existing test green with no edit of yours.
-- [ ] Law cycle: `EXEC-NEV-07` proven, execution v1.17, 45 / 70; the other three books as in Appendix B.
-- [ ] Appendix C's twenty-four breaks each red on their named test, each restored.
-- [ ] Every touched module < 200 lines.
+- [x] The red run on the unchanged code matches the one above (output pasted).
+- [x] Every Appendix B file equals its blob id after `git apply`.
+- [x] The six new files green, and every existing test green with no edit of yours.
+- [x] Law cycle: `EXEC-NEV-07` proven, execution v1.17, 45 / 70; the other three books as in Appendix B.
+- [x] Appendix C's twenty-four breaks each red on their named test, each restored.
+- [x] Every touched module < 200 lines.
 - [ ] `make ci` exit 0, 100.00 % coverage (a step the sandbox cannot run named "not done").
 
 ---
@@ -492,15 +492,77 @@ and neighboring suites. Appendix B records execution v1.17 and 45 / 70 proven cl
 
 ## Closeout — evidence
 
-**Status:** SPEC. Law-reading gate resolved by DL-350 amendment 2. Build in progress.
+**Status:** BUILT in this handover and the README row. The local dependency audit is not done.
 
-**Tree the proofs ran in (and `.env` present?):** Verification of the branch and worktree ran in
-`../ta-s309` on `sprint-309-a-degraded-night-does-what-its-notice-says`. The build and proofs use base `4b4568bd0f302cabb0a811d60295e7e76c976fa7`. No `.env` was present.
+**Tree the proofs ran in (and `.env` present?):** `../ta-s309`, branch
+`sprint-309-a-degraded-night-does-what-its-notice-says`. Base `4b4568bd`.
+The tree held no `.env`. The pytest runs used `PYTHON_DOTENV_DISABLED=1`.
 
-**Result:** Law reading and the law-cycle answer completed. DL-350 amendment 2 resolved the
-`OPR-DEP-01` conflict with law conventions §5 at base `4b4568bd`.
+**Result:** Built `0.139.03` at commit `346deaa8b96948721070375dc6225712e7b5d204`. The law reading preceded the tests,
+with the prior conflict resolved by DL-350 amendment 2. On the unchanged base the six files
+gave 26 expected failures and 9 passes. The corrected build gave 35 passes and the neighboring
+suite gave 2,108 passes. All 45 Appendix B blobs matched. All 24 planted breaks went red and
+were restored.
 
-**Files changed:** This handover only. The planned build diff and its stat are not done.
+**Files changed:** Exactly 53 paths relative to base `4b4568bd`. They comprise the 45 Appendix B
+paths, the six new tests, this spec and the sprint README.
+
+```text
+ agents/execution/deliberation_faults.py                               |   4 +-
+ agents/execution/deliberation_gate.py                                 |  27 ++--
+ agents/execution/laws/laws.md                                         |  18 ++-
+ agents/execution/laws/test-plan.md                                    |   2 +-
+ agents/execution/tests/test_buys_held_gate.py                         | 130 ++++++++++++++++
+ agents/execution/tests/test_deliberation_posture_degraded.py          |  16 +-
+ agents/master/tests/candidate_testkit.py                              |   6 +-
+ agents/master/tests/test_candidate_activation.py                      |   4 +-
+ agents/master/tests/test_candidate_declaration.py                     |   5 +
+ agents/master/tests/test_candidate_expansion.py                       |   6 +-
+ agents/master/tests/test_candidate_fleet.py                           |   3 +-
+ agents/master/tests/test_fallback_declaration.py                      |   9 +-
+ agents/master/tests/test_fallback_handover.py                         |   5 +-
+ agents/operator/laws/laws.md                                          |  14 +-
+ agents/operator/laws/test-plan.md                                     |   2 +-
+ agents/operator/settings.py                                           |   2 +-
+ agents/portfolio_manager/laws/laws.md                                 |  11 +-
+ agents/portfolio_manager/laws/test-plan.md                            |   2 +-
+ agents/portfolio_manager/poll.py                                      |  10 +-
+ agents/portfolio_manager/tests/test_pm_run_names_its_run.py           |  31 ++++
+ agents/portfolio_manager/tests/test_pm_run_record.py                  |   1 +
+ contracts/run_posture.py                                              |  10 ++
+ docs/laws/INDEX.md                                                    |   8 +-
+ docs/laws/drift-register.md                                           |   2 +-
+ docs/laws/ledger.md                                                   |   8 +-
+ docs/sprints/README.md                                                |   2 +-
+ docs/sprints/sprint-309-a-degraded-night-does-what-its-notice-says.md | 566 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++----
+ orchestration/laws/dispatcher/laws.md                                 |  15 +-
+ orchestration/laws/dispatcher/test-plan.md                            |   4 +-
+ orchestration/packs/trading_credential_tests.json                     |   6 +-
+ orchestration/packs/trading_deliberation_view.py                      |   6 +-
+ orchestration/packs/trading_fill_outcomes.py                          |  29 +++-
+ orchestration/packs/trading_llm.json                                  |   8 +-
+ orchestration/packs/trading_run_postures.json                         |   6 +-
+ orchestration/packs/trading_run_postures.py                           |  30 +++-
+ orchestration/resume.py                                               |   1 +
+ orchestration/scheduled_dispatch.py                                   |  18 ++-
+ orchestration/scheduled_dispatch_human.py                             |   6 +-
+ orchestration/telegram_client.py                                      |  10 +-
+ orchestration/telegram_port.py                                        |   4 +-
+ orchestration/tests/scheduled_dispatch_human_helpers.py               |   6 +-
+ orchestration/tests/test_degraded_buys_declared.py                    | 117 ++++++++++++++
+ orchestration/tests/test_degraded_night.py                            | 181 ++++++++++++++++++++++
+ orchestration/tests/test_scheduled_dispatch_degraded_notices.py       |   3 +
+ orchestration/tests/test_scheduled_dispatch_human_edges.py            |   2 +-
+ orchestration/tests/test_telegram_refusals.py                         |   4 +-
+ pyproject.toml                                                        |   2 +-
+ surfaces/dashboard/static/verdict.js                                  |   3 +-
+ surfaces/queries/fleet_check.py                                       |  11 +-
+ surfaces/tests/test_fleet_check_buys.py                               |  61 ++++++++
+ tests/test_fallback_delivery.py                                       |  14 +-
+ tests/test_operator_candidates.py                                     |  57 +++++++
+ uv.lock                                                               |   2 +-
+ 53 files changed, 1371 insertions(+), 139 deletions(-)
+```
 
 **Design decisions:** recorded as [`DL-350`](../design-log.md) by the planner; nothing new.
 
@@ -817,16 +879,98 @@ The event loop scope for asynchronous fixtures will default to the fixture scope
 2108 passed, 1 warning in 59.69s
 ```
 
-**Guards planted:** Not done, 0 of 24.
+**Guards planted:** 24 of 24 failed on the named test at build commit `346deaa8b96948721070375dc6225712e7b5d204`.
+Each file was restored with `git checkout` and byte-checked. The tree was clean afterward.
 
-**Module line counts:** Not done. The six new files were not written.
+```text
+B1  orchestration/tests/test_degraded_night.py::test_a_night_whose_debate_cannot_run_sends_no_buy  2 failed, 1 warning in 15.44s; restored
+B2  orchestration/tests/test_degraded_night.py::test_a_night_whose_debate_cannot_run_sends_no_buy  2 failed, 1 warning in 6.48s; restored
+B3  agents/execution/tests/test_buys_held_gate.py::test_a_debate_that_arrived_does_not_free_a_held_run  1 failed, 1 warning in 2.72s; restored
+B4  agents/execution/tests/test_buys_held_gate.py::test_a_held_run_with_nothing_to_buy_is_not_a_held_night  1 failed, 1 warning in 2.45s; restored
+B5  orchestration/tests/test_degraded_night.py::test_a_night_without_the_operator_app_buys_after_its_debate  1 failed, 1 warning in 5.87s; restored
+B6  agents/execution/tests/test_buys_held_gate.py::test_a_run_placed_with_its_buys_held_sends_the_sell_at_once  2 failed, 1 passed, 1 warning in 2.53s; restored
+B7  agents/execution/tests/test_buys_held_gate.py::test_without_a_held_run_the_buy_waits_for_the_debate  1 failed, 2 passed, 1 warning in 2.35s; restored
+B8  agents/portfolio_manager/tests/test_pm_run_names_its_run.py::test_a_pm_run_names_the_run_its_market_data_was_ingested_for  1 failed, 1 warning in 2.63s; restored
+B9  agents/portfolio_manager/tests/test_pm_run_names_its_run.py::test_a_pm_run_with_no_market_data_names_no_run  1 failed, 1 warning in 2.71s; restored
+B10  orchestration/tests/test_degraded_night.py::test_a_resumed_run_is_judged_on_its_own_request  1 failed, 1 warning in 7.70s; restored
+B11  orchestration/tests/test_degraded_buys_declared.py::test_the_run_records_whether_its_buys_are_held  1 failed, 4 passed, 1 warning in 3.26s; restored
+B12  orchestration/tests/test_degraded_buys_declared.py::test_an_agent_the_pack_does_not_free_holds_the_buys  1 failed, 1 warning in 3.24s; restored
+B13  orchestration/tests/test_degraded_buys_declared.py::test_the_run_records_whether_its_buys_are_held  1 failed, 4 passed, 1 warning in 2.46s; restored
+B14  orchestration/tests/test_degraded_night.py::test_a_night_without_the_operator_app_buys_after_its_debate  1 failed, 1 warning in 5.55s; restored
+B15  orchestration/tests/test_degraded_night.py::test_a_night_without_the_operator_app_buys_after_its_debate  1 failed, 1 warning in 6.56s; restored
+B16  orchestration/tests/test_degraded_buys_declared.py::test_the_notice_says_what_the_run_will_do  1 failed, 1 passed, 1 warning in 2.88s; restored
+B17  orchestration/tests/test_degraded_night.py::test_a_missing_debate_is_a_skip_only_when_the_buys_were_held  1 failed, 1 warning in 7.33s; restored
+B18  orchestration/tests/test_degraded_night.py::test_acceptance_fails_a_held_night_that_sent_a_buy  1 failed, 1 warning in 5.80s; restored
+B19  orchestration/tests/test_degraded_night.py::test_acceptance_fails_a_held_night_that_sent_a_buy  1 failed, 1 warning in 5.78s; restored
+B20  surfaces/tests/test_fleet_check_buys.py::test_the_alert_says_what_the_run_will_do  1 failed, 2 passed, 1 warning in 3.30s; restored
+B21  surfaces/tests/test_fleet_check_buys.py::test_the_alert_says_what_the_run_will_do  3 failed, 1 warning in 3.01s; restored
+B22  surfaces/tests/test_fleet_check_buys.py::test_the_next_fire_note_reads_the_same_field  1 failed, 1 warning in 2.71s; restored
+B23  tests/test_operator_candidates.py::test_the_operator_starts_on_the_first_vendor_that_works  1 failed, 1 passed, 1 warning in 2.49s; restored
+B24  tests/test_operator_candidates.py::test_the_operator_starts_on_the_first_vendor_that_works  1 failed, 1 passed, 1 warning in 2.50s; restored
+```
 
-**`make ci`:** Not done. The law-reading gate stopped the build before CI. No log, exit status,
-step verdicts, pytest totals or coverage were produced.
+**Module line counts:** All changed Python modules are under 200 lines. The longest is
+`orchestration/resume.py` at 195 lines. `ruff format` after the mutations left all
+six new test files unchanged.
+
+```text
+130  agents/execution/tests/test_buys_held_gate.py
+ 31  agents/portfolio_manager/tests/test_pm_run_names_its_run.py
+117  orchestration/tests/test_degraded_buys_declared.py
+181  orchestration/tests/test_degraded_night.py
+ 61  surfaces/tests/test_fleet_check_buys.py
+ 57  tests/test_operator_candidates.py
+```
+
+**`make ci`:** Redirected to `C:\Users\yury_\AppData\Local\Temp\ta-s309-346deaa8-make-ci.txt`, exit 2. Steps 1–13 passed. Make stopped at the blocked audit.
+Steps 15–16 passed in separate offline invocations.
+
+| Step | Check | Verdict |
+| --- | --- | --- |
+| 1 | Ruff lint | PASS. Exit 0, no diagnostics. |
+| 2 | Ruff format | PASS. 1938 files already formatted |
+| 3 | Mypy | PASS. Success: no issues found in 1359 source files |
+| 4 | Import-linter | PASS. Contracts: 5 kept, 0 broken. |
+| 5 | Module size | PASS. Module size warnings and legacy ceilings reported. No size block. |
+| 6 | Module headers | PASS. Exit 0, no diagnostics. |
+| 7 | Law coverage | PASS. Exit 0, no diagnostics. |
+| 8 | PARAM/settings sync | PASS. 2 advisory envelope warnings. |
+| 9 | Sprint status | PASS. docs_seen=315 SPEC=11 BUILT=0 MERGED=304 UNMAPPED=0 MISSING=0 |
+| 10 | Tracker size | PASS. 7 trackers within their limits. |
+| 11 | Markdown links | PASS. Exit 0, no diagnostics. |
+| 12 | Version scheme | PASS. Exit 0, no diagnostics. |
+| 13 | Pytest and coverage | PASS. Full test totals and coverage below. |
+| 14 | Dependency audit | not done. The offline guard stopped the audit before execution. |
+| 15 | Detect secrets | not done in Make after step 14. Standalone command passed. |
+| 16 | Untracked secrets | not done in Make after step 14. Standalone command passed. |
+
+Pytest and coverage output.
+
+```text
+Required test coverage of 100.0% reached. Total coverage: 100.00%
+========= 5923 passed, 8 skipped, 2471 warnings in 885.18s (0:14:45) ==========
+```
+
+Dependency audit and standalone security output.
+
+```text
+uv run python scripts/check_dependency_audit.py
+S309 dependency audit not done: external network disabled by sprint handover.
+make: *** [Makefile:60: ci] Error 86
+
+uv run --no-sync pre-commit run detect-secrets --all-files
+Detect secrets...........................................................Passed
+exit 0
+
+uv run --no-sync python scripts/check_untracked_secrets.py
+detect-secrets (untracked): no untracked files to scan
+exit 0
+```
 
 **`make gate-ran`:** the planner's, after the push.
 
-**Not met / verified failing:** Mutation proof, `make ci` and the final build status are not done.
+**Not met / verified failing:** The network-dependent audit is not done. `make ci` exited 2
+at that step. The push, remote gate, merge, deployment and live proof are not done.
 
 ---
 
@@ -839,7 +983,10 @@ step verdicts, pytest totals or coverage were produced.
   `agent_type`. I reversed Appendix B, reran the corrected tests against unchanged production code
   (26 failed, 9 passed), then reapplied the same patch and rechecked all 45 hashes.
 - Formatted the six tests before the pre-mutation commit to satisfy the Ruff format hook. The
-  handover's post-mutation format command is still due.
+  post-mutation format command reported all six files already formatted.
+- The dependency audit requires network access. A harmless Make-launched probe established
+  that the offline guard stops its entry point. The audit is not done. The two security
+  commands after it passed outside Make.
 
 ---
 
